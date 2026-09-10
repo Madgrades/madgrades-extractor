@@ -97,8 +97,8 @@ public class Report {
       } else if (termCode == 1124) {
         this.PDF_FORMAT = DirFormat2.INSTANCE;
         this.HEADERS = Collections.unmodifiableList(Arrays.asList("Term", "Acad Group", "Subject", "Session",
-            "Category", "Section", "Component", "Time", "M", "T", "W", "R", "F", "S", "X", "Facil ID", "Comb Enrl",
-            "Tot Enrl", "Emplid", "Instructor Name", "PDF Page Number", "Tabula Row Index"));
+            "Category", "Section", "Component", "Start Time", "End Time", "M", "T", "W", "R", "F", "S", "X",
+            "Facil ID", "Comb Enrl", "Tot Enrl", "Emplid", "Instructor Name", "PDF Page Number", "Tabula Row Index"));
       } else {
         this.PDF_FORMAT = DirFormat3.INSTANCE;
         this.HEADERS = Collections

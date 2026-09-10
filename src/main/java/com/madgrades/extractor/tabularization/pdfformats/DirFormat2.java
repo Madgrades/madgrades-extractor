@@ -40,11 +40,11 @@ public final class DirFormat2 implements PdfFormat {
 
   public static final List<String> INTERNAL_HEADERS = Collections
       .unmodifiableList(Arrays.asList("term", "academicGroup", "subject", "session", "category", "section", "component",
-          "time", "m", "t", "w", "r", "f", "s", "x", "facilityId", "combinedEnrollment", "totalEnrollment",
-          "employeeId", "instructor", "pdfPageNumber", "tabulaRowIndex"));
+          "startTime", "endTime", "m", "t", "w", "r", "f", "s", "x", "facilityId", "combinedEnrollment",
+          "totalEnrollment", "employeeId", "instructor", "pdfPageNumber", "tabulaRowIndex"));
 
   public static final List<Float> COLUMNS = Collections.unmodifiableList(Arrays.asList(57.0f, 80.0f, 99.0f, 123.0f,
-      250.0f, 286.0f, 305.0f, 324.0f, 340.0f, 357.0f, 373.0f, 389.0f, 437.0f, 488.0f, 526.0f, 578.0f));
+      177.0f, 250.0f, 286.0f, 305.0f, 324.0f, 340.0f, 357.0f, 373.0f, 389.0f, 437.0f, 488.0f, 526.0f, 578.0f));
 
   // Page-wide data patterns
   private static final Pattern ACAD_GROUP_PATTERN = Pattern.compile("Acad Group: *([A-Z\\p{S}\\p{P}]+)\n");
