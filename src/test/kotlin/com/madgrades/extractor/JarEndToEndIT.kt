@@ -14,7 +14,7 @@ import org.junit.jupiter.params.provider.MethodSource
 
 /**
  * Runs the packaged jar as a separate process, the way people use it: extract the fixture PDFs,
- * then clean the result. Runs after `package` (Maven failsafe), so it tests the real jar.
+ * then clean and normalize the result. Runs after `package` (Maven failsafe), so it tests the real jar.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class JarEndToEndIT {
@@ -27,6 +27,7 @@ class JarEndToEndIT {
 
   private lateinit var extract: Run
   private lateinit var clean: Run
+  private lateinit var normalize: Run
 
   private fun jar(vararg args: String): Run {
     val java = Paths.get(System.getProperty("java.home"), "bin", "java").toString()
@@ -43,6 +44,7 @@ class JarEndToEndIT {
   fun runTheJar() {
     extract = jar("-o", "${work.resolve("raw")}", "$fixtures")
     clean = jar("clean", "-o", "${work.resolve("clean")}", "${work.resolve("raw")}")
+    normalize = jar("normalize", "-o", "${work.resolve("tables")}", "${work.resolve("clean")}")
   }
 
   /** Each fixture's raw CSV and the golden it should equal, e.g. 1272-DIR.csv to 1272-dir-p1-590.csv. */
@@ -92,6 +94,17 @@ class JarEndToEndIT {
         "grades/1264.csv",
       )
       .inOrder()
+  }
+
+  @Test
+  fun `normalizing the cleaned CSVs exits zero`() {
+    assertThat(normalize.exit).isEqualTo(0)
+  }
+
+  @Test
+  fun `normalizing writes the entity tables`() {
+    assertThat(listOf("subjects.csv", "courses.csv", "instructors.csv").filter { Files.exists(work.resolve("tables").resolve(it)) })
+      .containsExactly("subjects.csv", "courses.csv", "instructors.csv")
   }
 
   @Test
