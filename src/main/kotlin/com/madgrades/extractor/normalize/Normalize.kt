@@ -30,27 +30,27 @@ fun normalize(input: Path, output: Path): Result {
   val entities = Entities()
   val errors = mutableListOf<String>()
   val written = mutableListOf<Path>()
-  for ((term, file) in gradeFiles) {
-    val rows = readCsv(file)
-    entities.addGrades(term, rows)
-    written.add(write(Tables.GRADES, term, grades(rows), output))
-  }
-  for ((term, file) in dirFiles) {
-    val rows = readCsv(file)
-    entities.addDir(term, rows)
-    written.add(write(Tables.SECTIONS, term, sections(rows, errors), output))
-    written.add(write(Tables.MEETINGS, term, distinct(Tables.MEETINGS, rows.filter(::meets)), output))
+  val gradesByTerm = gradeFiles.toMap()
+  val dirsByTerm = dirFiles.toMap()
+  for (term in (gradesByTerm.keys + dirsByTerm.keys).sorted()) {
+    val gradeRows = gradesByTerm[term]?.let(::readCsv).orEmpty()
+    val dirRows = dirsByTerm[term]?.let(::readCsv).orEmpty()
+    entities.add(term, gradeRows, dirRows)
+    written.add(write(Tables.OFFERINGS, term, offerings(term, gradeRows, dirRows), output))
+    if (gradeRows.isNotEmpty()) written.add(write(Tables.GRADES, term, grades(gradeRows), output))
+    if (dirRows.isEmpty()) continue
+    written.add(write(Tables.SECTIONS, term, sections(dirRows, errors), output))
+    written.add(write(Tables.MEETINGS, term, distinct(Tables.MEETINGS, dirRows.filter(::meets)), output))
     written.add(
       write(
         Tables.TEACHINGS,
         term,
-        distinct(Tables.TEACHINGS, rows.filter { it.getValue("instructor_id").isNotEmpty() }),
+        distinct(Tables.TEACHINGS, dirRows.filter { it.getValue("instructor_id").isNotEmpty() }),
         output,
       )
     )
   }
   written.add(write(Tables.SUBJECTS, null, entities.subjects.rows(), output))
-  written.add(write(Tables.COURSES, null, entities.courses.rows(), output))
   written.add(write(Tables.INSTRUCTORS, null, entities.instructors.rows(), output))
   return Result(written, errors)
 }
@@ -108,11 +108,10 @@ private class EntityTable(private val spec: TableSpec) {
 
 private class Entities {
   val subjects = EntityTable(Tables.SUBJECTS)
-  val courses = EntityTable(Tables.COURSES)
   val instructors = EntityTable(Tables.INSTRUCTORS)
 
-  fun addGrades(term: Int, rows: List<CleanRow>) {
-    for (row in rows) {
+  fun add(term: Int, grades: List<CleanRow>, dir: List<CleanRow>) {
+    for (row in grades) {
       subjects.add(
         term,
         listOf(row.getValue("subject_code")),
@@ -122,20 +121,13 @@ private class Entities {
           "short_description" to "subject_short_description",
         ),
       )
-      courses.add(term, courseKey(row), row, mapOf("name" to "course_name"))
     }
-  }
-
-  fun addDir(term: Int, rows: List<CleanRow>) {
-    for (row in rows) {
+    for (row in dir) {
       subjects.add(term, listOf(row.getValue("subject_code")), row, mapOf("name" to "subject_name"))
-      courses.add(term, courseKey(row), row, emptyMap())
       val id = row.getValue("instructor_id")
       if (id.isNotEmpty()) instructors.add(term, listOf(id), row, mapOf("name" to "instructor_name"))
     }
   }
-
-  private fun courseKey(row: CleanRow) = listOf(row.getValue("subject_code"), row.getValue("course_number"))
 }
 
 /** One row per section. Every DIR line of a section must agree on its values. */
@@ -157,7 +149,7 @@ private fun sections(dir: List<CleanRow>, errors: MutableList<String>): List<Cle
     }
 
 /** Whether a DIR line says anything about when or where its section meets. */
-private fun meets(row: CleanRow): Boolean =
+internal fun meets(row: Map<String, String>): Boolean =
   Tables.MEETINGS.key.drop(Tables.SECTIONS.key.size).any { row.getValue(it) !in setOf("", "false") }
 
 private fun distinct(spec: TableSpec, rows: List<CleanRow>): List<CleanRow> =
