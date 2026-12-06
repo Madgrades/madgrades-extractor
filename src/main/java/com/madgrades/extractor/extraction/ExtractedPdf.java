@@ -4,9 +4,8 @@ import java.util.List;
 
 /**
  * Represents a PDF after extraction has completed.
- * <p>
- * Contains the extracted data for each page in the order they appear in the
- * source document.
+ *
+ * <p>Contains the extracted data for each page in the order they appear in the source document.
  */
 public class ExtractedPdf {
   private final List<ExtractedPdfPage> pages;

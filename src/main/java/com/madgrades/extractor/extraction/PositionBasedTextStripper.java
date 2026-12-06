@@ -5,19 +5,17 @@ import java.io.Writer;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.apache.pdfbox.text.TextPosition;
 
 /**
- * An AI-written implementation that extracts PDF text similarly to PDFBox's
- * PDFTextStripper but uses stricter Y-position-based line grouping. Constants
- * were manually tweaked until extractor results were unchanged after switching
- * to using this stripper.
+ * An AI-written implementation that extracts PDF text similarly to PDFBox's PDFTextStripper but
+ * uses stricter Y-position-based line grouping. Constants were manually tweaked until extractor
+ * results were unchanged after switching to using this stripper.
  *
- * This keeps PDFBox's normal TextPosition processing, including font decoding,
- * duplicate overlapping text suppression, diacritic merging, and article/bead
- * handling. Only the final line reconstruction step is replaced.
+ * <p>This keeps PDFBox's normal TextPosition processing, including font decoding, duplicate
+ * overlapping text suppression, diacritic merging, and article/bead handling. Only the final line
+ * reconstruction step is replaced.
  */
 public class PositionBasedTextStripper extends PDFTextStripper {
 
@@ -43,13 +41,12 @@ public class PositionBasedTextStripper extends PDFTextStripper {
   /**
    * Replacement for PDFTextStripper.writePage().
    *
-   * This method intentionally keeps the same high-level shape as PDFBox:
-   * page start, article start, sorted text positions, line writing, article end,
-   * page end.
+   * <p>This method intentionally keeps the same high-level shape as PDFBox: page start, article
+   * start, sorted text positions, line writing, article end, page end.
    *
-   * The key difference is line grouping. PDFBox groups text into the same line
-   * when bounding boxes overlap vertically. This implementation groups text into
-   * the same line only when baseline Y values are close enough.
+   * <p>The key difference is line grouping. PDFBox groups text into the same line when bounding
+   * boxes overlap vertically. This implementation groups text into the same line only when baseline
+   * Y values are close enough.
    */
   @Override
   protected void writePage() throws IOException {
@@ -64,9 +61,7 @@ public class PositionBasedTextStripper extends PDFTextStripper {
 
       if (getSortByPosition()) {
         positions.sort(
-            Comparator
-                .comparing(TextPosition::getYDirAdj)
-                .thenComparing(TextPosition::getXDirAdj));
+            Comparator.comparing(TextPosition::getYDirAdj).thenComparing(TextPosition::getXDirAdj));
       }
 
       List<Line> lines = splitIntoLines(positions);
@@ -127,9 +122,9 @@ public class PositionBasedTextStripper extends PDFTextStripper {
   /**
    * Builds line text using spacing logic patterned after PDFBox's writePage().
    *
-   * PDFBox estimates missing spaces using both the reported width of the space
-   * character and the average glyph width. This method keeps that idea so the
-   * output remains close to PDFBox's normal text output.
+   * <p>PDFBox estimates missing spaces using both the reported width of the space character and the
+   * average glyph width. This method keeps that idea so the output remains close to PDFBox's normal
+   * text output.
    */
   private String buildLineText(List<TextPosition> linePositions) {
     StringBuilder line = new StringBuilder();

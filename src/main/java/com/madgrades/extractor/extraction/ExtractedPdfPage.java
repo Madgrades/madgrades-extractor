@@ -4,9 +4,9 @@ import java.util.List;
 
 /**
  * Represents the extracted contents of a single PDF page.
- * <p>
- * Stores both the table data extracted from the page and the full page text
- * extracted for format-specific processing.
+ *
+ * <p>Stores both the table data extracted from the page and the full page text extracted for
+ * format-specific processing.
  */
 public class ExtractedPdfPage {
   private final List<List<String>> tabularData;
@@ -15,7 +15,7 @@ public class ExtractedPdfPage {
   /**
    * Creates a new extracted PDF page.
    *
-   * @param tabularData  the table data extracted from the page
+   * @param tabularData the table data extracted from the page
    * @param fullPageText the full text extracted from the page
    */
   public ExtractedPdfPage(List<List<String>> tabularData, String fullPageText) {
