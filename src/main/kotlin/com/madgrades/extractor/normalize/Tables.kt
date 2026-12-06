@@ -39,18 +39,6 @@ object Tables {
       partitioned = false,
     )
 
-  /**
-   * A course listing within a subject. A cross-listed course has one row per subject. The name
-   * comes from the latest grade report that lists it, since DIRs don't print course names.
-   */
-  val COURSES =
-    TableSpec(
-      name = "courses",
-      key = listOf("subject_code", "course_number"),
-      values = listOf("name"),
-      partitioned = false,
-    )
-
   /** An instructor by employee ID, with the name from the latest term they taught. */
   val INSTRUCTORS =
     TableSpec(
@@ -69,6 +57,18 @@ object Tables {
       name = "sections",
       key = SECTION_KEY,
       values = listOf("academic_group_code", "combined_enrollment", "total_enrollment"),
+      partitioned = true,
+    )
+
+  /**
+   * A course offered in a term under one subject and number, with its title that term and the
+   * cross-listed course it belongs to. See [offerings].
+   */
+  val OFFERINGS =
+    TableSpec(
+      name = "offerings",
+      key = listOf("term_code", "subject_code", "course_number", "offer"),
+      values = listOf("title", "cross_listing", "cross_listing_basis"),
       partitioned = true,
     )
 
@@ -129,5 +129,5 @@ object Tables {
       partitioned = true,
     )
 
-  val ALL = listOf(SUBJECTS, COURSES, INSTRUCTORS, SECTIONS, MEETINGS, TEACHINGS, GRADES)
+  val ALL = listOf(SUBJECTS, INSTRUCTORS, OFFERINGS, SECTIONS, MEETINGS, TEACHINGS, GRADES)
 }
