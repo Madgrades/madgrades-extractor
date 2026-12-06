@@ -56,10 +56,12 @@ Golden tests run a few real pages from each report format (`src/test/resources/f
 
 ## Usage
 
+`madgrades-extractor extract` (or just `madgrades-extractor` with PDFs) writes one raw CSV per PDF. `clean` is described [below](#cleaning-optional).
+
 ```
-Usage: madgrades-extractor [-ehvV] [-o=<outputDirectory>] [-t=<threadCount>]
-                           INPUT...
-Extracts tabular data from UW-Madison report PDFs.
+Usage: madgrades-extractor extract [-ehvV] [-o=<outputDirectory>]
+                                   [-t=<threadCount>] INPUT...
+Extracts raw CSVs from report PDFs, one per PDF, faithful to the PDF.
       INPUT...     PDF files and/or directories to process.
   -e, --excluded   Also write excluded rows output files.
   -h, --help       Show this help message and exit.
@@ -80,18 +82,18 @@ Without installing Java, run the published image from the directory holding your
 
 ```
 docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" ghcr.io/madgrades/madgrades-extractor -o raw reports/
-docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" ghcr.io/madgrades/madgrades-extractor normalize -o clean raw/
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" ghcr.io/madgrades/madgrades-extractor clean -o clean raw/
 ```
 
 Images are tagged `latest` (the head of `main`) and `sha-<commit>`. For development, the repo includes a dev container (`.devcontainer/`) with JDK 21, for VS Code, Codespaces or any editor that supports dev containers.
 
-## Normalizing (optional)
+## Cleaning (optional)
 
-Raw output is faithful to each PDF, so columns and conventions differ between report formats and years. `normalize` turns a directory of raw CSVs into `grades/<term>.csv` and `sections/<term>.csv` with the same columns and types for every term:
+Raw output is faithful to each PDF, so columns and conventions differ between report formats and years. `clean` turns a directory of raw CSVs into `grades/<term>.csv` and `dir/<term>.csv`, keeping each report's shape but with the same columns and types for every term:
 
 ```
-java -jar madgrades-extractor.jar -o raw reports/
-java -jar madgrades-extractor.jar normalize -o clean raw/
+java -jar madgrades-extractor.jar extract -o raw reports/
+java -jar madgrades-extractor.jar clean -o clean raw/
 ```
 
 - `.` means zero. Sections with 5 or fewer grades are redacted in the reports (GPA `***`, blank grades). They get `redacted = true` and blank, not zero, values.
@@ -99,16 +101,16 @@ java -jar madgrades-extractor.jar normalize -o clean raw/
 - Report rows are kept at their grain: a DIR section with several meetings or instructors has several rows.
 - Every row has a `source` column pointing at its raw CSV line and PDF page.
 
-The fields, what each means and which raw headers hold it are in [`normalize/Schema.kt`](src/main/kotlin/com/madgrades/extractor/normalize/Schema.kt).
+The fields, what each means and which raw headers hold it are in [`clean/Schema.kt`](src/main/kotlin/com/madgrades/extractor/clean/Schema.kt).
 
 ## Corrections
 
 The extractor ships its corrections in [`corrections.textproto`](src/main/resources/madgrades/extractor/corrections.textproto), with [`corrections.proto`](src/main/proto/madgrades/extractor/corrections.proto) as the schema. Each rule says where it applies, what it does, and its justification, which is one of:
 
-- **A data error:** the report or extraction got something wrong, such as a spreadsheet error printed in place of a GPA. These are suggested fixes: `normalize` applies them unless run with `--no-corrections`.
+- **A data error:** the report or extraction got something wrong, such as a spreadsheet error printed in place of a GPA. These are suggested fixes: `clean` applies them unless run with `--no-corrections`.
 - **A personal request:** someone asked for a name correction or to be removed. These **always apply**, to raw output too, however the tool is run. They match on instructor ID, never on a name, and cite only where the request was made.
 
-`normalize` warns about a data error rule that applies to the reports but changes nothing; `--strict` makes that a failure. Without corrections, any value that can't be normalized fails the run with its source line. [madgrades-course-data](https://github.com/Madgrades/madgrades-course-data) is the canonical run of this tool and its corrections.
+`clean` warns about a data error rule that applies to the reports but changes nothing; `--strict` makes that a failure. Without corrections, any value that can't be cleaned fails the run with its source line. [madgrades-course-data](https://github.com/Madgrades/madgrades-course-data) is the canonical run of this tool and its corrections.
 
 ## Documentation
 
