@@ -59,3 +59,13 @@ One row per instructor of a section: the section's key plus `instructor_id` and,
 One row per grade distribution in a grade report, keyed by `term_code`, `subject_code`, `course_number`, `section`, `section_extra` and `occurrence`. Grade reports don't print a section's session or component, and they go back further than the DIRs, so this table joins to `sections` on term, subject, course and section. `occurrence` numbers sections a report prints more than once, such as the same section number in two sessions.
 
 [`normalize/Tables.kt`](../src/main/kotlin/com/madgrades/extractor/normalize/Tables.kt) defines every table.
+
+## Export
+
+`export` packages the tables for download:
+
+- One CSV per table, combining every term.
+- `madgrades.sqlite`, with every table. Numbers are stored as numbers, booleans as 1 or 0, and blanks as NULL. Codes such as section `001` stay text. Each table's key is indexed, plus a few common lookups such as `teachings.instructor_id`.
+- `datapackage.json`, a [Data Package](https://datapackage.org) descriptor with every file's description and every column's type and meaning.
+
+Column types and descriptions come from [`normalize/Tables.kt`](../src/main/kotlin/com/madgrades/extractor/normalize/Tables.kt), so the database and descriptor always match the tables.
