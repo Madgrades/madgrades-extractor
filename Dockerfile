@@ -1,6 +1,6 @@
 # Runs madgrades-extractor without installing Java:
 #   docker run --rm -v "$PWD:/work" ghcr.io/madgrades/madgrades-extractor -o raw reports/
-#   docker run --rm -v "$PWD:/work" ghcr.io/madgrades/madgrades-extractor normalize -o clean raw/
+#   docker run --rm -v "$PWD:/work" ghcr.io/madgrades/madgrades-extractor clean -o clean raw/
 
 FROM maven:3.9-eclipse-temurin-21-noble AS build
 # The Maven Wrapper falls back to a .tar.gz download without unzip, and its checksum is for the .zip.

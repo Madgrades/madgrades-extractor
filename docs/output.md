@@ -1,0 +1,61 @@
+# Output
+
+Each stage reads the previous stage's output.
+
+## Raw CSVs
+
+`extract` writes one CSV per PDF, named by term and report: `1264-PDGR.csv` for a grade report, `1272-DIR.csv` for a DIR. Columns and values are as the PDF prints them, so they differ between report formats and years. With `-e`, it also writes the lines it left out, such as page headers, to `<term>-<report>-excluded.csv`.
+
+## Clean CSVs
+
+`clean` writes `grades/<term>.csv` and `dir/<term>.csv`. Each keeps its report's rows, but with the same columns and types for every term:
+
+- `.` in a report means zero.
+- The registrar redacts sections with 5 or fewer grades: the GPA prints as `***` and the grades are blank. These rows have `redacted = true`, and their grades are blank, meaning unknown, rather than zero.
+- Grade counts are `round(num_grades * pct / 100)`, with the printed percentages kept alongside.
+- A DIR lists a section once per meeting time and instructor, so a section can have several rows.
+- Every row's `source` column points to its raw CSV line and PDF page.
+
+[`clean/Schema.kt`](../src/main/kotlin/com/madgrades/extractor/clean/Schema.kt) defines every field, and which raw headers hold it.
+
+## Tables
+
+`normalize` writes relational tables with one row per key, key columns first. Tables that belong to a term are written one file per term.
+
+### subjects.csv
+
+One row per `subject_code`, with its abbreviation and names. Names are the latest term's, or its most common value if it prints several.
+
+### instructors.csv
+
+One row per `instructor_id`, with the instructor's latest name.
+
+### offerings/\<term\>.csv
+
+One row per course offered under a subject and number, keyed by `term_code`, `subject_code`, `course_number` and `offer`, with its title that term. Titles are per term because they change, and the university can reuse a retired course number for a different course.
+
+The reports don't say which courses are cross-listed, so it's inferred per term. Listings with the same course number that share an identical section (session, component, section number, meetings and instructors) are one course. `cross_listing` names the course by its listing with the lowest offer number, e.g. `320-561`. `cross_listing_basis` says how that was decided:
+
+- `offer_numbers`: from 1204 on, the DIRs number each listing of a cross-listed course, and those numbers confirm the grouping.
+- `shared_sections`: shared sections alone. Before 1204, this can't tell cross-listed courses from courses that share a classroom and meeting time.
+- blank: the term has no DIR, so its cross-listing is unknown.
+
+Grouping a course across terms is left to consumers, since cross-listings change over time.
+
+### sections/\<term\>.csv
+
+One row per section in a DIR, keyed by `term_code`, `subject_code`, `course_number`, `offer`, `session`, `component` and `section`, with its school and enrollment. If a section's DIR lines disagree on these, the run fails.
+
+### meetings/\<term\>.csv
+
+One row per time and place a section meets: the section's key plus the meeting's times, days and facility.
+
+### teachings/\<term\>.csv
+
+One row per instructor of a section: the section's key plus `instructor_id` and, from 1204 on, `instructor_role`.
+
+### grades/\<term\>.csv
+
+One row per grade distribution in a grade report, keyed by `term_code`, `subject_code`, `course_number`, `section`, `section_extra` and `occurrence`. Grade reports don't print a section's session or component, and they go back further than the DIRs, so this table joins to `sections` on term, subject, course and section. `occurrence` numbers sections a report prints more than once, such as the same section number in two sessions.
+
+[`normalize/Tables.kt`](../src/main/kotlin/com/madgrades/extractor/normalize/Tables.kt) defines every table.

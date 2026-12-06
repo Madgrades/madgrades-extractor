@@ -28,10 +28,3 @@ My issue with the grid approach is that it makes the x-coordinates we choose to 
 These approaches are not mutually exclusive, though.
 
 So, the implemented strategy is heavily based on the collapsed string approach. Using regexes seemed to be the most natural way to determine the contents of strings, so that's what's used. This wasn't flawless though; regexes aren't as easily maintained and more importantly, determining whether a line should be included or not without the absolute position of the text is, of course, harder than with it (which is the grid approach). In fact, there are lines in the grade reports that are impossible to determine whether to include or exclude based on their collapsed string form alone. For these lines the extractor falls back to the positional approach, as even the grid approach wouldn't have helped.
-
-# Current Bugs/Extractor Inaccuracies
-
-* In grade reports starting in term 1194, some course names contain � characters. Tabula's `ObjectExtractor.extract(int pageNumber)` converts these characters into spaces. Some course names to watch out for as of August 2026:
-   * Culture et soci�t�s
-   * Features in�Italian�Literature
-   * The�Italian�Novel
