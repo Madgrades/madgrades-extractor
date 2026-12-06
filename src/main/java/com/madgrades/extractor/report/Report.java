@@ -1,5 +1,10 @@
 package com.madgrades.extractor.report;
 
+import com.madgrades.extractor.tabularization.PdfFormat;
+import com.madgrades.extractor.tabularization.pdfformats.DirFormat1;
+import com.madgrades.extractor.tabularization.pdfformats.DirFormat2;
+import com.madgrades.extractor.tabularization.pdfformats.DirFormat3;
+import com.madgrades.extractor.tabularization.pdfformats.PdgrFormat1;
 import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
@@ -7,21 +12,14 @@ import java.util.Collections;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 
-import com.madgrades.extractor.tabularization.PdfFormat;
-import com.madgrades.extractor.tabularization.pdfformats.DirFormat1;
-import com.madgrades.extractor.tabularization.pdfformats.DirFormat2;
-import com.madgrades.extractor.tabularization.pdfformats.DirFormat3;
-import com.madgrades.extractor.tabularization.pdfformats.PdgrFormat1;
-
 /**
  * Represents a recognized report PDF and its associated metadata.
- * <p>
- * A report consists of a term code, report category, PDF format, and the output
- * files that should be generated when the report is processed.
+ *
+ * <p>A report consists of a term code, report category, PDF format, and the output files that
+ * should be generated when the report is processed.
  */
 public class Report {
 
@@ -36,12 +34,13 @@ public class Report {
   /*
    * Pattern used to find a PDF Report's Term Code.
    */
-  private final static Pattern TERM_CODE_PATTERN = Pattern.compile("TERM *: *(\\d+)", Pattern.CASE_INSENSITIVE);
+  private static final Pattern TERM_CODE_PATTERN =
+      Pattern.compile("TERM *: *(\\d+)", Pattern.CASE_INSENSITIVE);
 
   /**
    * Creates a report with the specified term code and category.
    *
-   * @param termCode       the report term code
+   * @param termCode the report term code
    * @param reportCategory the report category
    */
   public Report(int termCode, ReportCategory reportCategory) {
@@ -52,29 +51,106 @@ public class Report {
       this.PDF_FORMAT = PdgrFormat1.INSTANCE;
       switch (termCode) {
         case 1204: // "S/SD" and "U/UD" instead of just "S" and "U"
-          this.HEADERS = Collections.unmodifiableList(
-              Arrays.asList("Term Code", "Academic Group Code", "Subject Short Description", "Subject Code",
-                  "Subject Abbreviation", "Course Name", "Course Number", "Section", "# Grades", "Ave GPA", "A",
-                  "AB", "B", "BC", "C", "D", "F", "S/SD", "U/UD", "CR", "N", "P", "I", "NW", "NR", "Other",
-                  "PDF Page Number", "Tabula Row Index"));
+          this.HEADERS =
+              Collections.unmodifiableList(
+                  Arrays.asList(
+                      "Term Code",
+                      "Academic Group Code",
+                      "Subject Short Description",
+                      "Subject Code",
+                      "Subject Abbreviation",
+                      "Course Name",
+                      "Course Number",
+                      "Section",
+                      "# Grades",
+                      "Ave GPA",
+                      "A",
+                      "AB",
+                      "B",
+                      "BC",
+                      "C",
+                      "D",
+                      "F",
+                      "S/SD",
+                      "U/UD",
+                      "CR",
+                      "N",
+                      "P",
+                      "I",
+                      "NW",
+                      "NR",
+                      "Other",
+                      "PDF Page Number",
+                      "Tabula Row Index"));
           break;
         case 1032: // "NW" is just "N"
-          this.HEADERS = Collections.unmodifiableList(
-              Arrays.asList("Term Code", "Academic Group Code", "Subject Short Description", "Subject Code",
-                  "Subject Abbreviation", "Course Name", "Course Number", "Section", "# Grades", "Ave GPA", "A",
-                  "AB", "B", "BC", "C", "D", "F", "S/SD", "U/UD", "CR", "N", "P", "I", "N", "NR", "Other",
-                  "PDF Page Number", "Tabula Row Index"));
+          this.HEADERS =
+              Collections.unmodifiableList(
+                  Arrays.asList(
+                      "Term Code",
+                      "Academic Group Code",
+                      "Subject Short Description",
+                      "Subject Code",
+                      "Subject Abbreviation",
+                      "Course Name",
+                      "Course Number",
+                      "Section",
+                      "# Grades",
+                      "Ave GPA",
+                      "A",
+                      "AB",
+                      "B",
+                      "BC",
+                      "C",
+                      "D",
+                      "F",
+                      "S/SD",
+                      "U/UD",
+                      "CR",
+                      "N",
+                      "P",
+                      "I",
+                      "N",
+                      "NR",
+                      "Other",
+                      "PDF Page Number",
+                      "Tabula Row Index"));
           break;
         default:
-          this.HEADERS = Collections.unmodifiableList(
-              Arrays.asList("Term Code", "Academic Group Code", "Subject Short Description", "Subject Code",
-                  "Subject Abbreviation", "Course Name", "Course Number", "Section", "# Grades", "Ave GPA", "A",
-                  "AB", "B", "BC", "C", "D", "F", "S", "U", "CR", "N", "P", "I", "NW", "NR", "Other",
-                  "PDF Page Number", "Tabula Row Index"));
+          this.HEADERS =
+              Collections.unmodifiableList(
+                  Arrays.asList(
+                      "Term Code",
+                      "Academic Group Code",
+                      "Subject Short Description",
+                      "Subject Code",
+                      "Subject Abbreviation",
+                      "Course Name",
+                      "Course Number",
+                      "Section",
+                      "# Grades",
+                      "Ave GPA",
+                      "A",
+                      "AB",
+                      "B",
+                      "BC",
+                      "C",
+                      "D",
+                      "F",
+                      "S",
+                      "U",
+                      "CR",
+                      "N",
+                      "P",
+                      "I",
+                      "NW",
+                      "NR",
+                      "Other",
+                      "PDF Page Number",
+                      "Tabula Row Index"));
       }
     } else {
-      if ((termCode >= 1066 && termCode <= 1122)
-          || (termCode >= 1126 && termCode <= 1202)) {
+      if ((termCode >= 1066 && termCode <= 1122) || (termCode >= 1126 && termCode <= 1202)) {
         this.PDF_FORMAT = DirFormat1.INSTANCE;
         switch (termCode) {
           case 1166:
@@ -83,42 +159,133 @@ public class Report {
           case 1186:
           case 1192:
           case 1194: // "Facil ID" instead of "FACILITY_ID"
-            this.HEADERS = Collections.unmodifiableList(
-                Arrays.asList("TERM", "SUBJECT", "ACADEMIC_GROUP_CODE", "SUBJECT_SHORT_DESCRIPTION", "SESS", "CAT",
-                    "COMP", "SECT", "OFFER", "Time", "M", "T", "W", "R", "F", "S", "X", "Facil ID", "COMB_ENRN",
-                    "ENRL_TOT", "EMPLID", "INSTRUCTOR ROLE/NAME", "PDF_PAGE_NUMBER", "TABULA_ROW_INDEX"));
+            this.HEADERS =
+                Collections.unmodifiableList(
+                    Arrays.asList(
+                        "TERM",
+                        "SUBJECT",
+                        "ACADEMIC_GROUP_CODE",
+                        "SUBJECT_SHORT_DESCRIPTION",
+                        "SESS",
+                        "CAT",
+                        "COMP",
+                        "SECT",
+                        "OFFER",
+                        "Time",
+                        "M",
+                        "T",
+                        "W",
+                        "R",
+                        "F",
+                        "S",
+                        "X",
+                        "Facil ID",
+                        "COMB_ENRN",
+                        "ENRL_TOT",
+                        "EMPLID",
+                        "INSTRUCTOR ROLE/NAME",
+                        "PDF_PAGE_NUMBER",
+                        "TABULA_ROW_INDEX"));
             break;
           default:
-            this.HEADERS = Collections.unmodifiableList(
-                Arrays.asList("TERM", "SUBJECT", "ACADEMIC_GROUP_CODE", "SUBJECT_SHORT_DESCRIPTION", "SESS", "CAT",
-                    "COMP", "SECT", "OFFER", "Time", "M", "T", "W", "R", "F", "S", "X", "FACILITY_ID", "COMB_ENRN",
-                    "ENRL_TOT", "EMPLID", "INSTRUCTOR ROLE/NAME", "PDF_PAGE_NUMBER", "TABULA_ROW_INDEX"));
+            this.HEADERS =
+                Collections.unmodifiableList(
+                    Arrays.asList(
+                        "TERM",
+                        "SUBJECT",
+                        "ACADEMIC_GROUP_CODE",
+                        "SUBJECT_SHORT_DESCRIPTION",
+                        "SESS",
+                        "CAT",
+                        "COMP",
+                        "SECT",
+                        "OFFER",
+                        "Time",
+                        "M",
+                        "T",
+                        "W",
+                        "R",
+                        "F",
+                        "S",
+                        "X",
+                        "FACILITY_ID",
+                        "COMB_ENRN",
+                        "ENRL_TOT",
+                        "EMPLID",
+                        "INSTRUCTOR ROLE/NAME",
+                        "PDF_PAGE_NUMBER",
+                        "TABULA_ROW_INDEX"));
         }
       } else if (termCode == 1124) {
         this.PDF_FORMAT = DirFormat2.INSTANCE;
-        this.HEADERS = Collections.unmodifiableList(Arrays.asList("Term", "Acad Group", "Subject", "Session",
-            "Category", "Section", "Component", "Start Time", "End Time", "M", "T", "W", "R", "F", "S", "X",
-            "Facil ID", "Comb Enrl", "Tot Enrl", "Emplid", "Instructor Name", "PDF Page Number", "Tabula Row Index"));
+        this.HEADERS =
+            Collections.unmodifiableList(
+                Arrays.asList(
+                    "Term",
+                    "Acad Group",
+                    "Subject",
+                    "Session",
+                    "Category",
+                    "Section",
+                    "Component",
+                    "Start Time",
+                    "End Time",
+                    "M",
+                    "T",
+                    "W",
+                    "R",
+                    "F",
+                    "S",
+                    "X",
+                    "Facil ID",
+                    "Comb Enrl",
+                    "Tot Enrl",
+                    "Emplid",
+                    "Instructor Name",
+                    "PDF Page Number",
+                    "Tabula Row Index"));
       } else {
         this.PDF_FORMAT = DirFormat3.INSTANCE;
-        this.HEADERS = Collections
-            .unmodifiableList(Arrays.asList("TERM", "COLLEGE", "SUBJECT", "SESS", "CAT", "COMP", "SECT", "OFFER",
-                "Time", "M", "T", "W", "R", "F", "S", "X", "FACILITY", "COMB ENRN", "ENRL TOT", "EMPLID",
-                "Instructor role / name", "PDF PAGE NUMBER", "TABULA_ROW_INDEX"));
+        this.HEADERS =
+            Collections.unmodifiableList(
+                Arrays.asList(
+                    "TERM",
+                    "COLLEGE",
+                    "SUBJECT",
+                    "SESS",
+                    "CAT",
+                    "COMP",
+                    "SECT",
+                    "OFFER",
+                    "Time",
+                    "M",
+                    "T",
+                    "W",
+                    "R",
+                    "F",
+                    "S",
+                    "X",
+                    "FACILITY",
+                    "COMB ENRN",
+                    "ENRL TOT",
+                    "EMPLID",
+                    "Instructor role / name",
+                    "PDF PAGE NUMBER",
+                    "TABULA_ROW_INDEX"));
       }
     }
   }
 
   /**
    * Creates a report by inspecting a PDF file.
-   * <p>
-   * The first page is analyzed to determine the report's term code and category.
+   *
+   * <p>The first page is analyzed to determine the report's term code and category.
    *
    * @param pdfFile the PDF file to inspect
    * @return the identified report
-   * @throws IllegalArgumentException if the report type or term code cannot be
-   *                                  determined from the PDF contents
-   * @throws IOException              if the PDF cannot be read
+   * @throws IllegalArgumentException if the report type or term code cannot be determined from the
+   *     PDF contents
+   * @throws IOException if the PDF cannot be read
    */
   public static Report fromPdf(File pdfFile) throws IOException {
     try (PDDocument document = PDDocument.load(pdfFile)) {
@@ -135,7 +302,8 @@ public class Report {
       if (idMatcher.find()) {
         termCode = Integer.parseInt(idMatcher.group(1));
       } else {
-        throw new IllegalArgumentException("Could not determine term code for PDF: " + pdfFile.getAbsolutePath());
+        throw new IllegalArgumentException(
+            "Could not determine term code for PDF: " + pdfFile.getAbsolutePath());
       }
       if (firstPageText.toLowerCase().contains("percentage distribution of grades")) {
         return new Report(termCode, ReportCategory.PDGR);
@@ -143,7 +311,8 @@ public class Report {
       if (firstPageText.toLowerCase().contains("department instructional report")) {
         return new Report(termCode, ReportCategory.DIR);
       }
-      throw new IllegalArgumentException("Unknown report type in PDF: " + pdfFile.getAbsolutePath());
+      throw new IllegalArgumentException(
+          "Unknown report type in PDF: " + pdfFile.getAbsolutePath());
     }
   }
 
