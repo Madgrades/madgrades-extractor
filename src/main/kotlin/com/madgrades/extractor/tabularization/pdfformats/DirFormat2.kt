@@ -1,17 +1,15 @@
-package com.madgrades.extractor.tabularization.pdfformats;
+package com.madgrades.extractor.tabularization.pdfformats
 
-import com.madgrades.extractor.extraction.ExtractedPdf;
-import com.madgrades.extractor.extraction.ExtractedPdfPage;
-import com.madgrades.extractor.output.AbnormalRowLogger;
-import com.madgrades.extractor.tabularization.PdfFormat;
-import com.madgrades.extractor.tabularization.Regexes;
-import com.madgrades.extractor.tabularization.TableUtils;
-import com.madgrades.extractor.tabularization.TabularOutcome;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.regex.Pattern;
+import com.madgrades.extractor.extraction.ExtractedPdf
+import com.madgrades.extractor.extraction.ExtractedPdfPage
+import com.madgrades.extractor.output.AbnormalRowLogger
+import com.madgrades.extractor.tabularization.PdfFormat
+import com.madgrades.extractor.tabularization.Regexes
+import com.madgrades.extractor.tabularization.TableUtils
+import com.madgrades.extractor.tabularization.TabularOutcome
+import java.util.Arrays
+import java.util.Collections
+import java.util.regex.Pattern
 
 /**
  * Tabularizes Department Instructional Report (DIR) PDFs that use the second supported DIR layout.
@@ -27,12 +25,9 @@ import java.util.regex.Pattern;
  * <p>Rows that do not match known report structure are retained in the output but may be reported
  * through {@link AbnormalRowLogger} when abnormal-row logging is enabled.
  */
-public final class DirFormat2 implements PdfFormat {
-  public static final DirFormat2 INSTANCE = new DirFormat2();
+object DirFormat2 : PdfFormat {
 
-  private DirFormat2() {}
-
-  public static final List<String> INTERNAL_HEADERS =
+  val INTERNAL_HEADERS: List<String> =
       Collections.unmodifiableList(
           Arrays.asList(
               "term",
@@ -57,77 +52,77 @@ public final class DirFormat2 implements PdfFormat {
               "employeeId",
               "instructor",
               "pdfPageNumber",
-              "tabulaRowIndex"));
+              "tabulaRowIndex"))
 
-  public static final List<Float> COLUMNS =
+  val COLUMNS: List<Float> =
       Collections.unmodifiableList(
           Arrays.asList(
               57.0f, 80.0f, 99.0f, 123.0f, 177.0f, 250.0f, 286.0f, 305.0f, 324.0f, 340.0f, 357.0f,
-              373.0f, 389.0f, 437.0f, 488.0f, 526.0f, 578.0f));
+              373.0f, 389.0f, 437.0f, 488.0f, 526.0f, 578.0f))
 
   // Page-wide data patterns
-  private static final Pattern ACAD_GROUP_PATTERN =
-      Pattern.compile("Acad Group: *([A-Z\\p{S}\\p{P}]+)\n");
-  private static final Pattern SUBJECT_PATTERN = Pattern.compile("Subject: *(.*\\( *\\d{3} *\\))");
+  private val ACAD_GROUP_PATTERN: Pattern =
+      Pattern.compile("Acad Group: *([A-Z\\p{S}\\p{P}]+)\n")
+  private val SUBJECT_PATTERN: Pattern = Pattern.compile("Subject: *(.*\\( *\\d{3} *\\))")
 
-  private static final Pattern SKIPPED_PATTERN =
+  private val SKIPPED_PATTERN: Pattern =
       Pattern.compile(
-          "^(?:"
-              + "^.*"
-              + Regexes.DIR_REGEX
-              + ".*$|"
-              + "^.*"
-              + Regexes.UNIVERSITY_REGEX
-              + ".*$|"
-              + "^.*"
-              + Regexes.OFFICE_OF_THE_REGISTRAR_REGEX
-              + ".*$|"
-              + "^.*"
-              + Regexes.U_TACS_REGEX
-              + ".*$|"
-              + "^FacilIDCombEnrlTotEnrlEmplidInstructorName$|" // headers
-              + "^"
-              + Regexes.ACAD_GROUP_OR_COLLEGE_REGEX
-              + "$|"
-              + "^"
-              + Regexes.SUBJECT_REGEX
-              + "$|"
-              + "^"
-              + Regexes.PAGE_REGEX
-              + "$|"
-              + ")$",
-          Pattern.CASE_INSENSITIVE);
+          "^(?:" +
+              "^.*" +
+              Regexes.DIR_REGEX +
+              ".*$|" +
+              "^.*" +
+              Regexes.UNIVERSITY_REGEX +
+              ".*$|" +
+              "^.*" +
+              Regexes.OFFICE_OF_THE_REGISTRAR_REGEX +
+              ".*$|" +
+              "^.*" +
+              Regexes.U_TACS_REGEX +
+              ".*$|" +
+              "^FacilIDCombEnrlTotEnrlEmplidInstructorName$|" + // headers
+              "^" +
+              Regexes.ACAD_GROUP_OR_COLLEGE_REGEX +
+              "$|" +
+              "^" +
+              Regexes.SUBJECT_REGEX +
+              "$|" +
+              "^" +
+              Regexes.PAGE_REGEX +
+              "$|" +
+              ")$",
+          Pattern.CASE_INSENSITIVE)
 
-  private static final Pattern VALID_ROW_PATTERN =
+  private val VALID_ROW_PATTERN: Pattern =
       Pattern.compile(
-          "^"
-              + Regexes.SESSION_REGEX
-              + Regexes.CATEGORY_REGEX
-              + Regexes.SECTION_REGEX
-              + Regexes.COMPONENT_REGEX
-              + "(?:"
-              + Regexes.TIME_REGEX
-              + ")?"
-              + "(?:"
-              + Regexes.DAYS_OF_WEEK_REGEX
-              + ")?"
-              + "(?:"
-              + Regexes.FACILITIY_ID_REGEX
-              + ")?"
-              + "(?:"
-              + Regexes.COMBINED_ENROLLMENT_REGEX
-              + ")?"
-              + Regexes.TOTAL_ENROLLMENT_REGEX
-              + "(?:"
-              + Regexes.EMPLOYEE_ID_REGEX
-              + ")?"
-              + "(?:"
-              + Regexes.INSTRUCTOR_REGEX
-              + ")?"
-              + "$");
+          "^" +
+              Regexes.SESSION_REGEX +
+              Regexes.CATEGORY_REGEX +
+              Regexes.SECTION_REGEX +
+              Regexes.COMPONENT_REGEX +
+              "(?:" +
+              Regexes.TIME_REGEX +
+              ")?" +
+              "(?:" +
+              Regexes.DAYS_OF_WEEK_REGEX +
+              ")?" +
+              "(?:" +
+              Regexes.FACILITIY_ID_REGEX +
+              ")?" +
+              "(?:" +
+              Regexes.COMBINED_ENROLLMENT_REGEX +
+              ")?" +
+              Regexes.TOTAL_ENROLLMENT_REGEX +
+              "(?:" +
+              Regexes.EMPLOYEE_ID_REGEX +
+              ")?" +
+              "(?:" +
+              Regexes.INSTRUCTOR_REGEX +
+              ")?" +
+              "$")
 
-  private static final int ROW_DATA_START_INDEX = INTERNAL_HEADERS.indexOf("session");
-  private static final int ROW_DATA_END_INDEX = INTERNAL_HEADERS.indexOf("employeeId");
+  private val ROW_DATA_START_INDEX = INTERNAL_HEADERS.indexOf("session")
+  private val ROW_DATA_END_INDEX = INTERNAL_HEADERS.indexOf("employeeId")
 
   /**
    * Converts an extracted DIR PDF into normalized tabular output.
@@ -141,20 +136,19 @@ public final class DirFormat2 implements PdfFormat {
    * @param termCode the report term code
    * @return the tabularized included and excluded rows
    */
-  @Override
-  public TabularOutcome tabularize(ExtractedPdf extractedPdf, int termCode) {
-    List<List<String>> includedRows = new ArrayList<>();
-    List<List<String>> excludedRows = new ArrayList<>();
+  override fun tabularize(extractedPdf: ExtractedPdf, termCode: Int): TabularOutcome {
+    val includedRows: MutableList<MutableList<String?>> = ArrayList()
+    val excludedRows: MutableList<MutableList<String?>> = ArrayList()
 
-    tabularizePages(extractedPdf, termCode, includedRows, excludedRows);
+    tabularizePages(extractedPdf, termCode, includedRows, excludedRows)
 
     // Academic Group Code and Subject are not on every page in this format of DIR
-    TableUtils.cascadeDown(includedRows, INTERNAL_HEADERS.indexOf("academicGroup"));
-    TableUtils.cascadeDown(includedRows, INTERNAL_HEADERS.indexOf("subject"));
+    TableUtils.cascadeDown(includedRows, INTERNAL_HEADERS.indexOf("academicGroup"))
+    TableUtils.cascadeDown(includedRows, INTERNAL_HEADERS.indexOf("subject"))
 
-    warnAboutAbnormals(includedRows, termCode);
+    warnAboutAbnormals(includedRows, termCode)
 
-    return new TabularOutcome(includedRows, excludedRows);
+    return TabularOutcome(includedRows, excludedRows)
   }
 
   /**
@@ -169,34 +163,35 @@ public final class DirFormat2 implements PdfFormat {
    * @param includedRows the destination for accepted output rows
    * @param excludedRows the destination for filtered rows
    */
-  private static void tabularizePages(
-      ExtractedPdf extractedPdf,
-      int termCode,
-      List<List<String>> includedRows,
-      List<List<String>> excludedRows) {
-    List<ExtractedPdfPage> pages = extractedPdf.getPages();
-    for (int pageIdx = 0; pageIdx < pages.size(); pageIdx++) {
-      ExtractedPdfPage page = pages.get(pageIdx);
-      String pageText = page.getFullPageText();
+  private fun tabularizePages(
+    extractedPdf: ExtractedPdf,
+    termCode: Int,
+    includedRows: MutableList<MutableList<String?>>,
+    excludedRows: MutableList<MutableList<String?>>,
+  ) {
+    val pages = extractedPdf.pages
+    for (pageIdx in pages.indices) {
+      val page = pages[pageIdx]
+      val pageText = page.fullPageText
 
-      String acadGroup = Regexes.findFirstMatch(ACAD_GROUP_PATTERN, pageText);
-      String subject = Regexes.findFirstMatch(SUBJECT_PATTERN, pageText);
+      val acadGroup = Regexes.findFirstMatch(ACAD_GROUP_PATTERN, pageText)
+      val subject = Regexes.findFirstMatch(SUBJECT_PATTERN, pageText)
 
-      List<List<String>> pageData = page.getTabularData();
-      for (int rowIdx = 0; rowIdx < pageData.size(); rowIdx++) {
-        List<String> row = new ArrayList<>(pageData.get(rowIdx));
-        String rowString = TableUtils.collapseRowToString(row);
+      val pageData = page.tabularData
+      for (rowIdx in pageData.indices) {
+        val row: MutableList<String?> = ArrayList(pageData[rowIdx])
+        val rowString = TableUtils.collapseRowToString(row)
 
-        row.add(0, subject);
-        row.add(0, acadGroup);
-        row.add(0, Integer.toString(termCode));
-        row.add(Integer.toString(pageIdx + 1));
-        row.add(Integer.toString(rowIdx));
+        row.add(0, subject)
+        row.add(0, acadGroup)
+        row.add(0, termCode.toString())
+        row.add((pageIdx + 1).toString())
+        row.add(rowIdx.toString())
 
         if (SKIPPED_PATTERN.matcher(rowString).matches()) {
-          excludedRows.add(row);
+          excludedRows.add(row)
         } else {
-          includedRows.add(row);
+          includedRows.add(row)
         }
       }
     }
@@ -212,20 +207,21 @@ public final class DirFormat2 implements PdfFormat {
    * @param includedRows the tabularized output rows
    * @param termCode the report term code used in warning messages
    */
-  private static void warnAboutAbnormals(List<List<String>> includedRows, int termCode) {
-    for (List<String> row : includedRows) {
-      List<String> rowDataOnly = row.subList(ROW_DATA_START_INDEX, ROW_DATA_END_INDEX + 1);
-      String rowString = TableUtils.collapseRowToString(rowDataOnly);
-      int pageNumberOfRow = Integer.parseInt(row.get(INTERNAL_HEADERS.indexOf("pdfPageNumber")));
+  private fun warnAboutAbnormals(includedRows: List<MutableList<String?>>, termCode: Int) {
+    for (row in includedRows) {
+      val rowDataOnly = row.subList(ROW_DATA_START_INDEX, ROW_DATA_END_INDEX + 1)
+      val rowString = TableUtils.collapseRowToString(rowDataOnly)
+      val pageNumberOfRow = Integer.parseInt(row[INTERNAL_HEADERS.indexOf("pdfPageNumber")])
 
       if (!VALID_ROW_PATTERN.matcher(rowString).matches()) {
         AbnormalRowLogger.warn(
-            "Abnormal row on page "
-                + (pageNumberOfRow)
-                + " included in "
-                + termCode
-                + "'s DIR: "
-                + rowString);
+          "Abnormal row on page " +
+            (pageNumberOfRow) +
+            " included in " +
+            termCode +
+            "'s DIR: " +
+            rowString
+        )
       }
     }
   }
@@ -236,8 +232,6 @@ public final class DirFormat2 implements PdfFormat {
    *
    * @return the extraction column boundaries
    */
-  @Override
-  public List<Float> getColumns() {
-    return COLUMNS;
-  }
+  override val columns: List<Float>
+    get() = COLUMNS
 }

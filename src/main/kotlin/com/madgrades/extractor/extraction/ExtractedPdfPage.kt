@@ -1,43 +1,25 @@
-package com.madgrades.extractor.extraction;
-
-import java.util.List;
+package com.madgrades.extractor.extraction
 
 /**
  * Represents the extracted contents of a single PDF page.
  *
  * <p>Stores both the table data extracted from the page and the full page text extracted for
  * format-specific processing.
+ *
+ * @param tabularData the table data extracted from the page
+ * @param fullPageText the full text extracted from the page
  */
-public class ExtractedPdfPage {
-  private final List<List<String>> tabularData;
-  private final String fullPageText;
-
-  /**
-   * Creates a new extracted PDF page.
-   *
-   * @param tabularData the table data extracted from the page
-   * @param fullPageText the full text extracted from the page
-   */
-  public ExtractedPdfPage(List<List<String>> tabularData, String fullPageText) {
-    this.tabularData = tabularData;
-    this.fullPageText = fullPageText;
-  }
-
+class ExtractedPdfPage(
   /**
    * Returns the table data extracted from the page.
    *
    * @return the extracted table rows and cells
    */
-  public List<List<String>> getTabularData() {
-    return tabularData;
-  }
-
+  val tabularData: List<List<String>>,
   /**
    * Returns the full text extracted from the page.
    *
    * @return the page text
    */
-  public String getFullPageText() {
-    return fullPageText;
-  }
-}
+  val fullPageText: String,
+)

@@ -1,99 +1,82 @@
-package com.madgrades.extractor;
+package com.madgrades.extractor
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import com.madgrades.extractor.output.CsvWriter;
-import com.madgrades.extractor.report.Report;
-import com.madgrades.extractor.tabularization.TabularOutcome;
-import java.io.File;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.stream.Stream;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.MethodSource;
+import com.google.common.truth.Truth.assertWithMessage
+import com.madgrades.extractor.output.CsvWriter
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.Paths
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import org.junit.jupiter.api.AfterAll
+import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.TestInstance
+import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.MethodSource
 
 /**
  * Runs each fixture PDF (a few real pages cut from an archived report) through the same path as the
- * command line and compares the CSV output with the committed goldens.
+ * command line and compares each CSV it produces (included and excluded rows) with its golden.
  *
- * <p>Run with {@code UPDATE_GOLDENS=1} to rewrite the goldens, then review the diff. A changed
- * golden is a changed extraction result and needs a reason in the commit message.
+ * Run with `UPDATE_GOLDENS=1` to rewrite the goldens, then review the diff. A changed golden is a
+ * changed extraction result and needs a reason in the commit message.
  */
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class GoldenTest {
 
-  private static final Path FIXTURES = Paths.get("src/test/resources/fixtures");
-  private static final Path GOLDENS = Paths.get("src/test/resources/goldens");
-  private static final boolean UPDATE = "1".equals(System.getenv("UPDATE_GOLDENS"));
+  private val fixtures: Path = Paths.get("src/test/resources/fixtures")
+  private val goldens: Path = Paths.get("src/test/resources/goldens")
+  private val threadPool: ExecutorService = Executors.newFixedThreadPool(2)
 
-  private static ExecutorService threadPool;
+  @TempDir lateinit var output: Path
 
-  @TempDir static Path output;
-
-  @BeforeAll
-  static void startPool() {
-    threadPool = Executors.newFixedThreadPool(2);
-  }
+  /** Each fixture's CSV text, extracted once and shared by its two tests. */
+  private val extracted = mutableMapOf<String, Map<String, String>>()
 
   @AfterAll
-  static void stopPool() {
-    threadPool.shutdown();
+  fun stopPool() {
+    threadPool.shutdown()
   }
 
-  static Stream<String> fixtures() throws IOException {
-    List<String> names = new ArrayList<>();
-    try (Stream<Path> files = Files.list(FIXTURES)) {
+  /** One golden per fixture and kind of row: `1032-grades-p1-191.csv` and its `-excluded.csv`. */
+  fun outputs(): List<String> =
+    Files.list(fixtures).use { files ->
       files
-          .map(p -> p.getFileName().toString())
-          .filter(n -> n.endsWith(".pdf"))
-          .sorted()
-          .forEach(names::add);
+        .map { it.fileName.toString().removeSuffix(".pdf") }
+        .sorted()
+        .toList()
+        .flatMap { listOf("$it.csv", "$it-excluded.csv") }
     }
-    assertTrue(!names.isEmpty(), "no fixtures in " + FIXTURES);
-    return names.stream();
+
+  private fun extract(stem: String): Map<String, String> =
+    extracted.getOrPut(stem) {
+      val pdf = fixtures.resolve("$stem.pdf").toFile()
+      val report = MadgradesExtractor.readReport(pdf)
+      val outcome = MadgradesExtractor.tabularize(pdf, report, threadPool)
+      mapOf("$stem.csv" to outcome.includedRows, "$stem-excluded.csv" to outcome.excludedRows)
+        .mapValues { (name, rows) ->
+          val csv = output.resolve(name)
+          CsvWriter.write(listOf(report.headers) + rows, csv.toFile())
+          String(Files.readAllBytes(csv))
+        }
+    }
+
+  @BeforeAll
+  fun hasFixtures() {
+    assertWithMessage("no fixtures in $fixtures").that(outputs()).isNotEmpty()
   }
 
   @ParameterizedTest
-  @MethodSource("fixtures")
-  void matchesGoldens(String fixture) throws IOException {
-    File pdf = FIXTURES.resolve(fixture).toFile();
-    Report report = MadgradesExtractor.readReport(pdf);
-    TabularOutcome outcome = MadgradesExtractor.tabularize(pdf, report, threadPool);
-    String stem = fixture.substring(0, fixture.length() - ".pdf".length());
-
-    check(stem + ".csv", report.getHeaders(), outcome.getIncludedRows());
-    check(stem + "-excluded.csv", report.getHeaders(), outcome.getExcludedRows());
-  }
-
-  private static void check(String name, List<String> headers, List<List<String>> rows)
-      throws IOException {
-    List<List<String>> table = new ArrayList<>();
-    table.add(headers);
-    table.addAll(rows);
-    Path actual = output.resolve(name);
-    CsvWriter.write(table, actual.toFile());
-
-    Path golden = GOLDENS.resolve(name);
-    if (UPDATE) {
-      Files.createDirectories(GOLDENS);
-      Files.copy(actual, golden, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-      return;
+  @MethodSource("outputs")
+  fun `output matches its golden`(name: String) {
+    val actual = extract(name.removeSuffix(".csv").removeSuffix("-excluded")).getValue(name)
+    if (System.getenv("UPDATE_GOLDENS") == "1") {
+      Files.write(goldens.resolve(name), actual.toByteArray())
+      return
     }
-    assertTrue(Files.exists(golden), "missing golden " + golden + "; run with UPDATE_GOLDENS=1");
-    assertEquals(read(golden), read(actual), name + " differs from its golden");
-  }
 
-  private static String read(Path path) throws IOException {
-    return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+    assertWithMessage("$name (run with UPDATE_GOLDENS=1 after an intended change)")
+      .that(actual)
+      .isEqualTo(String(Files.readAllBytes(goldens.resolve(name))))
   }
 }

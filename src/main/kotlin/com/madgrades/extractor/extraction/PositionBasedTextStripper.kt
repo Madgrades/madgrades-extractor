@@ -1,12 +1,9 @@
-package com.madgrades.extractor.extraction;
+package com.madgrades.extractor.extraction
 
-import java.io.IOException;
-import java.io.Writer;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import org.apache.pdfbox.text.PDFTextStripper;
-import org.apache.pdfbox.text.TextPosition;
+import com.madgrades.extractor.tabularization.javaTrim
+import java.io.IOException
+import org.apache.pdfbox.text.PDFTextStripper
+import org.apache.pdfbox.text.TextPosition
 
 /**
  * An AI-written implementation that extracts PDF text similarly to PDFBox's PDFTextStripper but
@@ -17,25 +14,23 @@ import org.apache.pdfbox.text.TextPosition;
  * overlapping text suppression, diacritic merging, and article/bead handling. Only the final line
  * reconstruction step is replaced.
  */
-public class PositionBasedTextStripper extends PDFTextStripper {
+class PositionBasedTextStripper @Throws(IOException::class) constructor() : PDFTextStripper() {
 
-  /*
-   * PDFBox's default line grouping treats vertically overlapping bounding boxes
-   * as the same line. These reports sometimes contain separate logical lines
-   * whose bounding boxes overlap, so we instead group by baseline Y position.
-   *
-   * The problematic DIR metadata observed so far differs by about 1.90 points,
-   * so 1.00 should split those lines while still allowing small glyph-level
-   * baseline variation within ordinary text.
-   */
-  private static final float LINE_Y_TOLERANCE = 1.5f;
+  private companion object {
+    /*
+     * PDFBox's default line grouping treats vertically overlapping bounding boxes
+     * as the same line. These reports sometimes contain separate logical lines
+     * whose bounding boxes overlap, so we instead group by baseline Y position.
+     *
+     * The problematic DIR metadata observed so far differs by about 1.90 points,
+     * so 1.00 should split those lines while still allowing small glyph-level
+     * baseline variation within ordinary text.
+     */
+    const val LINE_Y_TOLERANCE = 1.5f
 
-  private static final float END_OF_LAST_TEXT_X_RESET_VALUE = -1;
-  private static final float EXPECTED_START_OF_NEXT_WORD_X_RESET_VALUE = -Float.MAX_VALUE;
-  private static final float LAST_WORD_SPACING_RESET_VALUE = -1;
-
-  public PositionBasedTextStripper() throws IOException {
-    super();
+    const val END_OF_LAST_TEXT_X_RESET_VALUE = -1f
+    const val EXPECTED_START_OF_NEXT_WORD_X_RESET_VALUE = -Float.MAX_VALUE
+    const val LAST_WORD_SPACING_RESET_VALUE = -1f
   }
 
   /**
@@ -48,75 +43,74 @@ public class PositionBasedTextStripper extends PDFTextStripper {
    * boxes overlap vertically. This implementation groups text into the same line only when baseline
    * Y values are close enough.
    */
-  @Override
-  protected void writePage() throws IOException {
-    Writer output = getOutput();
+  @Throws(IOException::class)
+  override fun writePage() {
+    val output = getOutput()
 
-    output.write(getPageStart());
+    output.write(getPageStart())
 
-    for (List<TextPosition> textList : getCharactersByArticle()) {
-      output.write(getArticleStart());
+    for (textList in getCharactersByArticle()) {
+      output.write(getArticleStart())
 
-      List<TextPosition> positions = new ArrayList<>(textList);
+      val positions: MutableList<TextPosition> = ArrayList(textList)
 
       if (getSortByPosition()) {
-        positions.sort(
-            Comparator.comparing(TextPosition::getYDirAdj).thenComparing(TextPosition::getXDirAdj));
+        positions.sortWith(compareBy<TextPosition>({ it.yDirAdj }, { it.xDirAdj }))
       }
 
-      List<Line> lines = splitIntoLines(positions);
+      val lines = splitIntoLines(positions)
 
-      for (Line line : lines) {
-        line.sortByX();
+      for (line in lines) {
+        line.sortByX()
       }
 
-      for (int i = 0; i < lines.size(); i++) {
-        String lineText = buildLineText(lines.get(i).positions());
+      for (i in lines.indices) {
+        val lineText: String? = buildLineText(lines[i].positions())
 
-        if (lineText == null || lineText.trim().isEmpty()) {
-          continue;
+        if (lineText == null || lineText.javaTrim().isEmpty()) {
+          continue
         }
 
-        output.write(lineText);
+        output.write(lineText)
 
-        if (i < lines.size() - 1) {
-          output.write(getLineSeparator());
+        if (i < lines.size - 1) {
+          output.write(getLineSeparator())
         }
       }
 
-      output.write(getArticleEnd());
+      output.write(getArticleEnd())
     }
 
-    output.write(getPageEnd());
+    output.write(getPageEnd())
   }
 
-  private static List<Line> splitIntoLines(List<TextPosition> positions) {
-    List<Line> lines = new ArrayList<>();
+  private fun splitIntoLines(positions: List<TextPosition>): List<Line> {
+    val lines: MutableList<Line> = ArrayList()
 
-    for (TextPosition position : positions) {
-      Line matchingLine = findMatchingLine(lines, position.getYDirAdj());
+    for (position in positions) {
+      var matchingLine = findMatchingLine(lines, position.yDirAdj)
 
       if (matchingLine == null) {
-        matchingLine = new Line(position.getYDirAdj());
-        lines.add(matchingLine);
+        matchingLine = Line(position.yDirAdj)
+        lines.add(matchingLine)
       }
 
-      matchingLine.add(position);
+      matchingLine.add(position)
     }
 
-    lines.sort(Comparator.comparing(Line::getY));
+    lines.sortWith(compareBy<Line> { it.getY() })
 
-    return lines;
+    return lines
   }
 
-  private static Line findMatchingLine(List<Line> lines, float y) {
-    for (Line line : lines) {
+  private fun findMatchingLine(lines: List<Line>, y: Float): Line? {
+    for (line in lines) {
       if (Math.abs(line.getY() - y) <= LINE_Y_TOLERANCE) {
-        return line;
+        return line
       }
     }
 
-    return null;
+    return null
   }
 
   /**
@@ -126,122 +120,121 @@ public class PositionBasedTextStripper extends PDFTextStripper {
    * average glyph width. This method keeps that idea so the output remains close to PDFBox's normal
    * text output.
    */
-  private String buildLineText(List<TextPosition> linePositions) {
-    StringBuilder line = new StringBuilder();
+  private fun buildLineText(linePositions: List<TextPosition>): String {
+    val line = StringBuilder()
 
-    TextPosition lastPosition = null;
+    var lastPosition: TextPosition? = null
 
-    float endOfLastTextX = END_OF_LAST_TEXT_X_RESET_VALUE;
-    float lastWordSpacing = LAST_WORD_SPACING_RESET_VALUE;
-    float previousAveCharWidth = -1;
+    var endOfLastTextX = END_OF_LAST_TEXT_X_RESET_VALUE
+    var lastWordSpacing = LAST_WORD_SPACING_RESET_VALUE
+    var previousAveCharWidth = -1f
 
-    for (TextPosition position : linePositions) {
-      String characterValue = position.getUnicode();
+    for (position in linePositions) {
+      val characterValue: String? = position.unicode
 
       if (characterValue == null || characterValue.isEmpty()) {
-        continue;
+        continue
       }
 
-      if (lastPosition != null
-          && (position.getFont() != lastPosition.getFont()
-              || position.getFontSize() != lastPosition.getFontSize())) {
-        previousAveCharWidth = -1;
+      if (
+        lastPosition != null &&
+          (position.font !== lastPosition.font || position.fontSize != lastPosition.fontSize)
+      ) {
+        previousAveCharWidth = -1f
       }
 
-      float positionX = position.getXDirAdj();
-      float positionWidth = position.getWidthDirAdj();
+      val positionX = position.xDirAdj
+      val positionWidth = position.widthDirAdj
 
-      int wordCharCount = position.getIndividualWidths().length;
+      var wordCharCount = position.individualWidths.size
       if (wordCharCount == 0) {
-        wordCharCount = characterValue.length();
+        wordCharCount = characterValue.length
       }
       if (wordCharCount == 0) {
-        wordCharCount = 1;
+        wordCharCount = 1
       }
 
-      float wordSpacing = position.getWidthOfSpace();
+      val wordSpacing = position.widthOfSpace
 
-      float deltaSpace;
-      if (wordSpacing == 0 || Float.isNaN(wordSpacing)) {
-        deltaSpace = Float.MAX_VALUE;
-      } else if (lastWordSpacing < 0) {
-        deltaSpace = wordSpacing * getSpacingTolerance();
-      } else {
-        deltaSpace = (wordSpacing + lastWordSpacing) / 2f * getSpacingTolerance();
-      }
+      val deltaSpace: Float =
+        if (wordSpacing == 0f || wordSpacing.isNaN()) {
+          Float.MAX_VALUE
+        } else if (lastWordSpacing < 0) {
+          wordSpacing * getSpacingTolerance()
+        } else {
+          (wordSpacing + lastWordSpacing) / 2f * getSpacingTolerance()
+        }
 
-      float averageCharWidth;
-      if (previousAveCharWidth < 0) {
-        averageCharWidth = positionWidth / wordCharCount;
-      } else {
-        averageCharWidth = (previousAveCharWidth + positionWidth / wordCharCount) / 2f;
-      }
+      val averageCharWidth: Float =
+        if (previousAveCharWidth < 0) {
+          positionWidth / wordCharCount
+        } else {
+          (previousAveCharWidth + positionWidth / wordCharCount) / 2f
+        }
 
-      float deltaCharWidth = averageCharWidth * getAverageCharTolerance();
+      val deltaCharWidth = averageCharWidth * getAverageCharTolerance()
 
-      float expectedStartOfNextWordX = EXPECTED_START_OF_NEXT_WORD_X_RESET_VALUE;
+      var expectedStartOfNextWordX = EXPECTED_START_OF_NEXT_WORD_X_RESET_VALUE
       if (endOfLastTextX != END_OF_LAST_TEXT_X_RESET_VALUE) {
-        expectedStartOfNextWordX = endOfLastTextX + Math.min(deltaSpace, deltaCharWidth);
+        expectedStartOfNextWordX = endOfLastTextX + Math.min(deltaSpace, deltaCharWidth)
       }
 
-      if (expectedStartOfNextWordX != EXPECTED_START_OF_NEXT_WORD_X_RESET_VALUE
-          && expectedStartOfNextWordX < positionX
-          && shouldWriteWordSeparator(line, lastPosition)) {
-        line.append(getWordSeparator());
+      if (
+        expectedStartOfNextWordX != EXPECTED_START_OF_NEXT_WORD_X_RESET_VALUE &&
+          expectedStartOfNextWordX < positionX &&
+          shouldWriteWordSeparator(line, lastPosition)
+      ) {
+        line.append(getWordSeparator())
       }
 
-      line.append(position.getVisuallyOrderedUnicode());
+      line.append(position.visuallyOrderedUnicode)
 
-      endOfLastTextX = positionX + positionWidth;
-      lastWordSpacing = wordSpacing;
-      previousAveCharWidth = averageCharWidth;
-      lastPosition = position;
+      endOfLastTextX = positionX + positionWidth
+      lastWordSpacing = wordSpacing
+      previousAveCharWidth = averageCharWidth
+      lastPosition = position
     }
 
-    return line.toString();
+    return line.toString()
   }
 
-  private boolean shouldWriteWordSeparator(StringBuilder line, TextPosition lastPosition) {
+  private fun shouldWriteWordSeparator(line: StringBuilder, lastPosition: TextPosition?): Boolean {
     if (getWordSeparator().isEmpty()) {
-      return false;
+      return false
     }
 
-    if (line.length() == 0) {
-      return false;
+    if (line.length == 0) {
+      return false
     }
 
-    if (lastPosition == null || lastPosition.getUnicode() == null) {
-      return true;
+    if (lastPosition == null || lastPosition.unicode == null) {
+      return true
     }
 
-    return !lastPosition.getUnicode().endsWith(getWordSeparator());
+    return !lastPosition.unicode.endsWith(getWordSeparator())
   }
 
-  private static final class Line {
-    private float y;
-    private int count;
-    private final List<TextPosition> positions = new ArrayList<>();
+  private class Line(private var y: Float) {
+    private var count = 0
+    private val positions: MutableList<TextPosition> = ArrayList()
 
-    private Line(float y) {
-      this.y = y;
+    fun getY(): Float {
+      return y
     }
 
-    private float getY() {
-      return y;
+    fun add(position: TextPosition) {
+      positions.add(position)
+      count++
+      y = y + ((position.yDirAdj - y) / count)
     }
 
-    private void add(TextPosition position) {
-      positions.add(position);
-      count++;
-      y = y + ((position.getYDirAdj() - y) / count);
+    fun sortByX() {
+      positions.sortWith(compareBy<TextPosition> { it.xDirAdj })
     }
 
-    private void sortByX() {
-      positions.sort(Comparator.comparing(TextPosition::getXDirAdj));
-    }
-
-    private List<TextPosition> positions() {
-      return positions;
+    fun positions(): List<TextPosition> {
+      return positions
     }
   }
+
 }

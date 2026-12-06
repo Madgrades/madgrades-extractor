@@ -1,17 +1,16 @@
-package com.madgrades.extractor.tabularization.pdfformats;
+package com.madgrades.extractor.tabularization.pdfformats
 
-import com.madgrades.extractor.extraction.ExtractedPdf;
-import com.madgrades.extractor.extraction.ExtractedPdfPage;
-import com.madgrades.extractor.output.AbnormalRowLogger;
-import com.madgrades.extractor.tabularization.PdfFormat;
-import com.madgrades.extractor.tabularization.Regexes;
-import com.madgrades.extractor.tabularization.TableUtils;
-import com.madgrades.extractor.tabularization.TabularOutcome;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.regex.Pattern;
+import com.madgrades.extractor.extraction.ExtractedPdf
+import com.madgrades.extractor.extraction.ExtractedPdfPage
+import com.madgrades.extractor.output.AbnormalRowLogger
+import com.madgrades.extractor.tabularization.PdfFormat
+import com.madgrades.extractor.tabularization.Regexes
+import com.madgrades.extractor.tabularization.TableUtils
+import com.madgrades.extractor.tabularization.TabularOutcome
+import com.madgrades.extractor.tabularization.javaTrim
+import java.util.Arrays
+import java.util.Collections
+import java.util.regex.Pattern
 
 /**
  * Tabularizes Percentage Distribution of Grades report PDFs.
@@ -27,12 +26,9 @@ import java.util.regex.Pattern;
  * <p>Rows that do not match known report structure are retained in the output but may be reported
  * through {@link AbnormalRowLogger} when abnormal-row logging is enabled.
  */
-public final class PdgrFormat1 implements PdfFormat {
-  public static final PdgrFormat1 INSTANCE = new PdgrFormat1();
+object PdgrFormat1 : PdfFormat {
 
-  private PdgrFormat1() {}
-
-  public static final List<String> INTERNAL_HEADERS =
+  val INTERNAL_HEADERS: List<String> =
       Collections.unmodifiableList(
           Arrays.asList(
               "termCode",
@@ -62,154 +58,154 @@ public final class PdgrFormat1 implements PdfFormat {
               "nr",
               "other",
               "pdfPageNumber",
-              "tabulaRowIndex"));
+              "tabulaRowIndex"))
 
-  public static final List<Float> COLUMNS =
+  val COLUMNS: List<Float> =
       Collections.unmodifiableList(
           Arrays.asList(
               201.0f, 217.0f, 253.0f, 280.0f, 305.0f, 332.0f, 358.0f, 384.0f, 407.0f, 433.0f,
-              457.0f, 482.0f, 508.0f, 532.0f, 559.0f, 584.0f, 608.0f, 633.0f, 659.0f, 680.0f));
+              457.0f, 482.0f, 508.0f, 532.0f, 559.0f, 584.0f, 608.0f, 633.0f, 659.0f, 680.0f))
 
   // Start page-wide data patterns
-  private static final Pattern ACADEMIC_GROUP_CODE_PATTERN =
+  private val ACADEMIC_GROUP_CODE_PATTERN: Pattern =
       Pattern.compile(
-          "University +of +Wisconsin +-? +Madison.*\n"
-              + "(?:\\(Non-Cross +Listed\\)\n)?"
-              + "(.+)\n"
-              + ".*(?:Section|College +Total)");
+          "University +of +Wisconsin +-? +Madison.*\n" +
+              "(?:\\(Non-Cross +Listed\\)\n)?" +
+              "(.+)\n" +
+              ".*(?:Section|College +Total)")
 
-  private static final Pattern SUBJECT_SHORT_DESCRIPTION_PATTERN =
+  private val SUBJECT_SHORT_DESCRIPTION_PATTERN: Pattern =
       Pattern.compile(
-          "University +of +Wisconsin +-? +Madison.*\n"
-              + "(?:\\(Non-Cross +Listed\\)\n)?"
-              + ".*\n"
-              + "(.+) *Section");
+          "University +of +Wisconsin +-? +Madison.*\n" +
+              "(?:\\(Non-Cross +Listed\\)\n)?" +
+              ".*\n" +
+              "(.+) *Section")
 
   // for these two patterns: note that the Grades GPA can before the line with the
   // subject data (most of the time) or at the end of this line (1032)
-  private static final Pattern SUBJECT_CODE_PATTERN =
+  private val SUBJECT_CODE_PATTERN: Pattern =
       Pattern.compile(
-          "University +of +Wisconsin +-? +Madison.*\n"
-              + "(?:\\(Non-Cross +Listed\\)\n)?"
-              + ".*\n"
-              + ".*Section.*\n"
-              + "(?:Grades +GPA\n)?"
-              + "(\\d+|SAB)");
+          "University +of +Wisconsin +-? +Madison.*\n" +
+              "(?:\\(Non-Cross +Listed\\)\n)?" +
+              ".*\n" +
+              ".*Section.*\n" +
+              "(?:Grades +GPA\n)?" +
+              "(\\d+|SAB)")
 
-  private static final Pattern SUBJECT_ABBREVIATION_PATTERN =
+  private val SUBJECT_ABBREVIATION_PATTERN: Pattern =
       Pattern.compile(
-          "University +of +Wisconsin +-? +Madison.*\n"
-              + "(?:\\(Non-Cross +Listed\\)\n)?"
-              + ".*\n"
-              + ".*Section.*\n"
-              + "(?:Grades +GPA *\n"
-              + ")?(?:\\d+|SAB) +([^\n]+?)(?: +Grades +GPA)? *\n");
+          "University +of +Wisconsin +-? +Madison.*\n" +
+              "(?:\\(Non-Cross +Listed\\)\n)?" +
+              ".*\n" +
+              ".*Section.*\n" +
+              "(?:Grades +GPA *\n" +
+              ")?(?:\\d+|SAB) +([^\n]+?)(?: +Grades +GPA)? *\n")
   // End page-wide data patterns
 
-  private static final Pattern SKIPPED_PATTERN =
+  private val SKIPPED_PATTERN: Pattern =
       Pattern.compile(
-          "(?:"
-              + "^.*"
-              + Regexes.PERCENTAGE_DISTRIBUTION_OF_GRADES_REGEX
-              + "$.*|"
-              + "^.*"
-              + Regexes.UNIVERSITY_REGEX
-              + ".*$|"
-              + "^.*"
-              + Regexes.INSTITUTIONAL_REPORTING_REGEX
-              + ".*$|"
-              + "^"
-              + Regexes.NON_CROSS_LISTED_TITLE_REGEX
-              + "$|"
-              + "^.*"
-              + "AveAABBBCCDFS(?:/SD)?U(?:/UD)?CRNPINW?NROther|"
-              + "$|" // headers
-              + ".*GradesGPA|" // headers
-              + "GPA|" // headers
-              + "^"
-              + Regexes.SECTION_TOTAL_REGEX
-              + "$|"
-              + "^.*"
-              + Regexes.PAGE_REGEX
-              + ".*$|"
-              + "^"
-              + Regexes.PLEASE_NOTE_REGEX
-              + "$|"
-              + "\\*\\*\\*S/SDandU/UD:InSpring2020twonewlettergradeswerecreated:SD\\(Satisfactory-Disruption\\)andUD\\(Unsatisfactory-Disruption\\)\\.Thesenewgradesarecombinedwith“S”and\"U”onthisreport|"
-              + "report\\.\\.|" // the wrapped end of a particular note
-              + "^"
-              + Regexes.DEPT_TOTAL_REGEX
-              + "$|"
-              + "^.*"
-              + Regexes.SUMMARY_BY_LEVEL_REGEX
-              + ".*$|"
-              + "^"
-              + Regexes.FRESHMEN_REGEX
-              + "$|"
-              + "^"
-              + Regexes.SOPHOMORE_REGEX
-              + "$|"
-              + "^"
-              + Regexes.JUNIOR_REGEX
-              + "$|"
-              + "^"
-              + Regexes.SENIOR_REGEX
-              + "$|"
-              + "^"
-              + Regexes.UNDERGRADUATES_REGEX
-              + "$|"
-              + "^"
-              + Regexes.SPECIAL_REGEX
-              + "$|"
-              + "^"
-              + Regexes.GRADUATE_REGEX
-              + "$|"
-              + "^"
-              + Regexes.PROF_YR_1_REGEX
-              + "$|"
-              + "^"
-              + Regexes.PROF_YR_2_REGEX
-              + "$|"
-              + "^"
-              + Regexes.PROF_YR_3_REGEX
-              + "$|"
-              + "^"
-              + Regexes.PROF_YR_4_REGEX
-              + "$|"
-              + "^"
-              + Regexes.PROFESSIONALS_REGEX
-              + "$|"
-              + "^"
-              + Regexes.COLLEGE_TOTAL_REGEX
-              + "$|"
-              + "^.*"
-              + Regexes.SUMMARY_BY_COLLEGE_SCHOOL_REGEX
-              + ".*$|"
-              + "^"
-              + Regexes.GRAND_TOTAL_REGEX
-              + "$|"
-              + "^"
-              + Regexes.UNIVERSITY_TOTAL_REGEX
-              + "$|"
-              + "^"
-              + Regexes.SABSTDYABRD_REGEX
-              + "$|"
-              + ")",
-          Pattern.CASE_INSENSITIVE);
+          "(?:" +
+              "^.*" +
+              Regexes.PERCENTAGE_DISTRIBUTION_OF_GRADES_REGEX +
+              "$.*|" +
+              "^.*" +
+              Regexes.UNIVERSITY_REGEX +
+              ".*$|" +
+              "^.*" +
+              Regexes.INSTITUTIONAL_REPORTING_REGEX +
+              ".*$|" +
+              "^" +
+              Regexes.NON_CROSS_LISTED_TITLE_REGEX +
+              "$|" +
+              "^.*" +
+              "AveAABBBCCDFS(?:/SD)?U(?:/UD)?CRNPINW?NROther|" +
+              "$|" + // headers
+              ".*GradesGPA|" + // headers
+              "GPA|" + // headers
+              "^" +
+              Regexes.SECTION_TOTAL_REGEX +
+              "$|" +
+              "^.*" +
+              Regexes.PAGE_REGEX +
+              ".*$|" +
+              "^" +
+              Regexes.PLEASE_NOTE_REGEX +
+              "$|" +
+              "\\*\\*\\*S/SDandU/UD:InSpring2020twonewlettergradeswerecreated:SD\\(Satisfactory-Disruption\\)andUD\\(Unsatisfactory-Disruption\\)\\.Thesenewgradesarecombinedwith“S”and\"U”onthisreport|" +
+              "report\\.\\.|" + // the wrapped end of a particular note
+              "^" +
+              Regexes.DEPT_TOTAL_REGEX +
+              "$|" +
+              "^.*" +
+              Regexes.SUMMARY_BY_LEVEL_REGEX +
+              ".*$|" +
+              "^" +
+              Regexes.FRESHMEN_REGEX +
+              "$|" +
+              "^" +
+              Regexes.SOPHOMORE_REGEX +
+              "$|" +
+              "^" +
+              Regexes.JUNIOR_REGEX +
+              "$|" +
+              "^" +
+              Regexes.SENIOR_REGEX +
+              "$|" +
+              "^" +
+              Regexes.UNDERGRADUATES_REGEX +
+              "$|" +
+              "^" +
+              Regexes.SPECIAL_REGEX +
+              "$|" +
+              "^" +
+              Regexes.GRADUATE_REGEX +
+              "$|" +
+              "^" +
+              Regexes.PROF_YR_1_REGEX +
+              "$|" +
+              "^" +
+              Regexes.PROF_YR_2_REGEX +
+              "$|" +
+              "^" +
+              Regexes.PROF_YR_3_REGEX +
+              "$|" +
+              "^" +
+              Regexes.PROF_YR_4_REGEX +
+              "$|" +
+              "^" +
+              Regexes.PROFESSIONALS_REGEX +
+              "$|" +
+              "^" +
+              Regexes.COLLEGE_TOTAL_REGEX +
+              "$|" +
+              "^.*" +
+              Regexes.SUMMARY_BY_COLLEGE_SCHOOL_REGEX +
+              ".*$|" +
+              "^" +
+              Regexes.GRAND_TOTAL_REGEX +
+              "$|" +
+              "^" +
+              Regexes.UNIVERSITY_TOTAL_REGEX +
+              "$|" +
+              "^" +
+              Regexes.SABSTDYABRD_REGEX +
+              "$|" +
+              ")",
+          Pattern.CASE_INSENSITIVE)
 
-  private static final Pattern VALID_ROW_PATTERN =
+  private val VALID_ROW_PATTERN: Pattern =
       Pattern.compile(
-          "^"
-              + ".+" // Course Name
-              + "\\d{3}" // Course Number
-              + Regexes.SECTION_REGEX
-              + "\\d+" // # Grades
-              + "\\**" // Optional stars when row doesn't have much data
-              + "(?:\\d|\\.|#Num!)+" // Actual data
-              + "$");
+          "^" +
+              ".+" + // Course Name
+              "\\d{3}" + // Course Number
+              Regexes.SECTION_REGEX +
+              "\\d+" + // # Grades
+              "\\**" + // Optional stars when row doesn't have much data
+              "(?:\\d|\\.|#Num!)+" + // Actual data
+              "$")
 
-  private static final int ROW_DATA_START_INDEX = INTERNAL_HEADERS.indexOf("courseName");
-  private static final int ROW_DATA_END_INDEX = INTERNAL_HEADERS.indexOf("other");
+  private val ROW_DATA_START_INDEX = INTERNAL_HEADERS.indexOf("courseName")
+  private val ROW_DATA_END_INDEX = INTERNAL_HEADERS.indexOf("other")
 
   /**
    * Converts an extracted grades report PDF into normalized tabular output.
@@ -223,44 +219,45 @@ public final class PdgrFormat1 implements PdfFormat {
    * @param termCode the report term code
    * @return the tabularized included and exlcuded rows
    */
-  @Override
-  public TabularOutcome tabularize(ExtractedPdf extractedPdf, int termCode) {
-    List<List<String>> includedRows = new ArrayList<>();
-    List<List<String>> excludedRows = new ArrayList<>();
+  override fun tabularize(extractedPdf: ExtractedPdf, termCode: Int): TabularOutcome {
+    val includedRows: MutableList<MutableList<String?>> = ArrayList()
+    val excludedRows: MutableList<MutableList<String?>> = ArrayList()
 
-    tabularizePages(extractedPdf, termCode, includedRows, excludedRows);
+    tabularizePages(extractedPdf, termCode, includedRows, excludedRows)
 
     // There are invalid lines that are indistinguishable from valid lines in the
     // summary sections sometimes. Even above the Freshmen line, but they have no
     // "class" name (e.g. freshmen, sophomore, etc.)
-    removeAmbiguousSummaryLines(includedRows, excludedRows);
+    removeAmbiguousSummaryLines(includedRows, excludedRows)
 
     // Course names sometimes are two lines long:
     // * Phmceut\nBiotech&Phmacogenomics
     // * Adv Microwave Measurmnt-\nCommun
     // * SW Prac w/ LGBTQIA2S+\nInd&Comm
     TableUtils.mergeInlineWrapped(
-        includedRows,
-        INTERNAL_HEADERS.indexOf("courseName"),
-        INTERNAL_HEADERS.indexOf("courseName"),
-        INTERNAL_HEADERS.indexOf("other") + 1);
+      includedRows,
+      INTERNAL_HEADERS.indexOf("courseName"),
+      INTERNAL_HEADERS.indexOf("courseName"),
+      INTERNAL_HEADERS.indexOf("other") + 1,
+    )
 
     // Often only the "Course Total" row has the Course Name, so we cascade those up
     // as long as the Subject Code matches
     TableUtils.cascadeUp(
-        includedRows,
-        INTERNAL_HEADERS.indexOf("courseName"),
-        INTERNAL_HEADERS.indexOf("subjectCode"));
+      includedRows,
+      INTERNAL_HEADERS.indexOf("courseName"),
+      INTERNAL_HEADERS.indexOf("subjectCode"),
+    )
 
     // Then we remove those Course Total lines because they don't have any other
     // useful info
-    removeCourseTotals(includedRows, excludedRows);
+    removeCourseTotals(includedRows, excludedRows)
 
-    sortSkippedRows(excludedRows);
+    sortSkippedRows(excludedRows)
 
-    warnAboutAbnormals(includedRows, termCode);
+    warnAboutAbnormals(includedRows, termCode)
 
-    return new TabularOutcome(includedRows, excludedRows);
+    return TabularOutcome(includedRows, excludedRows)
   }
 
   /**
@@ -275,42 +272,45 @@ public final class PdgrFormat1 implements PdfFormat {
    * @param includedRows the destination for accepted output rows
    * @param excludedRows the destination for filtered rows
    */
-  private static void tabularizePages(
-      ExtractedPdf extractedPdf,
-      int termCode,
-      List<List<String>> includedRows,
-      List<List<String>> excludedRows) {
-    List<ExtractedPdfPage> pages = extractedPdf.getPages();
-    for (int pageIdx = 0; pageIdx < pages.size(); pageIdx++) {
-      ExtractedPdfPage page = pages.get(pageIdx);
-      String pageText = page.getFullPageText();
+  private fun tabularizePages(
+    extractedPdf: ExtractedPdf,
+    termCode: Int,
+    includedRows: MutableList<MutableList<String?>>,
+    excludedRows: MutableList<MutableList<String?>>,
+  ) {
+    val pages = extractedPdf.pages
+    for (pageIdx in pages.indices) {
+      val page = pages[pageIdx]
+      val pageText = page.fullPageText
 
-      String academicGroupCode = Regexes.findFirstMatch(ACADEMIC_GROUP_CODE_PATTERN, pageText);
-      String subjectShortDescription =
-          Regexes.findFirstMatch(SUBJECT_SHORT_DESCRIPTION_PATTERN, pageText);
-      String subjectCode = Regexes.findFirstMatch(SUBJECT_CODE_PATTERN, pageText);
-      String subjectAbbreviation = Regexes.findFirstMatch(SUBJECT_ABBREVIATION_PATTERN, pageText);
+      val academicGroupCode = Regexes.findFirstMatch(ACADEMIC_GROUP_CODE_PATTERN, pageText)
+      val subjectShortDescription =
+        Regexes.findFirstMatch(SUBJECT_SHORT_DESCRIPTION_PATTERN, pageText)
+      val subjectCode = Regexes.findFirstMatch(SUBJECT_CODE_PATTERN, pageText)
+      val subjectAbbreviation = Regexes.findFirstMatch(SUBJECT_ABBREVIATION_PATTERN, pageText)
 
-      List<List<String>> pageData = page.getTabularData();
-      for (int rowIdx = 0; rowIdx < pageData.size(); rowIdx++) {
-        List<String> row = new ArrayList<>(pageData.get(rowIdx));
-        String rowString = TableUtils.collapseRowToString(row);
+      val pageData = page.tabularData
+      for (rowIdx in pageData.indices) {
+        val row: MutableList<String?> = ArrayList(pageData[rowIdx])
+        val rowString = TableUtils.collapseRowToString(row)
 
-        row.add(0, subjectAbbreviation);
-        row.add(0, subjectCode);
-        row.add(0, subjectShortDescription);
-        row.add(0, academicGroupCode);
-        row.add(0, Integer.toString(termCode));
-        row.add(Integer.toString(pageIdx + 1));
-        row.add(Integer.toString(rowIdx));
+        row.add(0, subjectAbbreviation)
+        row.add(0, subjectCode)
+        row.add(0, subjectShortDescription)
+        row.add(0, academicGroupCode)
+        row.add(0, termCode.toString())
+        row.add((pageIdx + 1).toString())
+        row.add(rowIdx.toString())
 
-        if (SKIPPED_PATTERN.matcher(rowString).matches()
-            || (academicGroupCode != null
-                && rowString.equals(TableUtils.removeWhitespace(academicGroupCode)))
-            || rowString.equals(TableUtils.removeWhitespace(subjectCode + subjectAbbreviation))) {
-          excludedRows.add(row);
+        if (
+          SKIPPED_PATTERN.matcher(rowString).matches() ||
+            (academicGroupCode != null &&
+              rowString == TableUtils.removeWhitespace(academicGroupCode)) ||
+            rowString == TableUtils.removeWhitespace(subjectCode + subjectAbbreviation)
+        ) {
+          excludedRows.add(row)
         } else {
-          includedRows.add(row);
+          includedRows.add(row)
         }
       }
     }
@@ -326,40 +326,42 @@ public final class PdgrFormat1 implements PdfFormat {
    * @param includedRows the tabularized output rows
    * @param excludedRows the destination for removed rows
    */
-  private static void removeAmbiguousSummaryLines(
-      List<List<String>> includedRows, List<List<String>> excludedRows) {
-    int topRowIdx = includedRows.size() - 2;
+  private fun removeAmbiguousSummaryLines(
+    includedRows: MutableList<MutableList<String?>>,
+    excludedRows: MutableList<MutableList<String?>>,
+  ) {
+    var topRowIdx = includedRows.size - 2
     while (topRowIdx >= 0) {
-      List<String> topRow = includedRows.get(topRowIdx);
-      List<String> bottomRow = includedRows.get(topRowIdx + 1);
-      String topRowSubjectCode = topRow.get(INTERNAL_HEADERS.indexOf("subjectCode"));
-      String bottomRowSubjectCode = bottomRow.get(INTERNAL_HEADERS.indexOf("subjectCode"));
+      val topRow = includedRows[topRowIdx]
+      val bottomRow = includedRows[topRowIdx + 1]
+      var topRowSubjectCode = topRow[INTERNAL_HEADERS.indexOf("subjectCode")]
+      var bottomRowSubjectCode = bottomRow[INTERNAL_HEADERS.indexOf("subjectCode")]
       if (topRowSubjectCode == null) {
-        topRowSubjectCode = "";
+        topRowSubjectCode = ""
       }
       if (bottomRowSubjectCode == null) {
-        bottomRowSubjectCode = "";
+        bottomRowSubjectCode = ""
       }
-      if (!topRowSubjectCode.equals(bottomRowSubjectCode)) {
-        String rowBeginning =
-            topRow.get(INTERNAL_HEADERS.indexOf("courseName"))
-                + topRow.get(INTERNAL_HEADERS.indexOf("courseNumber"))
-                + topRow.get(INTERNAL_HEADERS.indexOf("section"));
-        if (rowBeginning == null || rowBeginning.trim().isEmpty()) {
-          includedRows.remove(topRowIdx);
-          excludedRows.add(topRow);
+      if (topRowSubjectCode != bottomRowSubjectCode) {
+        val rowBeginning =
+          topRow[INTERNAL_HEADERS.indexOf("courseName")] +
+            topRow[INTERNAL_HEADERS.indexOf("courseNumber")] +
+            topRow[INTERNAL_HEADERS.indexOf("section")]
+        if (rowBeginning.javaTrim().isEmpty()) {
+          includedRows.removeAt(topRowIdx)
+          excludedRows.add(topRow)
         }
       }
-      topRowIdx--;
+      topRowIdx--
     }
 
-    List<String> lastRow = includedRows.get(includedRows.size() - 1);
-    String courseAndSection =
-        lastRow.get(INTERNAL_HEADERS.indexOf("courseNumber"))
-            + lastRow.get(INTERNAL_HEADERS.indexOf("section"));
-    if (courseAndSection.trim().isEmpty()) {
-      includedRows.remove(includedRows.size() - 1);
-      excludedRows.add(lastRow);
+    val lastRow = includedRows[includedRows.size - 1]
+    val courseAndSection =
+      lastRow[INTERNAL_HEADERS.indexOf("courseNumber")] +
+        lastRow[INTERNAL_HEADERS.indexOf("section")]
+    if (courseAndSection.javaTrim().isEmpty()) {
+      includedRows.removeAt(includedRows.size - 1)
+      excludedRows.add(lastRow)
     }
   }
 
@@ -372,14 +374,16 @@ public final class PdgrFormat1 implements PdfFormat {
    * @param includedRows the tabularized output rows
    * @param excludedRows the destination for removed rows
    */
-  private static void removeCourseTotals(
-      List<List<String>> includedRows, List<List<String>> excludedRows) {
-    for (int i = includedRows.size() - 1; i >= 0; i--) {
-      List<String> row = includedRows.get(i);
-      String rowString = TableUtils.collapseRowToString(row);
+  private fun removeCourseTotals(
+    includedRows: MutableList<MutableList<String?>>,
+    excludedRows: MutableList<MutableList<String?>>,
+  ) {
+    for (i in includedRows.size - 1 downTo 0) {
+      val row = includedRows[i]
+      val rowString = TableUtils.collapseRowToString(row)
       if (rowString.contains("CourseTotal")) {
-        includedRows.remove(i);
-        excludedRows.add(row);
+        includedRows.removeAt(i)
+        excludedRows.add(row)
       }
     }
   }
@@ -394,22 +398,20 @@ public final class PdgrFormat1 implements PdfFormat {
    *
    * @param excludedRows the excluded rows to sort in-place
    */
-  private static void sortSkippedRows(List<List<String>> excludedRows) {
-    int pageNumberIdx = INTERNAL_HEADERS.indexOf("pdfPageNumber");
-    int rowIndexIdx = INTERNAL_HEADERS.indexOf("tabulaRowIndex");
+  private fun sortSkippedRows(excludedRows: MutableList<MutableList<String?>>) {
+    val pageNumberIdx = INTERNAL_HEADERS.indexOf("pdfPageNumber")
+    val rowIndexIdx = INTERNAL_HEADERS.indexOf("tabulaRowIndex")
 
-    excludedRows.sort((a, b) -> {
-      int pageComparison =
-          Integer.compare(
-              Integer.parseInt(a.get(pageNumberIdx)), Integer.parseInt(b.get(pageNumberIdx)));
+    excludedRows.sortWith { a, b ->
+      val pageComparison =
+        Integer.compare(Integer.parseInt(a[pageNumberIdx]), Integer.parseInt(b[pageNumberIdx]))
 
       if (pageComparison != 0) {
-        return pageComparison;
+        return@sortWith pageComparison
       }
 
-      return Integer.compare(
-          Integer.parseInt(a.get(rowIndexIdx)), Integer.parseInt(b.get(rowIndexIdx)));
-    });
+      Integer.compare(Integer.parseInt(a[rowIndexIdx]), Integer.parseInt(b[rowIndexIdx]))
+    }
   }
 
   /**
@@ -422,20 +424,21 @@ public final class PdgrFormat1 implements PdfFormat {
    * @param includedRows the tabularized output rows
    * @param termCode the report term code used in warning messages
    */
-  private static void warnAboutAbnormals(List<List<String>> includedRows, int termCode) {
-    for (List<String> row : includedRows) {
-      List<String> rowDataOnly = row.subList(ROW_DATA_START_INDEX, ROW_DATA_END_INDEX + 1);
-      String rowString = TableUtils.collapseRowToString(rowDataOnly);
-      int pageNumberOfRow = Integer.parseInt(row.get(INTERNAL_HEADERS.indexOf("pdfPageNumber")));
+  private fun warnAboutAbnormals(includedRows: List<MutableList<String?>>, termCode: Int) {
+    for (row in includedRows) {
+      val rowDataOnly = row.subList(ROW_DATA_START_INDEX, ROW_DATA_END_INDEX + 1)
+      val rowString = TableUtils.collapseRowToString(rowDataOnly)
+      val pageNumberOfRow = Integer.parseInt(row[INTERNAL_HEADERS.indexOf("pdfPageNumber")])
 
       if (!VALID_ROW_PATTERN.matcher(rowString).matches()) {
         AbnormalRowLogger.warn(
-            "Abnormal row on page "
-                + (pageNumberOfRow)
-                + " included in "
-                + termCode
-                + "'s Grades: "
-                + rowString);
+          "Abnormal row on page " +
+            (pageNumberOfRow) +
+            " included in " +
+            termCode +
+            "'s Grades: " +
+            rowString
+        )
       }
     }
   }
@@ -446,8 +449,6 @@ public final class PdgrFormat1 implements PdfFormat {
    *
    * @return the extraction column boundaries
    */
-  @Override
-  public List<Float> getColumns() {
-    return COLUMNS;
-  }
+  override val columns: List<Float>
+    get() = COLUMNS
 }

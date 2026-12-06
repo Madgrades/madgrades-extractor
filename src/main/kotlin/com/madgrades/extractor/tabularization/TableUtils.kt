@@ -1,13 +1,11 @@
-package com.madgrades.extractor.tabularization;
+package com.madgrades.extractor.tabularization
 
-import java.util.List;
+import java.util.regex.Pattern
 
 /** Utility methods for working with tabular data. */
-public final class TableUtils {
+object TableUtils {
 
-  private TableUtils() {
-    throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
-  }
+  private val WHITESPACE = Pattern.compile("\\s+")
 
   /**
    * Propagates values downward through a column.
@@ -18,14 +16,14 @@ public final class TableUtils {
    * @param table the table to modify
    * @param targetIndex the column index whose values should be cascaded
    */
-  public static void cascadeDown(List<List<String>> table, int targetIndex) {
-    String cascadeTarget = "";
-    for (List<String> row : table) {
-      String currTarget = row.get(targetIndex);
+  fun cascadeDown(table: List<MutableList<String?>>, targetIndex: Int) {
+    var cascadeTarget: String? = ""
+    for (row in table) {
+      val currTarget = row[targetIndex]
       if (currTarget == null || currTarget.isEmpty()) {
-        row.set(targetIndex, cascadeTarget);
+        row[targetIndex] = cascadeTarget
       } else {
-        cascadeTarget = currTarget;
+        cascadeTarget = currTarget
       }
     }
   }
@@ -40,20 +38,22 @@ public final class TableUtils {
    * @param targetIndex the column index whose values should be cascaded
    * @param commonIndex the column index used to determine grouping
    */
-  public static void cascadeUp(List<List<String>> table, int targetIndex, int commonIndex) {
-    String cascadeTarget = "";
-    String cascadeCommonVal = "";
-    for (int i = table.size() - 1; i >= 0; i--) {
-      List<String> row = table.get(i);
-      String currTarget = row.get(targetIndex);
-      String currCommonVal = row.get(commonIndex);
-      if ((currTarget == null || currTarget.isEmpty())
-          && ((currCommonVal == null && cascadeCommonVal == null)
-              || currCommonVal.equals(cascadeCommonVal))) {
-        row.set(targetIndex, cascadeTarget);
+  fun cascadeUp(table: List<MutableList<String?>>, targetIndex: Int, commonIndex: Int) {
+    var cascadeTarget: String? = ""
+    var cascadeCommonVal: String? = ""
+    for (i in table.size - 1 downTo 0) {
+      val row = table[i]
+      val currTarget = row[targetIndex]
+      val currCommonVal = row[commonIndex]
+      if (
+        (currTarget == null || currTarget.isEmpty()) &&
+          ((currCommonVal == null && cascadeCommonVal == null) ||
+            currCommonVal!! == cascadeCommonVal)
+      ) {
+        row[targetIndex] = cascadeTarget
       } else {
-        cascadeTarget = currTarget;
-        cascadeCommonVal = currCommonVal;
+        cascadeTarget = currTarget
+        cascadeCommonVal = currCommonVal
       }
     }
   }
@@ -69,8 +69,8 @@ public final class TableUtils {
    * @param row the row to collapse
    * @return the concatenated row contents with all whitespace removed
    */
-  public static String collapseRowToString(List<String> row) {
-    return String.join("", row).replaceAll("\\s+", "");
+  fun collapseRowToString(row: List<String?>): String {
+    return WHITESPACE.matcher(row.joinToString("")).replaceAll("")
   }
 
   /**
@@ -84,8 +84,8 @@ public final class TableUtils {
    * @param string the string to normalize
    * @return the input string with all whitespace removed
    */
-  public static String removeWhitespace(String string) {
-    return string.replaceAll("\\s+", "");
+  fun removeWhitespace(string: String): String {
+    return WHITESPACE.matcher(string).replaceAll("")
   }
 
   /**
@@ -102,23 +102,29 @@ public final class TableUtils {
    * @param sublistIndexStart the inclusive start index of the structural row window
    * @param sublistIndexEnd the exclusive end index of the structural row window
    */
-  public static void mergeInlineWrapped(
-      List<List<String>> table, int rowIndex, int sublistIndexStart, int sublistIndexEnd) {
-    int relativeRowIndex = rowIndex - sublistIndexStart;
-    int i = table.size() - 2;
+  fun mergeInlineWrapped(
+    table: MutableList<MutableList<String?>>,
+    rowIndex: Int,
+    sublistIndexStart: Int,
+    sublistIndexEnd: Int,
+  ) {
+    val relativeRowIndex = rowIndex - sublistIndexStart
+    var i = table.size - 2
     while (i >= 0) {
-      List<String> topRow = table.get(i).subList(sublistIndexStart, sublistIndexEnd);
-      List<String> bottomRow = table.get(i + 1).subList(sublistIndexStart, sublistIndexEnd);
-      String topTarget = topRow.get(relativeRowIndex);
-      String bottomTarget = bottomRow.get(relativeRowIndex);
-      if (!isBlank(topTarget)
-          && !isBlank(bottomTarget)
-          && isOtherCellsBlank(bottomRow, relativeRowIndex)) {
-        topRow.set(relativeRowIndex, topTarget + "\n" + bottomTarget);
-        table.remove(i + 1);
-        i--;
+      val topRow = table[i].subList(sublistIndexStart, sublistIndexEnd)
+      val bottomRow = table[i + 1].subList(sublistIndexStart, sublistIndexEnd)
+      val topTarget = topRow[relativeRowIndex]
+      val bottomTarget = bottomRow[relativeRowIndex]
+      if (
+        !isBlank(topTarget) &&
+          !isBlank(bottomTarget) &&
+          isOtherCellsBlank(bottomRow, relativeRowIndex)
+      ) {
+        topRow[relativeRowIndex] = topTarget + "\n" + bottomTarget
+        table.removeAt(i + 1)
+        i--
       }
-      i--;
+      i--
     }
   }
 
@@ -137,30 +143,36 @@ public final class TableUtils {
    * @param sublistIndexStart the inclusive start index of the structural row window
    * @param sublistIndexEnd the exclusive end index of the structural row window
    */
-  public static void mergeSandwichedWrapped(
-      List<List<String>> table, int rowIndex, int sublistIndexStart, int sublistIndexEnd) {
-    int relativeRowIndex = rowIndex - sublistIndexStart;
-    int i = table.size() - 2;
+  fun mergeSandwichedWrapped(
+    table: MutableList<MutableList<String?>>,
+    rowIndex: Int,
+    sublistIndexStart: Int,
+    sublistIndexEnd: Int,
+  ) {
+    val relativeRowIndex = rowIndex - sublistIndexStart
+    var i = table.size - 2
     while (i >= 1) {
-      List<String> topRow = table.get(i - 1).subList(sublistIndexStart, sublistIndexEnd);
-      List<String> middleRow = table.get(i).subList(sublistIndexStart, sublistIndexEnd);
-      List<String> bottomRow = table.get(i + 1).subList(sublistIndexStart, sublistIndexEnd);
+      val topRow = table[i - 1].subList(sublistIndexStart, sublistIndexEnd)
+      val middleRow = table[i].subList(sublistIndexStart, sublistIndexEnd)
+      val bottomRow = table[i + 1].subList(sublistIndexStart, sublistIndexEnd)
 
-      String topTarget = topRow.get(relativeRowIndex);
-      String middleTarget = middleRow.get(relativeRowIndex);
-      String bottomTarget = bottomRow.get(relativeRowIndex);
+      val topTarget = topRow[relativeRowIndex]
+      val middleTarget = middleRow[relativeRowIndex]
+      val bottomTarget = bottomRow[relativeRowIndex]
 
-      if (isBlank(middleTarget)
-          && !isBlank(topTarget)
-          && !isBlank(bottomTarget)
-          && isOtherCellsBlank(topRow, relativeRowIndex)
-          && isOtherCellsBlank(bottomRow, relativeRowIndex)) {
-        middleRow.set(relativeRowIndex, topTarget + "\n" + bottomTarget);
-        table.remove(i + 1);
-        table.remove(i - 1);
-        i--;
+      if (
+        isBlank(middleTarget) &&
+          !isBlank(topTarget) &&
+          !isBlank(bottomTarget) &&
+          isOtherCellsBlank(topRow, relativeRowIndex) &&
+          isOtherCellsBlank(bottomRow, relativeRowIndex)
+      ) {
+        middleRow[relativeRowIndex] = topTarget + "\n" + bottomTarget
+        table.removeAt(i + 1)
+        table.removeAt(i - 1)
+        i--
       }
-      i--;
+      i--
     }
   }
 
@@ -172,13 +184,13 @@ public final class TableUtils {
    * @param targetIndex the relative index within the slice to skip during validation
    * @return true if every cell in the slice except the target index is blank; false otherwise
    */
-  private static boolean isOtherCellsBlank(List<String> row, int targetIndex) {
-    for (int j = 0; j < row.size(); j++) {
-      if (j != targetIndex && !isBlank(row.get(j))) {
-        return false;
+  private fun isOtherCellsBlank(row: List<String?>, targetIndex: Int): Boolean {
+    for (j in row.indices) {
+      if (j != targetIndex && !isBlank(row[j])) {
+        return false
       }
     }
-    return true;
+    return true
   }
 
   /**
@@ -188,7 +200,14 @@ public final class TableUtils {
    * @return {@code true} if the string is {@code null} or {@code value.trim().isEmpty()} evaluates
    *     to {@code true}; {@code false} otherwise
    */
-  private static boolean isBlank(String value) {
-    return value == null || value.trim().isEmpty();
+  private fun isBlank(value: String?): Boolean {
+    return value == null || value.javaTrim().isEmpty()
   }
 }
+
+/**
+ * Trims like Java's {@code String.trim()}: removes leading and trailing characters up to and
+ * including U+0020. Kotlin's {@code trim()} also removes other Unicode whitespace, which would
+ * change the extractor's output.
+ */
+internal fun String.javaTrim(): String = trim { it <= ' ' }

@@ -1,26 +1,25 @@
-package com.madgrades.extractor;
+package com.madgrades.extractor
 
-import com.madgrades.extractor.extraction.ExtractedPdf;
-import com.madgrades.extractor.extraction.PdfExtractor;
-import com.madgrades.extractor.output.AbnormalRowLogger;
-import com.madgrades.extractor.output.CsvWriter;
-import com.madgrades.extractor.report.Report;
-import com.madgrades.extractor.tabularization.TabularOutcome;
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.stream.Stream;
-import picocli.CommandLine;
-import picocli.CommandLine.Command;
-import picocli.CommandLine.Model.CommandSpec;
-import picocli.CommandLine.Option;
-import picocli.CommandLine.Parameters;
-import picocli.CommandLine.Spec;
+import com.madgrades.extractor.extraction.ExtractedPdf
+import com.madgrades.extractor.extraction.PdfExtractor
+import com.madgrades.extractor.output.AbnormalRowLogger
+import com.madgrades.extractor.output.CsvWriter
+import com.madgrades.extractor.report.Report
+import com.madgrades.extractor.tabularization.TabularOutcome
+import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.Locale
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import kotlin.system.exitProcess
+import picocli.CommandLine
+import picocli.CommandLine.Command
+import picocli.CommandLine.Model.CommandSpec
+import picocli.CommandLine.Option
+import picocli.CommandLine.Parameters
+import picocli.CommandLine.Spec
 
 /**
  * Command-line entry point for Madgrades Extractor.
@@ -29,40 +28,37 @@ import picocli.CommandLine.Spec;
  * results, and writes output files.
  */
 @Command(
-    name = "madgrades-extractor",
-    mixinStandardHelpOptions = true,
-    description = "Extracts tabular data from UW-Madison report PDFs.",
-    version = "1.0.0")
-public class MadgradesExtractor implements Runnable {
+  name = "madgrades-extractor",
+  mixinStandardHelpOptions = true,
+  description = ["Extracts tabular data from UW-Madison report PDFs."],
+  version = ["1.0.0"],
+)
+class MadgradesExtractor : Runnable {
 
-  @Spec private CommandSpec spec;
+  @Spec private lateinit var spec: CommandSpec
 
-  @Option(
-      names = {"-v", "--verbose"},
-      description = "Print abnormal-row warnings.")
-  private boolean verbose;
+  @Option(names = ["-v", "--verbose"], description = ["Print abnormal-row warnings."])
+  private var verbose = false
 
-  @Option(
-      names = {"-t", "--threads"},
-      description = "Number of extraction threads.")
-  private int threadCount = Runtime.getRuntime().availableProcessors();
+  @Option(names = ["-t", "--threads"], description = ["Number of extraction threads."])
+  private var threadCount = Runtime.getRuntime().availableProcessors()
 
   @Option(
-      names = {"-o", "--output-dir"},
-      description = "Directory where output files will be written.",
-      defaultValue = ".")
-  private File outputDirectory;
+    names = ["-o", "--output-dir"],
+    description = ["Directory where output files will be written."],
+    defaultValue = ".",
+  )
+  private lateinit var outputDirectory: File
 
-  @Option(
-      names = {"-e", "--excluded"},
-      description = "Also write excluded rows output files.")
-  private boolean writeExcludedFiles;
+  @Option(names = ["-e", "--excluded"], description = ["Also write excluded rows output files."])
+  private var writeExcludedFiles = false
 
   @Parameters(
-      arity = "1..*",
-      paramLabel = "INPUT",
-      description = "PDF files and/or directories to process.")
-  private File[] inputs;
+    arity = "1..*",
+    paramLabel = "INPUT",
+    description = ["PDF files and/or directories to process."],
+  )
+  private lateinit var inputs: Array<File>
 
   /**
    * Executes the extraction process using the configured command-line options.
@@ -70,45 +66,45 @@ public class MadgradesExtractor implements Runnable {
    * <p>Validates user input, discovers PDF files, processes each report, and writes the resulting
    * output files.
    */
-  @Override
-  public void run() {
-    AbnormalRowLogger.setEnabled(verbose);
+  override fun run() {
+    AbnormalRowLogger.setEnabled(verbose)
 
     if (threadCount < 1) {
-      throw new CommandLine.ParameterException(
-          spec.commandLine(), "Thread count must be at least 1");
+      throw CommandLine.ParameterException(spec.commandLine(), "Thread count must be at least 1")
     }
 
     if (outputDirectory.exists() && !outputDirectory.isDirectory()) {
-      throw new CommandLine.ParameterException(
-          spec.commandLine(), outputDirectory + " is not a directory");
+      throw CommandLine.ParameterException(
+        spec.commandLine(),
+        outputDirectory.toString() + " is not a directory",
+      )
     }
 
     try {
-      Files.createDirectories(outputDirectory.toPath());
-    } catch (IOException e) {
-      throw new RuntimeException("Could not create output directory: " + outputDirectory, e);
+      Files.createDirectories(outputDirectory.toPath())
+    } catch (e: IOException) {
+      throw RuntimeException("Could not create output directory: " + outputDirectory, e)
     }
 
-    List<File> pdfFiles = discoverPdfFiles();
+    val pdfFiles = discoverPdfFiles()
 
     if (pdfFiles.isEmpty()) {
-      throw new CommandLine.ParameterException(spec.commandLine(), "No PDF files were provided.");
+      throw CommandLine.ParameterException(spec.commandLine(), "No PDF files were provided.")
     }
 
-    ExecutorService threadPool = Executors.newFixedThreadPool(threadCount);
+    val threadPool = Executors.newFixedThreadPool(threadCount)
     try {
-      for (File pdfFile : pdfFiles) {
+      for (pdfFile in pdfFiles) {
         try {
-          System.out.println("Extracting " + pdfFile.getAbsolutePath());
-          processPdf(pdfFile, threadPool);
-        } catch (RuntimeException e) {
-          System.err.println("Failed to process PDF: " + pdfFile);
-          e.printStackTrace(System.err);
+          println("Extracting " + pdfFile.getAbsolutePath())
+          processPdf(pdfFile, threadPool)
+        } catch (e: RuntimeException) {
+          System.err.println("Failed to process PDF: " + pdfFile)
+          e.printStackTrace(System.err)
         }
       }
     } finally {
-      threadPool.shutdown();
+      threadPool.shutdown()
     }
   }
 
@@ -122,78 +118,87 @@ public class MadgradesExtractor implements Runnable {
    * @param threadPool the executor service used for page extraction
    * @throws RuntimeException if the PDF cannot be read or output files cannot be written
    */
-  private void processPdf(File pdfFile, ExecutorService threadPool) {
-    Report report = readReport(pdfFile);
-    TabularOutcome tabularOutcome = tabularize(pdfFile, report, threadPool);
+  private fun processPdf(pdfFile: File, threadPool: ExecutorService) {
+    val report = readReport(pdfFile)
+    val tabularOutcome = tabularize(pdfFile, report, threadPool)
 
-    File includedFile = new File(outputDirectory, report.getResultsFileName());
+    val includedFile = File(outputDirectory, report.resultsFileName)
     try {
-      List<List<String>> includedRows = tabularOutcome.getIncludedRows();
-      includedRows.add(0, report.getHeaders());
-      CsvWriter.write(includedRows, includedFile);
-    } catch (IOException e) {
-      throw new RuntimeException("Failed to write results file: " + includedFile, e);
+      val includedRows = tabularOutcome.includedRows
+      includedRows.add(0, report.headers.toMutableList())
+      CsvWriter.write(includedRows, includedFile)
+    } catch (e: IOException) {
+      throw RuntimeException("Failed to write results file: " + includedFile, e)
     }
 
     if (writeExcludedFiles) {
-      File excludedFile = new File(outputDirectory, report.getExcludedFileName());
+      val excludedFile = File(outputDirectory, report.excludedFileName)
       try {
-        List<List<String>> excludedRows = tabularOutcome.getExcludedRows();
-        excludedRows.add(0, report.getHeaders());
-        CsvWriter.write(excludedRows, excludedFile);
-      } catch (IOException e) {
-        throw new RuntimeException("Failed to write excluded rows file: " + excludedFile, e);
+        val excludedRows = tabularOutcome.excludedRows
+        excludedRows.add(0, report.headers.toMutableList())
+        CsvWriter.write(excludedRows, excludedFile)
+      } catch (e: IOException) {
+        throw RuntimeException("Failed to write excluded rows file: " + excludedFile, e)
       }
     }
   }
 
-  /**
-   * Identifies the report type and term of a PDF.
-   *
-   * @param pdfFile the PDF file to read
-   * @return the report described by the PDF's first page
-   * @throws RuntimeException if the PDF cannot be read
-   */
-  static Report readReport(File pdfFile) {
-    try {
-      return Report.fromPdf(pdfFile);
-    } catch (IOException e) {
-      throw new RuntimeException("Failed to read PDF file: " + pdfFile, e);
+  companion object {
+    /**
+     * Identifies the report type and term of a PDF.
+     *
+     * @param pdfFile the PDF file to read
+     * @return the report described by the PDF's first page
+     * @throws RuntimeException if the PDF cannot be read
+     */
+    @JvmStatic
+    internal fun readReport(pdfFile: File): Report {
+      try {
+        return Report.fromPdf(pdfFile)
+      } catch (e: IOException) {
+        throw RuntimeException("Failed to read PDF file: " + pdfFile, e)
+      }
     }
-  }
 
-  /**
-   * Extracts a PDF's pages and tabularizes them with the report's format. The golden tests call
-   * this directly, so they exercise the same path as the command line.
-   *
-   * @param pdfFile the PDF file to extract
-   * @param report the report read from the same PDF
-   * @param threadPool the executor service used for page extraction
-   * @return the included and excluded rows, without headers
-   * @throws RuntimeException if the PDF cannot be read or extraction is interrupted
-   */
-  static TabularOutcome tabularize(File pdfFile, Report report, ExecutorService threadPool) {
-    ExtractedPdf extractedPdf;
-    try {
-      byte[] pdfBytes = Files.readAllBytes(pdfFile.toPath());
-      extractedPdf = PdfExtractor.extract(pdfBytes, report.getPdfFormat().getColumns(), threadPool);
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new RuntimeException("PDF extraction was interrupted: " + pdfFile, e);
-    } catch (IOException e) {
-      throw new RuntimeException("Failed to extract PDF: " + pdfFile, e);
+    /**
+     * Extracts a PDF's pages and tabularizes them with the report's format. The golden tests call
+     * this directly, so they exercise the same path as the command line.
+     *
+     * @param pdfFile the PDF file to extract
+     * @param report the report read from the same PDF
+     * @param threadPool the executor service used for page extraction
+     * @return the included and excluded rows, without headers
+     * @throws RuntimeException if the PDF cannot be read or extraction is interrupted
+     */
+    @JvmStatic
+    internal fun tabularize(
+      pdfFile: File,
+      report: Report,
+      threadPool: ExecutorService,
+    ): TabularOutcome {
+      val extractedPdf: ExtractedPdf
+      try {
+        val pdfBytes = Files.readAllBytes(pdfFile.toPath())
+        extractedPdf = PdfExtractor.extract(pdfBytes, report.pdfFormat.columns, threadPool)
+      } catch (e: InterruptedException) {
+        Thread.currentThread().interrupt()
+        throw RuntimeException("PDF extraction was interrupted: " + pdfFile, e)
+      } catch (e: IOException) {
+        throw RuntimeException("Failed to extract PDF: " + pdfFile, e)
+      }
+      return report.pdfFormat.tabularize(extractedPdf, report.termCode)
     }
-    return report.getPdfFormat().tabularize(extractedPdf, report.getTermCode());
-  }
 
-  /**
-   * Launches the command-line application.
-   *
-   * @param args command-line arguments
-   */
-  public static void main(String[] args) {
-    int exitCode = new CommandLine(new MadgradesExtractor()).execute(args);
-    System.exit(exitCode);
+    /**
+     * Launches the command-line application.
+     *
+     * @param args command-line arguments
+     */
+    @JvmStatic
+    fun main(args: Array<String>) {
+      val exitCode = CommandLine(MadgradesExtractor()).execute(*args)
+      exitProcess(exitCode)
+    }
   }
 
   /**
@@ -207,35 +212,38 @@ public class MadgradesExtractor implements Runnable {
    *     PDF
    * @throws RuntimeException if a directory cannot be scanned
    */
-  private List<File> discoverPdfFiles() {
-    List<File> pdfFiles = new ArrayList<>();
+  private fun discoverPdfFiles(): List<File> {
+    val pdfFiles: MutableList<File> = ArrayList()
 
-    for (File input : inputs) {
+    for (input in inputs) {
       if (!input.exists()) {
-        throw new CommandLine.ParameterException(
-            spec.commandLine(), "Input does not exist: " + input);
+        throw CommandLine.ParameterException(spec.commandLine(), "Input does not exist: " + input)
       }
 
       if (input.isFile()) {
-        if (!input.getName().toLowerCase().endsWith(".pdf")) {
-          throw new CommandLine.ParameterException(
-              spec.commandLine(), "Input file is not a PDF: " + input);
+        if (!input.getName().lowercase(Locale.getDefault()).endsWith(".pdf")) {
+          throw CommandLine.ParameterException(
+            spec.commandLine(),
+            "Input file is not a PDF: " + input,
+          )
         }
 
-        pdfFiles.add(input);
+        pdfFiles.add(input)
       } else if (input.isDirectory()) {
-        try (Stream<Path> paths = Files.walk(input.toPath())) {
-          paths
-              .filter(Files::isRegularFile)
+        try {
+          Files.walk(input.toPath()).use { paths ->
+            paths
+              .filter { Files.isRegularFile(it) }
               .map(Path::toFile)
-              .filter(file -> file.getName().toLowerCase().endsWith(".pdf"))
-              .forEach(pdfFiles::add);
-        } catch (IOException e) {
-          throw new RuntimeException("Failed to scan directory: " + input, e);
+              .filter { file -> file.getName().lowercase(Locale.getDefault()).endsWith(".pdf") }
+              .forEach { pdfFiles.add(it) }
+          }
+        } catch (e: IOException) {
+          throw RuntimeException("Failed to scan directory: " + input, e)
         }
       }
     }
 
-    return pdfFiles;
+    return pdfFiles
   }
 }

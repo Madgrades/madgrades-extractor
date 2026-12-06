@@ -1,79 +1,83 @@
-package com.madgrades.extractor;
+package com.madgrades.extractor
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import picocli.CommandLine;
+import com.google.common.truth.Truth.assertThat
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.Paths
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import picocli.CommandLine
 
 /** Runs the command line itself over the fixtures, as a user would. */
 class CommandLineTest {
 
-  private static final Path FIXTURES = Paths.get("src/test/resources/fixtures");
-  private static final Path GOLDENS = Paths.get("src/test/resources/goldens");
+  @TempDir lateinit var output: Path
 
-  @TempDir Path output;
+  private val fixtures: Path = Paths.get("src/test/resources/fixtures")
+  private val goldens: Path = Paths.get("src/test/resources/goldens")
 
-  private int run(String... args) {
-    return new CommandLine(new MadgradesExtractor()).execute(args);
+  private fun run(vararg args: String): Int = CommandLine(MadgradesExtractor()).execute(*args)
+
+  private fun outputFiles(): List<String> =
+    Files.list(output).use { files -> files.map { it.fileName.toString() }.sorted().toList() }
+
+  @Test
+  fun `a directory of PDFs gives each a results and an excluded CSV`() {
+    run("-e", "-v", "-t", "2", "-o", "$output", "$fixtures")
+
+    assertThat(outputFiles())
+      .containsExactly(
+        "1032-PDGR-excluded.csv",
+        "1032-PDGR.csv",
+        "1102-DIR-excluded.csv",
+        "1102-DIR.csv",
+        "1124-DIR-excluded.csv",
+        "1124-DIR.csv",
+        "1194-DIR-excluded.csv",
+        "1194-DIR.csv",
+        "1204-PDGR-excluded.csv",
+        "1204-PDGR.csv",
+        "1264-PDGR-excluded.csv",
+        "1264-PDGR.csv",
+        "1272-DIR-excluded.csv",
+        "1272-DIR.csv",
+      )
+      .inOrder()
   }
 
   @Test
-  void writesResultsAndExcludedFilesForADirectory() throws IOException {
-    int exit = run("-e", "-v", "-t", "2", "-o", output.toString(), FIXTURES.toString());
-
-    assertEquals(0, exit);
-    assertEquals(
-        List.of(
-            "1032-PDGR-excluded.csv",
-            "1032-PDGR.csv",
-            "1102-DIR-excluded.csv",
-            "1102-DIR.csv",
-            "1124-DIR-excluded.csv",
-            "1124-DIR.csv",
-            "1194-DIR-excluded.csv",
-            "1194-DIR.csv",
-            "1204-PDGR-excluded.csv",
-            "1204-PDGR.csv",
-            "1264-PDGR-excluded.csv",
-            "1264-PDGR.csv",
-            "1272-DIR-excluded.csv",
-            "1272-DIR.csv"),
-        list(output));
-    // The CLI's output is the same as the golden for that fixture.
-    assertEquals(
-        Files.readString(GOLDENS.resolve("1272-dir-p1-590.csv")),
-        Files.readString(output.resolve("1272-DIR.csv")));
+  fun `a successful run exits zero`() {
+    assertThat(run("-o", "$output", "$fixtures")).isEqualTo(0)
   }
 
   @Test
-  void acceptsSingleFilesAndSkipsExcludedUnlessAsked() throws IOException {
-    int exit = run("-o", output.toString(), FIXTURES.resolve("1032-grades-p1-191.pdf").toString());
+  fun `the command line writes the same CSV as the golden test`() {
+    run("-o", "$output", "${fixtures.resolve("1272-dir-p1-590.pdf")}")
 
-    assertEquals(0, exit);
-    assertEquals(List.of("1032-PDGR.csv"), list(output));
+    assertThat(String(Files.readAllBytes(output.resolve("1272-DIR.csv"))))
+      .isEqualTo(String(Files.readAllBytes(goldens.resolve("1272-dir-p1-590.csv"))))
   }
 
   @Test
-  void rejectsBadArguments() throws IOException {
-    assertNotEquals(0, run("-t", "0", "-o", output.toString(), FIXTURES.toString()));
-    assertNotEquals(0, run("-o", output.toString(), output.toString()));
+  fun `excluded rows are only written when asked`() {
+    run("-o", "$output", "${fixtures.resolve("1032-grades-p1-191.pdf")}")
 
-    Path notADirectory = Files.createFile(output.resolve("file.txt"));
-    assertNotEquals(0, run("-o", notADirectory.toString(), FIXTURES.toString()));
+    assertThat(outputFiles()).containsExactly("1032-PDGR.csv")
   }
 
-  private static List<String> list(Path dir) throws IOException {
-    try (Stream<Path> files = Files.list(dir)) {
-      return files.map(p -> p.getFileName().toString()).sorted().collect(Collectors.toList());
-    }
+  @Test
+  fun `zero threads is rejected`() {
+    assertThat(run("-t", "0", "-o", "$output", "$fixtures")).isNotEqualTo(0)
+  }
+
+  @Test
+  fun `inputs without PDFs are rejected`() {
+    assertThat(run("-o", "$output", "$output")).isNotEqualTo(0)
+  }
+
+  @Test
+  fun `an output path that's a file is rejected`() {
+    assertThat(run("-o", "${Files.createFile(output.resolve("file.txt"))}", "$fixtures"))
+      .isNotEqualTo(0)
   }
 }

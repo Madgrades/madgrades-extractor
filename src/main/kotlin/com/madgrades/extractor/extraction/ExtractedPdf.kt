@@ -1,30 +1,17 @@
-package com.madgrades.extractor.extraction;
-
-import java.util.List;
+package com.madgrades.extractor.extraction
 
 /**
  * Represents a PDF after extraction has completed.
  *
  * <p>Contains the extracted data for each page in the order they appear in the source document.
+ *
+ * @param pages the extracted pages of the PDF in document order
  */
-public class ExtractedPdf {
-  private final List<ExtractedPdfPage> pages;
-
-  /**
-   * Creates a new extracted PDF.
-   *
-   * @param pages the extracted pages of the PDF in document order
-   */
-  public ExtractedPdf(List<ExtractedPdfPage> pages) {
-    this.pages = pages;
-  }
-
+class ExtractedPdf(
   /**
    * Returns the extracted pages of the PDF.
    *
    * @return the extracted pages in document order
    */
-  public List<ExtractedPdfPage> getPages() {
-    return pages;
-  }
-}
+  val pages: List<ExtractedPdfPage>
+)

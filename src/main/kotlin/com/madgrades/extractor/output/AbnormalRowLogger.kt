@@ -1,4 +1,4 @@
-package com.madgrades.extractor.output;
+package com.madgrades.extractor.output
 
 /**
  * Controls whether abnormal-row warnings are written to standard error.
@@ -6,22 +6,17 @@ package com.madgrades.extractor.output;
  * <p>This utility allows warning messages detected during tabularization to be enabled or
  * suppressed based on command-line options.
  */
-public final class AbnormalRowLogger {
+object AbnormalRowLogger {
 
-  private static boolean enabled;
-
-  /** Utility class; cannot be instantiated. */
-  private AbnormalRowLogger() {
-    throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
-  }
+  private var enabled = false
 
   /**
    * Enables or disables abnormal-row warning output.
    *
    * @param enabled {@code true} to print warnings, {@code false} to suppress them
    */
-  public static void setEnabled(boolean enabled) {
-    AbnormalRowLogger.enabled = enabled;
+  fun setEnabled(enabled: Boolean) {
+    AbnormalRowLogger.enabled = enabled
   }
 
   /**
@@ -29,9 +24,9 @@ public final class AbnormalRowLogger {
    *
    * @param message the warning message
    */
-  public static void warn(String message) {
+  fun warn(message: String) {
     if (enabled) {
-      System.err.println("WARNING: " + message);
+      System.err.println("WARNING: " + message)
     }
   }
 }

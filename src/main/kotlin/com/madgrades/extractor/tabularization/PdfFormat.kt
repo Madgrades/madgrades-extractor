@@ -1,19 +1,18 @@
-package com.madgrades.extractor.tabularization;
+package com.madgrades.extractor.tabularization
 
-import com.madgrades.extractor.extraction.ExtractedPdf;
-import java.util.List;
+import com.madgrades.extractor.extraction.ExtractedPdf
 
 /**
  * Defines the extraction columns boundaries and tabularization behavior for a specific PDF format.
  */
-public interface PdfFormat {
+interface PdfFormat {
 
   /**
    * Returns the column boundaries used for table extraction.
    *
    * @return the column boundaries
    */
-  List<Float> getColumns();
+  val columns: List<Float>
 
   /**
    * Converts an extracted PDF into tabular output.
@@ -22,5 +21,5 @@ public interface PdfFormat {
    * @param termCode the term code associated with the report
    * @return the tabular results and skipped rows
    */
-  TabularOutcome tabularize(ExtractedPdf extractedPdf, int termCode);
+  fun tabularize(extractedPdf: ExtractedPdf, termCode: Int): TabularOutcome
 }
