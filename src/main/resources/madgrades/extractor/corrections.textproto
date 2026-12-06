@@ -144,3 +144,35 @@ rules {
     replacement: "Littérature française du XIXe"
   }
 }
+
+rules {
+  id: "1012-missing-course-name"
+  data_error {
+    explanation: "1012's grade report prints subject 498 course 350 without a course name or a "
+                 "course total line. Every other term names it Community Iss & Serv Learng."
+  }
+  kind: PDGR
+  terms: 1012
+  conditions { field: "subject_code" pattern: "498" }
+  conditions { field: "course_number" pattern: "350" }
+  replace {
+    field: "course_name"
+    pattern: "^$"
+    replacement: "Community Iss & Serv Learng"
+  }
+}
+
+rules {
+  id: "1124-zero-combined-enrollment"
+  data_error {
+    explanation: "1124's DIR prints 0 combined enrollment for sections that aren't combined, "
+                 "where every other term leaves it blank. The 0 becomes blank to match."
+  }
+  kind: DIR
+  terms: 1124
+  replace {
+    field: "combined_enrollment"
+    pattern: "^0$"
+    replacement: ""
+  }
+}
