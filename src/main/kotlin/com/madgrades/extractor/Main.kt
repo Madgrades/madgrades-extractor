@@ -1,6 +1,7 @@
 package com.madgrades.extractor
 
 import com.madgrades.extractor.clean.CleanCommand
+import com.madgrades.extractor.export.ExportCommand
 import com.madgrades.extractor.extract.ExtractCommand
 import com.madgrades.extractor.normalize.NormalizeCommand
 import java.util.concurrent.Callable
@@ -18,7 +19,7 @@ import picocli.CommandLine.Unmatched
   mixinStandardHelpOptions = true,
   description = ["Extracts tabular data from UW-Madison report PDFs."],
   version = ["1.0.0"],
-  subcommands = [ExtractCommand::class, CleanCommand::class, NormalizeCommand::class],
+  subcommands = [ExtractCommand::class, CleanCommand::class, NormalizeCommand::class, ExportCommand::class],
 )
 class MadgradesExtractor : Callable<Int> {
 
