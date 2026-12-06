@@ -1,0 +1,10 @@
+{
+  "name": "madgrades-extractor",
+  "image": "mcr.microsoft.com/devcontainers/java:21-bookworm",
+  "postCreateCommand": "./mvnw -q -B -DskipTests package",
+  "customizations": {
+    "vscode": {
+      "extensions": ["fwcd.kotlin", "vscjava.vscode-java-pack"]
+    }
+  }
+}
