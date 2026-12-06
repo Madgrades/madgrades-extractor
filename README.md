@@ -74,6 +74,17 @@ Extracts tabular data from UW-Madison report PDFs.
 > [!WARNING]
 > Due to Tabula not being thread-safe, as you increase the number of threads, memory requirements go up.
 
+## Docker
+
+Without installing Java, run the published image from the directory holding your files:
+
+```
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" ghcr.io/madgrades/madgrades-extractor -o raw reports/
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" ghcr.io/madgrades/madgrades-extractor normalize -o clean raw/
+```
+
+Images are tagged `latest` (the head of `main`) and `sha-<commit>`. For development, the repo includes a dev container (`.devcontainer/`) with JDK 21, for VS Code, Codespaces or any editor that supports dev containers.
+
 ## Normalizing (optional)
 
 Raw output is faithful to each PDF, so columns and conventions differ between report formats and years. `normalize` turns a directory of raw CSVs into `grades/<term>.csv` and `sections/<term>.csv` with the same columns and types for every term:
