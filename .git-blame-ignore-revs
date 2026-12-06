@@ -1,0 +1,8 @@
+# Mechanical changes that shouldn't hide who wrote each line. GitHub's blame view
+# skips these; locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+# Merge with a merge commit, not squash or rebase, so these SHAs stay valid.
+
+# Add build tooling, CI and golden tests (includes the google-java-format reformat)
+ac2d244c9da65c719e426e5eafa0f07ecea6415b
+# Rename Java sources to .kt ahead of the Kotlin conversion
+1b55ba3d9eef4e926f845c37e55fac47881209aa
