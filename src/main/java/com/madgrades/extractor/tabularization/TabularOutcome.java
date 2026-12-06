@@ -4,9 +4,8 @@ import java.util.List;
 
 /**
  * Represents the results of tabularizing an extracted PDF.
- * <p>
- * Contains both the tabular included and excluded rows
- * during processing.
+ *
+ * <p>Contains both the tabular included and excluded rows during processing.
  */
 public final class TabularOutcome {
 

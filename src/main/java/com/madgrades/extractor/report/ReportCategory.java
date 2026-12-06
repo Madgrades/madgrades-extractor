@@ -1,17 +1,11 @@
 package com.madgrades.extractor.report;
 
-/**
- * Identifies the type of report represented by a PDF.
- */
+/** Identifies the type of report represented by a PDF. */
 public enum ReportCategory {
 
-  /**
-   * Department Instructional Report
-   */
+  /** Department Instructional Report */
   DIR,
 
-  /**
-   * Percentage Distribution of Grades Report
-   */
+  /** Percentage Distribution of Grades Report */
   PDGR
 }

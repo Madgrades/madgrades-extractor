@@ -42,6 +42,18 @@ It is not responsible for:
 
 4. Run with `java -jar Madison-Courses-Extractor.jar` and the usage instructions.
 
+## Development
+
+Building needs JDK 21 (the jar itself still runs on Java 8). The Maven Wrapper downloads the pinned Maven version:
+
+```
+./mvnw verify                      # compile (warnings are errors), check formatting, run golden tests
+./mvnw spotless:apply              # format the code
+UPDATE_GOLDENS=1 ./mvnw test       # rewrite goldens after an intended output change, then review the diff
+```
+
+Golden tests run a few real pages from each report format (`src/test/resources/fixtures`) through the extractor and compare the CSVs with `src/test/resources/goldens`. A changed golden is a changed extraction result, so say why in the commit.
+
 ## Usage
 
 ```

@@ -4,10 +4,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
-
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
-
 import technology.tabula.ObjectExtractor;
 import technology.tabula.Page;
 import technology.tabula.RectangularTextContainer;
@@ -16,11 +14,10 @@ import technology.tabula.extractors.BasicExtractionAlgorithm;
 
 /**
  * Extracts the contents of a single PDF page.
- * <p>
- * Each worker loads the PDF, extracts the page's raw text using PDFBox,
- * extracts tabular data using Tabula, and returns the results as an
- * {@link ExtractedPdfPage}. Instances are intended to be executed by an
- * {@link java.util.concurrent.ExecutorService}.
+ *
+ * <p>Each worker loads the PDF, extracts the page's raw text using PDFBox, extracts tabular data
+ * using Tabula, and returns the results as an {@link ExtractedPdfPage}. Instances are intended to
+ * be executed by an {@link java.util.concurrent.ExecutorService}.
  */
 public class PageExtractorWorker implements Callable<ExtractedPdfPage> {
   private final byte[] pdfBytes;
@@ -30,9 +27,9 @@ public class PageExtractorWorker implements Callable<ExtractedPdfPage> {
   /**
    * Creates a worker for extracting a single page of a PDF.
    *
-   * @param pdfBytes   the PDF document bytes
+   * @param pdfBytes the PDF document bytes
    * @param pageNumber the one-based page number to extract
-   * @param columns    the column boundaries used for table extraction
+   * @param columns the column boundaries used for table extraction
    */
   public PageExtractorWorker(byte[] pdfBytes, int pageNumber, List<Float> columns) {
     this.pdfBytes = pdfBytes;
@@ -71,18 +68,26 @@ public class PageExtractorWorker implements Callable<ExtractedPdfPage> {
 
       Page tabulaPage = extractor.extract(pageNumber); // TODO: � characters are lost here
       BasicExtractionAlgorithm algorithm = new BasicExtractionAlgorithm();
-      List<Table> tables = (List<Table>) algorithm.extract(tabulaPage, columns);
+      List<Table> tables = algorithm.extract(tabulaPage, columns);
 
       if (tables != null && !tables.isEmpty()) {
-        for (List<RectangularTextContainer> row : tables.get(0).getRows()) {
-          List<String> cells = new ArrayList<>();
-          for (RectangularTextContainer cell : row) {
-            cells.add(cell.getText() != null ? cell.getText() : "");
-          }
-          tabularData.add(cells);
-        }
+        tabularData.addAll(cellTexts(tables.get(0)));
       }
     }
     return new ExtractedPdfPage(tabularData, rawText);
+  }
+
+  // Tabula's Table.getRows() returns raw RectangularTextContainer types.
+  @SuppressWarnings("rawtypes")
+  private static List<List<String>> cellTexts(Table table) {
+    List<List<String>> rows = new ArrayList<>();
+    for (List<RectangularTextContainer> row : table.getRows()) {
+      List<String> cells = new ArrayList<>();
+      for (RectangularTextContainer cell : row) {
+        cells.add(cell.getText() != null ? cell.getText() : "");
+      }
+      rows.add(cells);
+    }
+    return rows;
   }
 }
