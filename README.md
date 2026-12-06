@@ -74,6 +74,31 @@ Extracts tabular data from UW-Madison report PDFs.
 > [!WARNING]
 > Due to Tabula not being thread-safe, as you increase the number of threads, memory requirements go up.
 
+## Normalizing (optional)
+
+Raw output is faithful to each PDF, so columns and conventions differ between report formats and years. `normalize` turns a directory of raw CSVs into `grades/<term>.csv` and `sections/<term>.csv` with the same columns and types for every term:
+
+```
+java -jar madgrades-extractor.jar -o raw reports/
+java -jar madgrades-extractor.jar normalize -o clean raw/
+```
+
+- `.` means zero. Sections with 5 or fewer grades are redacted in the reports (GPA `***`, blank grades). They get `redacted = true` and blank, not zero, values.
+- Counts are `round(num_grades * pct / 100)`; the printed percentages are kept alongside.
+- Report rows are kept at their grain: a DIR section with several meetings or instructors has several rows.
+- Every row has a `source` column pointing at its raw CSV line and PDF page.
+
+The fields, what each means and which raw headers hold it are in [`normalize/Schema.kt`](src/main/kotlin/com/madgrades/extractor/normalize/Schema.kt).
+
+## Corrections
+
+The extractor ships its corrections in [`corrections.textproto`](src/main/resources/madgrades/extractor/corrections.textproto), with [`corrections.proto`](src/main/proto/madgrades/extractor/corrections.proto) as the schema. Each rule says where it applies, what it does, and its justification, which is one of:
+
+- **A data error:** the report or extraction got something wrong, such as a spreadsheet error printed in place of a GPA. These are suggested fixes: `normalize` applies them unless run with `--no-corrections`.
+- **A personal request:** someone asked for a name correction or to be removed. These **always apply**, to raw output too, however the tool is run. They match on instructor ID, never on a name, and cite only where the request was made.
+
+`normalize` warns about a data error rule that applies to the reports but changes nothing; `--strict` makes that a failure. Without corrections, any value that can't be normalized fails the run with its source line. [madgrades-course-data](https://github.com/Madgrades/madgrades-course-data) is the canonical run of this tool and its corrections.
+
 ## Documentation
 
 To learn more about the design philosophy for this extractor, known limitations, and implementation details, read [docs.md](./docs.md)

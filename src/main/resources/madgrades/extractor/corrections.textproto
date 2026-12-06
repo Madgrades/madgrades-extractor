@@ -1,0 +1,104 @@
+# proto-file: ../../../proto/madgrades/extractor/corrections.proto
+# proto-message: madgrades.extractor.Corrections
+#
+# The corrections that ship with the extractor. Schema:
+# https://github.com/Madgrades/madgrades-extractor/blob/main/src/main/proto/madgrades/extractor/corrections.proto
+#
+# Personal requests always apply, to raw output too. They match on instructor ID, never on a name,
+# and their justification only says where the request was made. Data error rules are the suggested
+# fixes that `normalize` applies unless run with --no-corrections.
+
+# Personal requests
+
+rules {
+  id: "instructor-removal-api-34"
+  personal_request { reference: "Madgrades/api.madgrades.com#34" }
+  kind: DIR
+  conditions { field: "instructor_id" pattern: "0*3220968" }
+  clear { fields: "instructor" fields: "instructor_id" }
+}
+
+rules {
+  id: "instructor-name-api-35"
+  personal_request { reference: "Madgrades/api.madgrades.com#35" }
+  kind: DIR
+  conditions { field: "instructor_id" pattern: "0*4833809" }
+  replace {
+    field: "instructor"
+    pattern: "(?<=^|/ )[^/]*$"
+    replacement: "AUTUMN KENT"
+  }
+}
+
+rules {
+  id: "teaching-removal-api-36"
+  personal_request { reference: "Madgrades/api.madgrades.com#36" }
+  kind: DIR
+  terms: 1204
+  conditions { field: "instructor_id" pattern: "0*5444001" }
+  conditions { field: "course_number" pattern: "350" }
+  conditions { field: "subject" pattern: ".*\\(\\s*636\\s*\\)" }
+  clear { fields: "instructor" fields: "instructor_id" }
+}
+
+rules {
+  id: "instructor-name-api-44"
+  personal_request { reference: "Madgrades/api.madgrades.com#44" }
+  kind: DIR
+  conditions { field: "instructor_id" pattern: "0*3973321" }
+  replace {
+    field: "instructor"
+    pattern: "(?<=^|/ )[^/]*$"
+    replacement: "SARA KARPUKHIN"
+  }
+}
+
+# Data errors
+
+rules {
+  id: "unwrap-wrapped-cells"
+  data_error {
+    explanation: "Long names and titles wrap onto a second line in the PDF, and the extractor keeps "
+                 "that line break inside the value. The break isn't part of the name."
+  }
+  replace {
+    every_field {}
+    pattern: "\\s*\\n\\s*"
+    replacement: " "
+  }
+}
+
+rules {
+  id: "1032-combined-sections"
+  data_error {
+    explanation: "In 1032's grade report, the Section column combines the lecture with the "
+                 "discussion the students attended: \"001 305\" means lecture 001, discussion "
+                 "305. section keeps the lecture and section_extra keeps the rest. A few values "
+                 "have a third number (\"001 301 6\"). It's 6 whenever the discussion is in the "
+                 "300s, 7 in the 400s and 8 in the 500s, so it adds nothing and looks like part of "
+                 "a number cut off by the column's width."
+  }
+  kind: PDGR
+  terms: 1032
+  assign {
+    field: "section"
+    pattern: "(\\d{3})\\s+(\\S.*)"
+    assignments { field: "section" value: "$1" }
+    assignments { field: "section_extra" value: "$2" }
+  }
+}
+
+rules {
+  id: "1032-spreadsheet-gpa-errors"
+  data_error {
+    explanation: "1032's grade report prints the spreadsheet error #Num! instead of the average "
+                 "GPA for a few sections. The report doesn't give their GPA, so it's left blank."
+  }
+  kind: PDGR
+  terms: 1032
+  replace {
+    field: "ave_gpa"
+    pattern: "^#Num!$"
+    replacement: ""
+  }
+}

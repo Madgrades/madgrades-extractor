@@ -1,5 +1,8 @@
 package com.madgrades.extractor
 
+import com.madgrades.extractor.normalize.BuiltInCorrections
+import com.madgrades.extractor.normalize.NormalizeCommand
+
 import com.madgrades.extractor.extraction.ExtractedPdf
 import com.madgrades.extractor.extraction.PdfExtractor
 import com.madgrades.extractor.output.AbnormalRowLogger
@@ -32,6 +35,7 @@ import picocli.CommandLine.Spec
   mixinStandardHelpOptions = true,
   description = ["Extracts tabular data from UW-Madison report PDFs."],
   version = ["1.0.0"],
+  subcommands = [NormalizeCommand::class],
 )
 class MadgradesExtractor : Runnable {
 
@@ -53,12 +57,14 @@ class MadgradesExtractor : Runnable {
   @Option(names = ["-e", "--excluded"], description = ["Also write excluded rows output files."])
   private var writeExcludedFiles = false
 
+  // Optional to the parser so the normalize subcommand can run without it; extracting with no
+  // INPUT still fails with "No PDF files were provided."
   @Parameters(
-    arity = "1..*",
+    arity = "0..*",
     paramLabel = "INPUT",
     description = ["PDF files and/or directories to process."],
   )
-  private lateinit var inputs: Array<File>
+  private var inputs: Array<File> = emptyArray()
 
   /**
    * Executes the extraction process using the configured command-line options.
@@ -186,7 +192,12 @@ class MadgradesExtractor : Runnable {
       } catch (e: IOException) {
         throw RuntimeException("Failed to extract PDF: " + pdfFile, e)
       }
-      return report.pdfFormat.tabularize(extractedPdf, report.termCode)
+      val outcome = report.pdfFormat.tabularize(extractedPdf, report.termCode)
+    // Personal requests apply to raw output too, so they're honored however the tool is run.
+    for (rows in listOf(outcome.includedRows, outcome.excludedRows)) {
+      BuiltInCorrections.applyToRaw(report.category, report.termCode, report.headers, rows)
+    }
+    return outcome
     }
 
     /**
