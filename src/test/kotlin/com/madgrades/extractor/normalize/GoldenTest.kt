@@ -53,6 +53,8 @@ class GoldenTest {
     assertThat(outputs())
       .containsExactly(
         "grades/1032.csv",
+        "grades/1174.csv",
+        "grades/1184.csv",
         "grades/1204.csv",
         "grades/1264.csv",
         "sections/1102.csv",
