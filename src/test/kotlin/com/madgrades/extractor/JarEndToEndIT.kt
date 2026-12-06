@@ -103,8 +103,8 @@ class JarEndToEndIT {
 
   @Test
   fun `normalizing writes the entity tables`() {
-    assertThat(listOf("subjects.csv", "courses.csv", "instructors.csv").filter { Files.exists(work.resolve("tables").resolve(it)) })
-      .containsExactly("subjects.csv", "courses.csv", "instructors.csv")
+    assertThat(listOf("subjects.csv", "instructors.csv").filter { Files.exists(work.resolve("tables").resolve(it)) })
+      .containsExactly("subjects.csv", "instructors.csv")
   }
 
   @Test

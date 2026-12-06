@@ -12,8 +12,8 @@ import picocli.CommandLine.Parameters
   mixinStandardHelpOptions = true,
   description =
     [
-      "Turns the output of clean into relational tables, one row per key: subjects, courses, " +
-        "instructors, and per term sections, meetings, teachings and grades."
+      "Turns the output of clean into relational tables, one row per key: subjects, instructors, " +
+        "and per term offerings, sections, meetings, teachings and grades."
     ],
 )
 class NormalizeCommand : Callable<Int> {
