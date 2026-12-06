@@ -1,0 +1,125 @@
+// Schema for the corrections file given to `normalize --corrections`: data corrections applied to raw
+// extractor rows after their columns are renamed (normalize/Schema.kt names every field) and before
+// normalization.
+
+edition = "2023";
+
+package madgrades.extractor;
+
+option java_package = "com.madgrades.extractor.normalize.config";
+option java_multiple_files = true;
+option java_outer_classname = "CorrectionsProto";
+
+// The corrections, applied in order.
+message Corrections {
+  repeated Rule rules = 1;
+}
+
+// One correction: where it applies, what it does, and the justification for it.
+//
+// A data error rule that applies to a run's reports but changes nothing fails the run, so
+// corrections that no longer match the data get removed instead of piling up.
+message Rule {
+  // Required. Unique name, e.g. "1032-combined-sections".
+  string id = 1;
+
+  // Required. Why the data is changed.
+  oneof justification {
+    DataError data_error = 2;
+    PersonalRequest personal_request = 3;
+  }
+
+  // Report kind the rule applies to. Unspecified means both.
+  ReportKind kind = 4;
+
+  // Terms the rule applies to, e.g. 1032. Empty means every term.
+  repeated int32 terms = 5;
+
+  // Fields whose whole value must match for the rule to apply, e.g. one instructor in one course.
+  repeated Condition conditions = 6;
+
+  // Required. What the rule does.
+  oneof action {
+    Replace replace = 7;
+    Assign assign = 8;
+    Clear clear = 9;
+  }
+}
+
+// The report or extraction got something wrong, and the rule restores what's true.
+message DataError {
+  // Required. What's wrong, in plain language a reviewer can check against the report.
+  string explanation = 1;
+}
+
+// A person asked for their data to be changed or removed, for example a name correction. The data
+// was accurate. These rules ship with the extractor and always apply, to raw output too; they
+// can't be turned off.
+message PersonalRequest {
+  // Required. Where the request was made, e.g. "Madgrades/api.madgrades.com#44". Never include
+  // personal details here or in the rule's conditions: match on instructor ID, never on a name.
+  string reference = 1;
+}
+
+// A field whose whole value must match a regex.
+message Condition {
+  // Required. The field, e.g. "instructor_id".
+  string field = 1;
+
+  // Required. Java regex for the whole value, e.g. "0*3220968".
+  string pattern = 2;
+}
+
+// A report type the extractor produces.
+enum ReportKind {
+  // Both kinds.
+  REPORT_KIND_UNSPECIFIED = 0;
+  // Percentage Distribution of Grades report.
+  PDGR = 1;
+  // Departmental Instructional Report.
+  DIR = 2;
+}
+
+// Replaces every match of a regex in a field's value.
+message Replace {
+  // Required. Which fields to edit.
+  oneof target {
+    // One field, e.g. "course_name".
+    string field = 1;
+    // Every field of the row.
+    EveryField every_field = 2;
+  }
+
+  // Required. Java regex to find, e.g. "\\s*\\n\\s*".
+  string pattern = 3;
+
+  // Text to put in place of each match. `$1`-style group references are expanded.
+  string replacement = 4;
+}
+
+// Selects every field of a row, for Replace.
+message EveryField {}
+
+// Empties fields, e.g. to remove an instructor from a section.
+message Clear {
+  // Required. The fields to empty.
+  repeated string fields = 1;
+}
+
+// When a field's whole value matches a regex, assigns fields from the match.
+message Assign {
+  // Required. The field whose whole value must match, e.g. "section".
+  string field = 1;
+
+  // Required. Java regex for the whole value, e.g. "(\\d{3})\\s+(\\S.*)".
+  string pattern = 2;
+
+  // Required. The fields to assign when it matches.
+  repeated Assignment assignments = 3;
+}
+
+// One field to assign. The value can use `$1`-style group references.
+message Assignment {
+  string field = 1;
+  string value = 2;
+}
