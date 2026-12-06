@@ -46,6 +46,14 @@ class CommandLineTest {
   }
 
   @Test
+  fun `the extract subcommand writes the same CSV as running without one`() {
+    run("extract", "-o", "$output", "${fixtures.resolve("1272-dir-p1-590.pdf")}")
+
+    assertThat(String(Files.readAllBytes(output.resolve("1272-DIR.csv"))))
+      .isEqualTo(String(Files.readAllBytes(goldens.resolve("1272-dir-p1-590.csv"))))
+  }
+
+  @Test
   fun `a successful run exits zero`() {
     assertThat(run("-o", "$output", "$fixtures")).isEqualTo(0)
   }

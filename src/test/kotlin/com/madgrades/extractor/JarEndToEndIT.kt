@@ -14,7 +14,7 @@ import org.junit.jupiter.params.provider.MethodSource
 
 /**
  * Runs the packaged jar as a separate process, the way people use it: extract the fixture PDFs,
- * then normalize the result. Runs after `package` (Maven failsafe), so it tests the real jar.
+ * then clean the result. Runs after `package` (Maven failsafe), so it tests the real jar.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class JarEndToEndIT {
@@ -26,7 +26,7 @@ class JarEndToEndIT {
   private data class Run(val exit: Int, val stderr: String)
 
   private lateinit var extract: Run
-  private lateinit var normalize: Run
+  private lateinit var clean: Run
 
   private fun jar(vararg args: String): Run {
     val java = Paths.get(System.getProperty("java.home"), "bin", "java").toString()
@@ -42,7 +42,7 @@ class JarEndToEndIT {
   @BeforeAll
   fun runTheJar() {
     extract = jar("-o", "${work.resolve("raw")}", "$fixtures")
-    normalize = jar("normalize", "-o", "${work.resolve("clean")}", "${work.resolve("raw")}")
+    clean = jar("clean", "-o", "${work.resolve("clean")}", "${work.resolve("raw")}")
   }
 
   /** Each fixture's raw CSV and the golden it should equal, e.g. 1272-DIR.csv to 1272-dir-p1-590.csv. */
@@ -71,25 +71,25 @@ class JarEndToEndIT {
   }
 
   @Test
-  fun `normalizing the extracted CSVs exits zero`() {
-    assertThat(normalize.exit).isEqualTo(0)
+  fun `cleaning the extracted CSVs exits zero`() {
+    assertThat(clean.exit).isEqualTo(0)
   }
 
   @Test
-  fun `normalizing writes grades and sections for each report`() {
+  fun `cleaning writes grades and dir files for each report`() {
     assertThat(
         Files.walk(work.resolve("clean")).use { files ->
           files.filter(Files::isRegularFile).map { work.resolve("clean").relativize(it).toString() }.sorted().toList()
         }
       )
       .containsExactly(
+        "dir/1102.csv",
+        "dir/1124.csv",
+        "dir/1194.csv",
+        "dir/1272.csv",
         "grades/1032.csv",
         "grades/1204.csv",
         "grades/1264.csv",
-        "sections/1102.csv",
-        "sections/1124.csv",
-        "sections/1194.csv",
-        "sections/1272.csv",
       )
       .inOrder()
   }
@@ -101,7 +101,7 @@ class JarEndToEndIT {
 
   @Test
   fun `a usage error explains itself on stderr`() {
-    assertThat(jar().stderr).contains("No PDF files were provided.")
+    assertThat(jar().stderr).contains("Missing required parameter")
   }
 
 }

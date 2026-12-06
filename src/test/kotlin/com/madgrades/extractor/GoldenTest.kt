@@ -1,7 +1,8 @@
 package com.madgrades.extractor
 
+import com.madgrades.extractor.extract.ExtractCommand
 import com.google.common.truth.Truth.assertWithMessage
-import com.madgrades.extractor.output.CsvWriter
+import com.madgrades.extractor.csv.CsvWriter
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -51,8 +52,8 @@ class GoldenTest {
   private fun extract(stem: String): Map<String, String> =
     extracted.getOrPut(stem) {
       val pdf = fixtures.resolve("$stem.pdf").toFile()
-      val report = MadgradesExtractor.readReport(pdf)
-      val outcome = MadgradesExtractor.tabularize(pdf, report, threadPool)
+      val report = ExtractCommand.readReport(pdf)
+      val outcome = ExtractCommand.tabularize(pdf, report, threadPool)
       mapOf("$stem.csv" to outcome.includedRows, "$stem-excluded.csv" to outcome.excludedRows)
         .mapValues { (name, rows) ->
           val csv = output.resolve(name)

@@ -6,7 +6,7 @@ edition = "2023";
 
 package madgrades.extractor;
 
-option java_package = "com.madgrades.extractor.normalize.config";
+option java_package = "com.madgrades.extractor.corrections.config";
 option java_multiple_files = true;
 option java_outer_classname = "CorrectionsProto";
 

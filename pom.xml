@@ -223,7 +223,7 @@
                 <configuration>
                     <!-- Generated protobuf classes aren't ours to test. -->
                     <excludes>
-                        <exclude>com/madgrades/extractor/normalize/config/**</exclude>
+                        <exclude>com/madgrades/extractor/corrections/config/**</exclude>
                     </excludes>
                 </configuration>
                 <executions>
