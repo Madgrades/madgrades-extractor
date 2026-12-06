@@ -1,0 +1,31 @@
+term_code,subject_code,course_number,offer,session,component,section,start_time,end_time,mon,tue,wed,thu,fri,sat,sun,facility
+1194,108,215,1,A1,DIS,301,09:55,10:45,false,false,false,false,true,false,false,0048 B341
+1194,108,215,1,A1,DIS,302,11:00,11:50,false,false,false,false,true,false,false,0048 B341
+1194,108,215,1,A1,DIS,303,13:20,14:10,false,false,false,false,true,false,false,0087A0351
+1194,108,215,1,A1,DIS,304,14:25,15:15,false,false,false,false,true,false,false,0087A0351
+1194,108,215,1,A1,LEC,001,09:30,10:45,false,true,false,true,false,false,false,0469 1111
+1194,108,244,1,A1,DIS,301,08:50,09:40,false,false,false,false,true,false,false,0048 B333
+1194,108,244,1,A1,DIS,302,09:55,10:45,false,false,false,false,true,false,false,0048 B333
+1194,108,244,1,A1,DIS,303,11:00,11:50,false,false,false,false,true,false,false,0048 B333
+1194,108,244,1,A1,DIS,304,13:20,14:10,false,false,false,false,true,false,false,0085 4235
+1194,108,244,1,A1,LEC,001,11:00,12:15,false,true,false,true,false,false,false,0046 5106
+1194,108,306,1,A1,DIS,301,07:45,08:35,false,false,false,true,false,false,false,0140 1190
+1194,108,306,1,A1,DIS,302,14:25,15:15,false,false,true,false,false,false,false,0140 1170
+1194,108,306,1,A1,DIS,303,09:55,10:45,false,false,true,false,false,false,false,0140 1180
+1194,108,306,1,A1,DIS,304,18:00,18:50,false,true,false,false,false,false,false,0140 1170
+1194,108,306,1,A1,DIS,305,11:00,11:50,false,false,true,false,false,false,false,0140 1170
+1194,108,306,1,A1,DIS,306,18:00,18:50,false,false,true,false,false,false,false,0140 1170
+1194,108,306,1,A1,LEC,001,16:35,17:25,true,false,true,false,false,false,false,0140 1100
+1194,108,306,1,A1,LEC,002,11:00,12:15,false,true,false,true,false,false,false,0140 1170
+1194,108,322,1,A1,DIS,301,09:55,10:45,false,false,false,false,true,false,false,0106 0121
+1194,108,322,1,A1,DIS,302,11:00,11:50,false,false,false,false,true,false,false,0084 1116
+1194,108,322,1,A1,DIS,303,13:20,14:10,false,false,false,false,true,false,false,0080 0101
+1194,108,322,1,A1,DIS,304,14:25,15:15,false,false,false,false,true,false,false,0080 0101
+1194,108,322,1,A1,LEC,001,14:30,15:45,false,true,false,true,false,false,false,0087C0108
+1194,108,343,1,A1,DIS,301,09:55,10:45,false,false,false,false,true,false,false,0048 B317
+1194,108,343,1,A1,DIS,302,11:00,11:50,false,false,false,false,true,false,false,0048 B317
+1194,108,343,1,A1,DIS,303,13:20,14:10,false,false,false,false,true,false,false,0046 6125
+1194,108,343,1,A1,LEC,001,09:30,10:45,false,true,false,true,false,false,false,0408 2535
+1194,108,350,1,A1,DIS,301,15:30,16:20,false,false,true,false,false,false,false,0070 0038
+1194,108,350,1,A1,DIS,302,15:30,16:20,false,false,true,false,false,false,false,0114 0150
+1194,108,350,1,A1,LEC,001,13:20,14:10,true,false,true,false,false,false,false,0084 1125

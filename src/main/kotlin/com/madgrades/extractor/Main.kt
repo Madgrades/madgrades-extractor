@@ -2,6 +2,7 @@ package com.madgrades.extractor
 
 import com.madgrades.extractor.clean.CleanCommand
 import com.madgrades.extractor.extract.ExtractCommand
+import com.madgrades.extractor.normalize.NormalizeCommand
 import java.util.concurrent.Callable
 import kotlin.system.exitProcess
 import picocli.CommandLine
@@ -17,7 +18,7 @@ import picocli.CommandLine.Unmatched
   mixinStandardHelpOptions = true,
   description = ["Extracts tabular data from UW-Madison report PDFs."],
   version = ["1.0.0"],
-  subcommands = [ExtractCommand::class, CleanCommand::class],
+  subcommands = [ExtractCommand::class, CleanCommand::class, NormalizeCommand::class],
 )
 class MadgradesExtractor : Callable<Int> {
 

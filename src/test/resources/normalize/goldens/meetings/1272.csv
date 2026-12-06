@@ -1,0 +1,46 @@
+term_code,subject_code,course_number,offer,session,component,section,start_time,end_time,mon,tue,wed,thu,fri,sat,sun,facility
+1272,108,101,1,A1,DIS,301,09:00,09:50,false,false,false,false,true,false,false,0482 0394
+1272,108,101,1,A1,DIS,302,10:05,10:55,false,false,false,false,true,false,false,0482 0394
+1272,108,101,1,A1,DIS,303,11:10,12:00,false,false,false,false,true,false,false,0482 0394
+1272,108,101,1,A1,DIS,304,13:20,14:10,false,false,false,false,true,false,false,0482 0394
+1272,108,101,1,A1,LEC,001,13:00,14:15,false,true,false,true,false,false,false,0114 0184
+1272,108,220,1,A1,LEC,001,12:05,12:55,true,false,true,false,false,false,false,0070 0010
+1272,108,244,1,A1,DIS,301,09:00,09:50,false,false,false,false,true,false,false,0453 0114
+1272,108,244,1,A1,DIS,302,10:05,10:55,false,false,false,false,true,false,false,0453 0114
+1272,108,244,1,A1,DIS,303,11:10,12:00,false,false,false,false,true,false,false,0453 0114
+1272,108,244,1,A1,DIS,304,13:20,14:10,false,false,false,false,true,false,false,0453 0114
+1272,108,244,1,A1,LEC,001,11:00,12:15,false,true,false,true,false,false,false,0114 0184
+1272,108,267,1,A1,LEC,001,09:55,10:45,true,false,false,false,false,false,false,0464 0103
+1272,108,306,2,A1,DIS,301,12:05,12:55,false,true,false,false,false,false,false,0140 3070
+1272,108,306,2,A1,DIS,302,08:50,09:40,false,false,true,false,false,false,false,0140 2270
+1272,108,306,2,A1,DIS,303,12:05,12:55,true,false,false,false,false,false,false,0140 2335
+1272,108,306,2,A1,DIS,304,12:05,12:55,false,false,false,false,true,false,false,0140 2170
+1272,108,306,2,A1,DIS,305,12:05,12:55,false,false,true,false,false,false,false,0140 1170
+1272,108,306,2,A1,LEC,001,16:35,17:25,true,false,true,false,false,false,false,0140 1100
+1272,108,306,2,A1,LEC,002,13:00,14:15,false,true,false,false,false,false,false,0140 1175
+1272,108,306,2,A1,LEC,003,,,false,false,false,false,false,false,false,ONLINE
+1272,108,306,2,A1,LEC,004,14:30,15:45,false,false,true,false,false,false,false,0140 2210R
+1272,108,306,2,A1,LEC,005,09:30,10:45,false,true,false,false,false,false,false,0140 1185
+1272,108,306,2,A1,LEC,006,11:00,12:15,false,false,true,false,false,false,false,0140 2510
+1272,108,306,2,A1,LEC,007,,,false,false,false,false,false,false,false,ONLINE
+1272,820,120,1,A1,DIS,301,09:55,10:45,false,false,false,true,false,false,false,0057 2425
+1272,820,120,1,A1,DIS,302,09:55,10:45,false,false,false,true,false,false,false,0402 0123
+1272,820,120,1,A1,DIS,303,11:00,11:50,false,false,false,false,true,false,false,0057 2425
+1272,820,120,1,A1,DIS,304,11:00,11:50,false,false,false,true,false,false,false,1246 0112
+1272,820,120,1,A1,DIS,305,12:05,12:55,false,false,false,true,false,false,false,1246 0112
+1272,820,120,1,A1,DIS,306,12:05,12:55,false,false,false,false,true,false,false,0057 2425
+1272,820,120,1,A1,DIS,307,13:20,14:10,false,false,false,true,false,false,false,0048 B313
+1272,820,120,1,A1,DIS,308,14:25,15:15,false,false,false,true,false,false,false,0057 2301
+1272,820,120,1,A1,DIS,309,14:25,15:15,false,false,false,true,false,false,false,0470 0101
+1272,820,120,1,A1,DIS,310,15:30,16:20,false,false,false,true,false,false,false,0402 0123
+1272,820,120,1,A1,DIS,311,11:00,11:50,false,false,false,false,true,false,false,0402 0119
+1272,820,120,1,A1,DIS,312,12:05,12:55,false,false,false,false,true,false,false,0140 2167
+1272,820,120,1,A1,DIS,313,13:20,14:10,false,false,false,false,true,false,false,0140 2167
+1272,820,120,1,A1,LEC,001,09:55,10:45,true,false,true,false,false,false,false,0470 0105
+1272,820,202,1,A1,LEC,001,11:00,12:15,false,true,false,true,false,false,false,0470 0105
+1272,820,202,1,A1,LEC,002,16:00,17:15,false,true,false,true,false,false,false,0470 0105
+1272,820,202,1,A1,LEC,003,12:05,12:55,true,false,true,false,true,false,false,0470 0105
+1272,820,202,1,A1,LEC,005,08:00,09:15,false,true,false,true,false,false,false,0470 0101
+1272,820,202,1,A1,LEC,006,,,false,false,false,false,false,false,false,ONLINE
+1272,820,210,1,A1,LEC,007,14:30,15:45,true,false,true,false,false,false,false,0408 2317
+1272,820,210,1,A1,LEC,008,16:00,17:15,true,false,true,false,false,false,false,0408 2317

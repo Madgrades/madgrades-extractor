@@ -56,7 +56,7 @@ Golden tests run a few real pages from each report format (`src/test/resources/f
 
 ## Usage
 
-`madgrades-extractor extract` (or just `madgrades-extractor` with PDFs) writes one raw CSV per PDF. `clean` is described [below](#cleaning-optional).
+`madgrades-extractor extract` (or just `madgrades-extractor` with PDFs) writes one raw CSV per PDF. `clean` and `normalize` are described [below](#cleaning-optional).
 
 ```
 Usage: madgrades-extractor extract [-ehvV] [-o=<outputDirectory>]
@@ -83,6 +83,7 @@ Without installing Java, run the published image from the directory holding your
 ```
 docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" ghcr.io/madgrades/madgrades-extractor -o raw reports/
 docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" ghcr.io/madgrades/madgrades-extractor clean -o clean raw/
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" ghcr.io/madgrades/madgrades-extractor normalize -o tables clean/
 ```
 
 Images are tagged `latest` (the head of `main`) and `sha-<commit>`. For development, the repo includes a dev container (`.devcontainer/`) with JDK 21, for VS Code, Codespaces or any editor that supports dev containers.
@@ -102,6 +103,29 @@ java -jar madgrades-extractor.jar clean -o clean raw/
 - Every row has a `source` column pointing at its raw CSV line and PDF page.
 
 The fields, what each means and which raw headers hold it are in [`clean/Schema.kt`](src/main/kotlin/com/madgrades/extractor/clean/Schema.kt).
+
+## Normalizing (optional)
+
+`normalize` turns the output of `clean` into relational tables, one row per key, with the key columns first:
+
+```
+java -jar madgrades-extractor.jar normalize -o tables clean/
+```
+
+| Table | One row per | Key |
+| --- | --- | --- |
+| `subjects.csv` | subject | `subject_code` |
+| `courses.csv` | course listing in a subject | `subject_code`, `course_number` |
+| `instructors.csv` | instructor | `instructor_id` |
+| `sections/<term>.csv` | section, from the DIRs | `term_code`, `subject_code`, `course_number`, `offer`, `session`, `component`, `section` |
+| `meetings/<term>.csv` | time and place a section meets | the section's key, plus every meeting column |
+| `teachings/<term>.csv` | instructor of a section | the section's key, `instructor_id`, `instructor_role` |
+| `grades/<term>.csv` | grade distribution, from the grade reports | `term_code`, `subject_code`, `course_number`, `section`, `section_extra`, `occurrence` |
+
+- Names in `subjects`, `courses` and `instructors` are the latest term's (its most common value, if it has several). DIRs don't print course names, so those come from the grade reports.
+- `grades` is its own table because grade reports don't print a section's session or component and go back further than the DIRs. It joins to `sections` on term, subject, course and section.
+- `occurrence` numbers sections a grade report prints more than once (e.g. the same section number in two sessions), in report order.
+- Lines of one section that disagree on its enrollment or school fail the run. Tables are described in [`normalize/Tables.kt`](src/main/kotlin/com/madgrades/extractor/normalize/Tables.kt).
 
 ## Corrections
 
