@@ -1,0 +1,111 @@
+Term Code,Academic Group Code,Subject Short Description,Subject Code,Subject Abbreviation,Course Name,Course Number,Section,# Grades,Ave GPA,A,AB,B,BC,C,D,F,S,U,CR,N,P,I,NW,NR,Other,PDF Page Number,Tabula Row Index
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Intro to Ag & Applied Econ,101,001,35,3.343,28.6,37.1,17.1,8.6,8.6,.,.,.,.,.,.,.,.,.,.,.,1,6
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Climate Change Econ & Policy,246,001,26,2.788,19.2,15.4,15.4,26.9,11.5,11.5,.,.,.,.,.,.,.,.,.,.,1,7
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Trading Futures Commodity Mkts,250,001,18,3.765,83.3,.,5.6,.,.,5.6,.,5.6,.,.,.,.,.,.,.,.,1,8
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Independent Study,299,093,1,***,,,,,,,,,,.,.,.,.,.,.,.,1,9
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,The Real Estate Process,306,001,2,***,,,,,,,,,,.,.,.,.,.,.,.,1,10
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,The Real Estate Process,306,002,1,***,,,,,,,,,,.,.,.,.,.,.,.,1,11
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,The Real Estate Process,306,005,1,***,,,,,,,,,,.,.,.,.,.,.,.,1,12
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Commodity Markets,322,001,30,3.034,20.0,33.3,10.0,20.0,3.3,10.0,.,3.3,.,.,.,.,.,.,.,.,1,14
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Cooperatives,323,001,9,3.500,33.3,44.4,11.1,11.1,.,.,.,.,.,.,.,.,.,.,.,.,1,15
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Intro to Data Analysis,335,001,181,3.608,64.6,17.1,8.3,5.0,2.2,0.6,2.2,.,.,.,.,.,.,.,.,.,1,16
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Econ Analysis Spreadsheets,336,001,38,3.579,52.6,28.9,13.2,2.6,.,.,2.6,.,.,.,.,.,.,.,.,.,1,17
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Environmental Economics,343,001,4,***,,,,,,,,,,.,.,.,.,.,.,.,1,18
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,World Hunger & Malnutrition,350,001,106,3.505,41.5,34.9,14.2,5.7,1.9,1.9,.,.,.,.,.,.,.,.,.,.,1,19
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Intro to Organic Agriculture,367,001,6,3.583,50.0,16.7,33.3,.,.,.,.,.,.,.,.,.,.,.,.,.,1,20
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Growth&Develpmt Global Econ,374,001,15,3.583,60.0,.,13.3,.,.,6.7,.,13.3,.,.,.,.,.,.,6.7,.,1,21
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Coord Intrnshp/Cooprtv Educ,399,093,1,***,,,,,,,,,,.,.,.,.,.,.,.,1,22
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Agricultural Finance,419,001,28,3.857,78.6,17.9,.,3.6,.,.,.,.,.,.,.,.,.,.,.,.,1,23
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Decisn Meth-Nat Resrc Mangr,430,001,3,***,,,,,,,,,,.,.,.,.,.,.,.,1,24
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Econ Probs-Developing Areas,474,001,11,2.727,36.4,9.1,9.1,9.1,18.2,9.1,9.1,.,.,.,.,.,.,.,.,.,1,25
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Agri & Econ Development-Africa,477,001,13,3.269,38.5,38.5,7.7,.,7.7,.,7.7,.,.,.,.,.,.,.,.,.,1,26
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Senior Capstone Experience,500,001,38,4.000,100.0,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,1,27
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Natural Resource Economics,531,001,3,***,,,,,,,,,,.,.,.,.,.,.,.,1,28
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Energy Markets,561,001,8,3.625,25.0,75.0,.,.,.,.,.,.,.,.,.,.,.,.,.,.,1,29
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Agribusiness Econ & Management,625,001,3,***,,,,,,,,,,.,.,.,.,.,.,.,1,30
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Appl. Econometric Analysis II,637,001,9,4.000,100.0,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,1,31
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Special Problems,699,096,1,***,,,,,,,,,,.,.,.,.,.,.,.,1,32
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Applied Business Economics,719,001,7,3.643,42.9,42.9,14.3,.,.,.,.,.,.,.,.,.,.,.,.,.,1,33
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Prof Comm Applied Econ Analys,721,001,7,3.929,85.7,14.3,.,.,.,.,.,.,.,.,.,.,.,.,.,.,1,34
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Pract for Applied Economists,724,001,9,3.813,55.6,33.3,.,.,.,.,.,.,.,.,.,.,11.1,.,.,.,1,35
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Envir & Resource Econ 1,760,001,12,4.000,100.0,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,1,36
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Research Colloquium,780,001,11,4.000,100.0,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,1,37
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Grad Prac Training/Internship,899,021,2,***,,,,,,,,,,.,.,.,.,.,.,.,1,38
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Grad Prac Training/Internship,899,022,1,***,,,,,,,,,,.,.,.,.,.,.,.,1,39
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Research and Thesis,990,057,3,***,,,,,,,,,,.,.,.,.,.,.,.,1,41
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Research and Thesis,990,058,4,***,,,,,,,,,,.,.,.,.,.,.,.,1,42
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Research and Thesis,990,062,1,***,,,,,,,,,,.,.,.,.,.,.,.,1,43
+1264,ALS,AGRICULTURAL AND APPLIED E,108,A A E,Research and Thesis,990,082,4,***,,,,,,,,,,.,.,.,.,.,.,.,1,44
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Success in Engr Academics,140,001,9,4.000,100.0,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,150,6
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Success in Engr Academics,140,002,12,4.000,100.0,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,150,7
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Design Practicum,170,001,192,3.995,99.0,1.0,.,.,.,.,.,.,.,.,.,.,.,.,.,.,150,9
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Professional Orientation,200,002,18,3.917,88.9,5.6,5.6,.,.,.,.,.,.,.,.,.,.,.,.,.,150,10
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Technical Presentations,275,001,18,3.861,72.2,27.8,.,.,.,.,.,.,.,.,.,.,.,.,.,.,150,11
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Technical Presentations,275,002,16,3.875,81.3,12.5,6.3,.,.,.,.,.,.,.,.,.,.,.,.,.,150,12
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Technical Presentations,275,003,17,3.882,88.2,.,11.8,.,.,.,.,.,.,.,.,.,.,.,.,.,150,13
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Technical Presentations,275,004,16,3.719,62.5,18.8,18.8,.,.,.,.,.,.,.,.,.,.,.,.,.,150,14
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Technical Presentations,275,005,18,3.944,88.9,11.1,.,.,.,.,.,.,.,.,.,.,.,.,.,.,150,15
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Technical Presentations,275,006,15,4.000,100.0,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,150,16
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Appl Leadership Cmptence in Eg,303,001,20,3.975,95.0,5.0,.,.,.,.,.,.,.,.,.,.,.,.,.,.,150,18
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Appl Leadership Cmptence in Eg,303,002,20,3.975,95.0,5.0,.,.,.,.,.,.,.,.,.,.,.,.,.,.,150,19
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,001,20,3.400,25.0,45.0,20.0,5.0,5.0,.,.,.,.,.,.,.,.,.,.,.,150,21
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,002,20,3.725,50.0,45.0,5.0,.,.,.,.,.,.,.,.,.,.,.,.,.,150,22
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,003,22,3.909,81.8,18.2,.,.,.,.,.,.,.,.,.,.,.,.,.,.,150,23
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,004,21,3.952,95.2,.,4.8,.,.,.,.,.,.,.,.,.,.,.,.,.,150,24
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,005,21,3.667,33.3,66.7,.,.,.,.,.,.,.,.,.,.,.,.,.,.,150,25
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,006,24,3.375,8.3,62.5,25.0,4.2,.,.,.,.,.,.,.,.,.,.,.,.,150,26
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,007,21,3.595,23.8,71.4,4.8,.,.,.,.,.,.,.,.,.,.,.,.,.,150,27
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,008,14,3.538,35.7,28.6,28.6,.,.,.,.,.,.,.,.,.,7.1,.,.,.,150,28
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,009,27,3.481,25.9,48.1,22.2,3.7,.,.,.,.,.,.,.,.,.,.,.,.,150,29
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,010,22,3.750,54.5,40.9,4.5,.,.,.,.,.,.,.,.,.,.,.,.,.,150,30
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,011,21,3.667,42.9,47.6,9.5,.,.,.,.,.,.,.,.,.,.,.,.,.,150,31
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,012,21,3.810,66.7,28.6,4.8,.,.,.,.,.,.,.,.,.,.,.,.,.,150,32
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,013,21,3.429,9.5,66.7,23.8,.,.,.,.,.,.,.,.,.,.,.,.,.,150,33
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,014,17,3.324,11.8,47.1,35.3,5.9,.,.,.,.,.,.,.,.,.,.,.,.,150,34
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,015,21,3.357,57.1,14.3,4.8,9.5,9.5,.,4.8,.,.,.,.,.,.,.,.,.,150,35
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,016,21,3.857,81.0,9.5,9.5,.,.,.,.,.,.,.,.,.,.,.,.,.,150,36
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,017,21,3.976,95.2,4.8,.,.,.,.,.,.,.,.,.,.,.,.,.,.,150,37
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,019,26,3.769,53.8,46.2,.,.,.,.,.,.,.,.,.,.,.,.,.,.,150,38
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,020,26,3.865,73.1,26.9,.,.,.,.,.,.,.,.,.,.,.,.,.,.,150,39
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Engineering Communication,397,021,25,3.640,40.0,48.0,12.0,.,.,.,.,.,.,.,.,.,.,.,.,.,150,40
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Topics-Interdis Engineering,601,005,8,4.000,100.0,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,150,42
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Topics-Interdis Engineering,601,009,11,3.929,90.9,9.1,.,.,.,.,.,.,.,.,.,.,.,.,.,.,150,43
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Improv for Sci Comm & Teaching,797,001,10,3.950,90.0,10.0,.,.,.,.,.,.,.,.,.,.,.,.,.,.,150,45
+1264,EGR,INTERDIS COURSES  (ENGR),496,INTEREGR,Collaborative Capstone II,941,001,16,4.000,100.0,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,150,46
+1264,L&S,SOCIAL WORK,896,SOC WORK,So You Want to Chng the World?,100,001,76,3.342,43.4,28.9,18.4,.,1.3,1.3,6.6,.,.,.,.,.,.,.,.,.,352,6
+1264,L&S,SOCIAL WORK,896,SOC WORK,Health Care: Intrdis Appr,105,001,105,3.581,51.4,31.4,8.6,4.8,1.9,1.0,1.0,.,.,.,.,.,.,.,.,.,352,7
+1264,L&S,SOCIAL WORK,896,SOC WORK,Intro-Field of Social Work,205,001,70,3.571,60.0,15.7,15.7,4.3,.,4.3,.,.,.,.,.,.,.,.,.,.,352,8
+1264,L&S,SOCIAL WORK,896,SOC WORK,Introduction-Social Policy,206,001,50,3.080,14.0,32.0,24.0,20.0,8.0,2.0,.,.,.,.,.,.,.,.,.,.,352,9
+1264,L&S,SOCIAL WORK,896,SOC WORK,"Powr, Possiblty, & Soc Justice",316,001,25,3.720,52.0,40.0,8.0,.,.,.,.,.,.,.,.,.,.,.,.,.,352,10
+1264,L&S,SOCIAL WORK,896,SOC WORK,Field Pract/Integrat Smr II,401,001,12,4.000,100.0,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,352,11
+1264,L&S,SOCIAL WORK,896,SOC WORK,Field Pract/Integrat Smr II,401,002,13,4.000,100.0,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,352,12
+1264,L&S,SOCIAL WORK,896,SOC WORK,Field Pract/Integrat Smr II,401,003,13,4.000,100.0,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,352,13
+1264,L&S,SOCIAL WORK,896,SOC WORK,Field Pract/Integrat Smr II,401,004,13,3.962,92.3,7.7,.,.,.,.,.,.,.,.,.,.,.,.,.,.,352,14
+1264,L&S,SOCIAL WORK,896,SOC WORK,Field Pract/Integrat Smr II,401,005,9,3.389,77.8,.,.,11.1,.,.,11.1,.,.,.,.,.,.,.,.,.,352,15
+1264,L&S,SOCIAL WORK,896,SOC WORK,Field Pract/Integrat Smr II,401,023,12,3.958,91.7,8.3,.,.,.,.,.,.,.,.,.,.,.,.,.,.,352,16
+1264,L&S,SOCIAL WORK,896,SOC WORK,Field Pract/Integrat Smr II,401,041,12,3.958,91.7,8.3,.,.,.,.,.,.,.,.,.,.,.,.,.,.,352,17
+1264,L&S,SOCIAL WORK,896,SOC WORK,Field Pract/Integrat Smr II,401,043,14,3.964,92.9,7.1,.,.,.,.,.,.,.,.,.,.,.,.,.,.,352,18
+1264,L&S,SOCIAL WORK,896,SOC WORK,Field Pract/Integrat Smr II,401,101,12,4.000,100.0,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,352,19
+1264,L&S,SOCIAL WORK,896,SOC WORK,Genlst Pract w Comms & Orgs,442,010,13,3.846,69.2,30.8,.,.,.,.,.,.,.,.,.,.,.,.,.,.,352,21
+1264,L&S,SOCIAL WORK,896,SOC WORK,Substance Use Disorders,453,001,67,3.828,73.1,19.4,7.5,.,.,.,.,.,.,.,.,.,.,.,.,.,352,22
+1264,L&S,SOCIAL WORK,896,SOC WORK,Human Behavior & Environmnt,457,001,64,3.206,25.0,26.6,23.4,17.2,4.7,.,1.6,.,.,.,.,.,1.6,.,.,.,352,23
+1264,L&S,SOCIAL WORK,896,SOC WORK,Interprof Collab Pract in HIV,467,001,7,,.,.,.,.,.,.,.,.,.,100.0,.,.,.,.,.,.,352,24
+1264,L&S,SOCIAL WORK,896,SOC WORK,Housing Precarity&Social Polcy,578,001,16,3.781,62.5,31.3,6.3,.,.,.,.,.,.,.,.,.,.,.,.,.,352,25
+1264,L&S,SOCIAL WORK,896,SOC WORK,Psychopathology in Gnlst Pract,612,001,29,3.983,96.6,3.4,.,.,.,.,.,.,.,.,.,.,.,.,.,.,352,26
+1264,L&S,SOCIAL WORK,896,SOC WORK,Psychopathology in Gnlst Pract,612,002,19,3.737,63.2,31.6,.,.,5.3,.,.,.,.,.,.,.,.,.,.,.,352,27
+1264,L&S,SOCIAL WORK,896,SOC WORK,Psychopathology in Gnlst Pract,612,003,35,3.957,94.3,2.9,2.9,.,.,.,.,.,.,.,.,.,.,.,.,.,352,28
+1264,L&S,SOCIAL WORK,896,SOC WORK,Sex Trafficking & Sex Trading,627,001,24,3.792,70.8,16.7,12.5,.,.,.,.,.,.,.,.,.,.,.,.,.,352,30
+1264,L&S,SOCIAL WORK,896,SOC WORK,Soc Work in Am Indian Communit,636,001,13,3.654,61.5,23.1,.,15.4,.,.,.,.,.,.,.,.,.,.,.,.,352,31
+1264,L&S,SOCIAL WORK,896,SOC WORK,"SW Prac w/ LGBTQIA2S+
+Ind&Comm",639,001,14,3.964,92.9,7.1,.,.,.,.,.,.,.,.,.,.,.,.,.,.,352,32
+1264,L&S,SOCIAL WORK,896,SOC WORK,Issues in Dev. Disabilities,644,010,45,3.667,71.1,15.6,2.2,6.7,2.2,.,2.2,.,.,.,.,.,.,.,.,.,352,34
+1264,L&S,SOCIAL WORK,896,SOC WORK,Child Abuse and Neglect,646,001,22,3.909,81.8,18.2,.,.,.,.,.,.,.,.,.,.,.,.,.,.,352,35
+1264,L&S,SOCIAL WORK,896,SOC WORK,Child Abuse and Neglect,646,010,26,3.923,88.5,7.7,3.8,.,.,.,.,.,.,.,.,.,.,.,.,.,352,36
+1264,L&S,SOCIAL WORK,896,SOC WORK,SW Prac in Palliative Care,648,001,22,3.976,90.9,4.5,.,.,.,.,.,4.5,.,.,.,.,.,.,.,.,352,38
+1264,L&S,SOCIAL WORK,896,SOC WORK,Methods - Social Work Research,650,001,63,3.214,34.9,20.6,20.6,12.7,6.3,3.2,1.6,.,.,.,.,.,.,.,.,.,352,39
+1264,L&S,SOCIAL WORK,896,SOC WORK,Foster & Kinship Care,656,001,27,3.944,88.9,11.1,.,.,.,.,.,.,.,.,.,.,.,.,.,.,352,40
+1264,L&S,SOCIAL WORK,896,SOC WORK,Topics-Contemp Soc Welfare,675,001,21,3.850,81.0,.,14.3,.,.,.,.,.,.,.,.,.,4.8,.,.,.,352,41
+1264,L&S,SOCIAL WORK,896,SOC WORK,Directed Study,699,002,2,***,,,,,,,,,,.,.,.,.,.,.,.,352,42
+1264,L&S,SOCIAL WORK,896,SOC WORK,Directed Study,699,008,1,***,,,,,,,,,,.,.,.,.,.,.,.,352,43
+1264,L&S,SOCIAL WORK,896,SOC WORK,Directed Study,699,009,1,***,,,,,,,,,,.,.,.,.,.,.,.,352,44
+1264,L&S,SOCIAL WORK,896,SOC WORK,Directed Study,699,030,1,***,,,,,,,,,,.,.,.,.,.,.,.,352,45
