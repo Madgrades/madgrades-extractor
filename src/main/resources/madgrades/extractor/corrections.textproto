@@ -102,3 +102,45 @@ rules {
     replacement: ""
   }
 }
+
+rules {
+  id: "french-title-cinema-francais"
+  data_error {
+    explanation: "The grade report prints a broken glyph where é or ç belong in this French "
+                 "course title, which comes out as ¿ or a space. Madgrades/madgrades-extractor#1"
+  }
+  kind: PDGR
+  replace {
+    field: "course_name"
+    pattern: "^Cin[¿ ]ma fra[¿ ]ais/francophone$"
+    replacement: "Cinéma français/francophone"
+  }
+}
+
+rules {
+  id: "french-title-culture-et-societes"
+  data_error {
+    explanation: "The grade report prints a broken glyph where é or ç belong in this French "
+                 "course title, which comes out as ¿ or a space. Madgrades/madgrades-extractor#1"
+  }
+  kind: PDGR
+  replace {
+    field: "course_name"
+    pattern: "^Culture et soci[¿ ]t[¿ ]s$"
+    replacement: "Culture et sociétés"
+  }
+}
+
+rules {
+  id: "french-title-litterature-francaise"
+  data_error {
+    explanation: "The grade report prints a broken glyph where é or ç belong in this French "
+                 "course title, which comes out as ¿ or a space. Madgrades/madgrades-extractor#1"
+  }
+  kind: PDGR
+  replace {
+    field: "course_name"
+    pattern: "^Litt[¿ ]rature fran[¿ ]aise du XIXe$"
+    replacement: "Littérature française du XIXe"
+  }
+}
