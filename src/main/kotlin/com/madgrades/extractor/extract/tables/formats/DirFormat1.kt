@@ -1,11 +1,10 @@
 package com.madgrades.extractor.extract.tables.formats
 
-import com.madgrades.extractor.extract.tables.DirPatterns
-import com.madgrades.extractor.extract.tables.SharedPatterns
 import com.madgrades.extractor.extract.pdf.ExtractedPdf
-import com.madgrades.extractor.extract.pdf.ExtractedPdfPage
 import com.madgrades.extractor.extract.tables.AbnormalRowLogger
+import com.madgrades.extractor.extract.tables.DirPatterns
 import com.madgrades.extractor.extract.tables.PdfFormat
+import com.madgrades.extractor.extract.tables.SharedPatterns
 import com.madgrades.extractor.extract.tables.TableUtils
 import com.madgrades.extractor.extract.tables.TabularOutcome
 import java.util.Arrays
@@ -17,10 +16,9 @@ import java.util.regex.Pattern
  * layout.
  *
  * <p>This format is used for reports with term codes:
- *
  * <ul>
- *   <li>1066 through 1122
- *   <li>1126 through 1202
+ * <li>1066 through 1122
+ * <li>1126 through 1202
  * </ul>
  *
  * During tabularization, page-wide data is extracted from each page, non-data rows such as report
@@ -33,41 +31,60 @@ import java.util.regex.Pattern
 object DirFormat1 : PdfFormat {
 
   val INTERNAL_HEADERS: List<String> =
-      Collections.unmodifiableList(
-          Arrays.asList(
-              "term",
-              "subject",
-              "academicGroupCode",
-              "subjectShortDescription",
-              "session",
-              "category",
-              "component",
-              "section",
-              "offer",
-              "time",
-              "m",
-              "t",
-              "w",
-              "r",
-              "f",
-              "s",
-              "x",
-              "facilityId",
-              "combinedEnrollment",
-              "totalEnrollment",
-              "employeeId",
-              "instructor",
-              "pdfPageNumber",
-              "tabulaRowIndex"))
+    Collections.unmodifiableList(
+      Arrays.asList(
+        "term",
+        "subject",
+        "academicGroupCode",
+        "subjectShortDescription",
+        "session",
+        "category",
+        "component",
+        "section",
+        "offer",
+        "time",
+        "m",
+        "t",
+        "w",
+        "r",
+        "f",
+        "s",
+        "x",
+        "facilityId",
+        "combinedEnrollment",
+        "totalEnrollment",
+        "employeeId",
+        "instructor",
+        "pdfPageNumber",
+        "tabulaRowIndex",
+      )
+    )
 
   val COLUMNS: List<Float> =
-      Collections.unmodifiableList(
-          Arrays.asList(
-              52.0f, 76.0f, 105.0f, 129.0f, 149.0f, 212.0f, 227.0f, 239.0f, 251.0f, 263.0f, 275.0f,
-              287.0f, 300.0f, 365.0f, 430.0f, 485.0f, 549.0f))
+    Collections.unmodifiableList(
+      Arrays.asList(
+        52.0f,
+        76.0f,
+        105.0f,
+        129.0f,
+        149.0f,
+        212.0f,
+        227.0f,
+        239.0f,
+        251.0f,
+        263.0f,
+        275.0f,
+        287.0f,
+        300.0f,
+        365.0f,
+        430.0f,
+        485.0f,
+        549.0f,
+      )
+    )
 
   private const val HEADERS_REGEX =
-      "(?:FACILITY_ID|Facil\\s+ID)\\s+COMB_ENRL\\s+ENRL_TOT\\s+EMPLID\\s+INSTRUCTOR\\s+ROLE/NAME"
+    "(?:FACILITY_ID|Facil\\s+ID)\\s+COMB_ENRL\\s+ENRL_TOT\\s+EMPLID\\s+INSTRUCTOR\\s+ROLE/NAME"
 
   // Start page-wide data patterns
   private val SUBJECT_PATTERN: Pattern = Pattern.compile("SUBJECT: *(.*\\(\\d{3}\\))")
@@ -75,71 +92,73 @@ object DirFormat1 : PdfFormat {
   // NOTE: Academic Group Code and Subject Short Description are invisible in the
   // PDFs
   private val ACADEMIC_GROUP_CODE_PATTERN: Pattern =
-      Pattern.compile(HEADERS_REGEX + "\n" + "([^\\d\n]*)\n" + "[^\\d\n]*\n")
+    Pattern.compile(HEADERS_REGEX + "\n" + "([^\\d\n]*)\n" + "[^\\d\n]*\n")
 
   private val SUBJECT_SHORT_DESCRIPTION_PATTERN: Pattern =
-      Pattern.compile(HEADERS_REGEX + "\n" + "(?:[^\\d\n]*\n)?" + "([^\\d\n]*)\n")
+    Pattern.compile(HEADERS_REGEX + "\n" + "(?:[^\\d\n]*\n)?" + "([^\\d\n]*)\n")
   // End page-wide data patterns
 
   private val SKIPPED_PATTERN: Pattern =
-      Pattern.compile(
-          "(?:" +
-              "^.*" +
-              DirPatterns.DIR_REGEX +
-              ".*$|" +
-              "^.*" +
-              SharedPatterns.UNIVERSITY_REGEX +
-              ".*$|" +
-              "^.*" +
-              DirPatterns.OFFICE_OF_THE_REGISTRAR_REGEX +
-              ".*$|" +
-              "^" +
-              DirPatterns.RUN_DATE_REGEX +
-              "$|" +
-              "^" +
-              DirPatterns.SUBJECT_REGEX +
-              "$|" +
-              "^" +
-              DirPatterns.TERM_REGEX +
-              "$|" +
-              "^(?:FACILITY_ID|FacilID)COMB_ENRLENRL_TOTEMPLIDINSTRUCTORROLE/NAME$|" + // headers
-              "^" +
-              SharedPatterns.PAGE_REGEX +
-              "$|" +
-              "^" +
-              DirPatterns.RUN_TIME_REGEX +
-              "$|" +
-              ")",
-          Pattern.CASE_INSENSITIVE)
+    Pattern.compile(
+      "(?:" +
+        "^.*" +
+        DirPatterns.DIR_REGEX +
+        ".*$|" +
+        "^.*" +
+        SharedPatterns.UNIVERSITY_REGEX +
+        ".*$|" +
+        "^.*" +
+        DirPatterns.OFFICE_OF_THE_REGISTRAR_REGEX +
+        ".*$|" +
+        "^" +
+        DirPatterns.RUN_DATE_REGEX +
+        "$|" +
+        "^" +
+        DirPatterns.SUBJECT_REGEX +
+        "$|" +
+        "^" +
+        DirPatterns.TERM_REGEX +
+        "$|" +
+        "^(?:FACILITY_ID|FacilID)COMB_ENRLENRL_TOTEMPLIDINSTRUCTORROLE/NAME$|" + // headers
+        "^" +
+        SharedPatterns.PAGE_REGEX +
+        "$|" +
+        "^" +
+        DirPatterns.RUN_TIME_REGEX +
+        "$|" +
+        ")",
+      Pattern.CASE_INSENSITIVE,
+    )
 
   private val VALID_ROW_PATTERN: Pattern =
-      Pattern.compile(
-          "^" +
-              DirPatterns.SESSION_REGEX +
-              DirPatterns.CATEGORY_REGEX +
-              DirPatterns.COMPONENT_REGEX +
-              SharedPatterns.SECTION_REGEX +
-              DirPatterns.OFFER_REGEX +
-              "(?:" +
-              DirPatterns.TIME_REGEX +
-              ")?" +
-              "(?:" +
-              DirPatterns.DAYS_OF_WEEK_REGEX +
-              ")?" +
-              "(?:" +
-              DirPatterns.FACILITY_ID_REGEX +
-              ")?" +
-              "(?:" +
-              DirPatterns.COMBINED_ENROLLMENT_REGEX +
-              ")?" +
-              DirPatterns.TOTAL_ENROLLMENT_REGEX +
-              "(?:" +
-              DirPatterns.EMPLOYEE_ID_REGEX +
-              ")?" +
-              "(?:" +
-              DirPatterns.INSTRUCTOR_REGEX +
-              ")?" +
-              "$")
+    Pattern.compile(
+      "^" +
+        DirPatterns.SESSION_REGEX +
+        DirPatterns.CATEGORY_REGEX +
+        DirPatterns.COMPONENT_REGEX +
+        SharedPatterns.SECTION_REGEX +
+        DirPatterns.OFFER_REGEX +
+        "(?:" +
+        DirPatterns.TIME_REGEX +
+        ")?" +
+        "(?:" +
+        DirPatterns.DAYS_OF_WEEK_REGEX +
+        ")?" +
+        "(?:" +
+        DirPatterns.FACILITY_ID_REGEX +
+        ")?" +
+        "(?:" +
+        DirPatterns.COMBINED_ENROLLMENT_REGEX +
+        ")?" +
+        DirPatterns.TOTAL_ENROLLMENT_REGEX +
+        "(?:" +
+        DirPatterns.EMPLOYEE_ID_REGEX +
+        ")?" +
+        "(?:" +
+        DirPatterns.INSTRUCTOR_REGEX +
+        ")?" +
+        "$"
+    )
 
   private val ROW_DATA_START_INDEX = INTERNAL_HEADERS.indexOf("session")
   private val ROW_DATA_END_INDEX = INTERNAL_HEADERS.indexOf("employeeId")

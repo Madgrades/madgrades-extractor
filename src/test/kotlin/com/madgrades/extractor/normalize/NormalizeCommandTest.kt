@@ -38,7 +38,8 @@ class NormalizeCommandTest {
     val dir = output.resolve("in/dir").createDirectories()
     val header = clean.resolve("dir/1272.csv").toFile().readLines().first()
     val line = clean.resolve("dir/1272.csv").toFile().readLines()[1]
-    val changed = line.split(",").toMutableList().apply { this[20] = "${this[20]}9" }.joinToString(",")
+    val changed =
+      line.split(",").toMutableList().apply { this[20] = "${this[20]}9" }.joinToString(",")
     dir.resolve("1272.csv").writeText("$header\n$line\n$changed\n")
 
     assertThat(run("-o", "${output.resolve("out")}", "${output.resolve("in")}")).isEqualTo(1)

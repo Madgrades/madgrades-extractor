@@ -1,12 +1,11 @@
 package com.madgrades.extractor.extract
 
 import com.madgrades.extractor.corrections.BuiltInCorrections
-
+import com.madgrades.extractor.csv.CsvWriter
 import com.madgrades.extractor.extract.pdf.ExtractedPdf
 import com.madgrades.extractor.extract.pdf.PdfExtractor
-import com.madgrades.extractor.extract.tables.AbnormalRowLogger
-import com.madgrades.extractor.csv.CsvWriter
 import com.madgrades.extractor.extract.report.Report
+import com.madgrades.extractor.extract.tables.AbnormalRowLogger
 import com.madgrades.extractor.extract.tables.TabularOutcome
 import java.io.File
 import java.io.IOException
@@ -187,11 +186,11 @@ class ExtractCommand : Runnable {
         throw RuntimeException("Failed to extract PDF: " + pdfFile, e)
       }
       val outcome = report.pdfFormat.tabularize(extractedPdf, report.termCode)
-    // Personal requests apply to raw output too, so they're honored however the tool is run.
-    for (rows in listOf(outcome.includedRows, outcome.excludedRows)) {
-      BuiltInCorrections.applyToRaw(report.category, report.termCode, report.headers, rows)
-    }
-    return outcome
+      // Personal requests apply to raw output too, so they're honored however the tool is run.
+      for (rows in listOf(outcome.includedRows, outcome.excludedRows)) {
+        BuiltInCorrections.applyToRaw(report.category, report.termCode, report.headers, rows)
+      }
+      return outcome
     }
   }
 
@@ -203,7 +202,7 @@ class ExtractCommand : Runnable {
    *
    * @return the discovered PDF files
    * @throws CommandLine.ParameterException if an input path does not exist or a file input is not a
-   *     PDF
+   *   PDF
    * @throws RuntimeException if a directory cannot be scanned
    */
   private fun discoverPdfFiles(): List<File> {

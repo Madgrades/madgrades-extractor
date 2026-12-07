@@ -1,12 +1,12 @@
 package com.madgrades.extractor.corrections
 
+import com.google.protobuf.TextFormat
 import com.madgrades.extractor.clean.Row
 import com.madgrades.extractor.clean.fields
-import com.google.protobuf.TextFormat
-import com.madgrades.extractor.corrections.config.ReportKind
-import com.madgrades.extractor.extract.report.ReportCategory
 import com.madgrades.extractor.corrections.config.Corrections as CorrectionsProto
+import com.madgrades.extractor.corrections.config.ReportKind
 import com.madgrades.extractor.corrections.config.Rule as RuleProto
+import com.madgrades.extractor.extract.report.ReportCategory
 
 /** Why a rule changes the data. Mirrors the `justification` oneof in corrections.proto. */
 sealed interface Justification {
@@ -90,9 +90,10 @@ data class Rule(
         if (values != null && values.any { (k, v) -> row[k] != v }) row.with(values) to 1
         else row to 0
       }
-      is Action.Replace -> changed(row, (action.field?.let(::setOf) ?: row.fields.keys)) {
-        action.pattern.replace(row[it], action.replacement)
-      }
+      is Action.Replace ->
+        changed(row, (action.field?.let(::setOf) ?: row.fields.keys)) {
+          action.pattern.replace(row[it], action.replacement)
+        }
       is Action.Clear -> changed(row, action.fields.toSet()) { "" }
     }
   }
@@ -155,8 +156,11 @@ class Corrections(val rules: List<Rule>) {
 
   operator fun plus(other: Corrections) = Corrections(rules + other.rules)
 
-  /** These rules minus any with the same id in [other], so the two can be added without clashing. */
-  fun without(other: Corrections) = Corrections(rules.filter { r -> other.rules.none { it.id == r.id } })
+  /**
+   * These rules minus any with the same id in [other], so the two can be added without clashing.
+   */
+  fun without(other: Corrections) =
+    Corrections(rules.filter { r -> other.rules.none { it.id == r.id } })
 
   fun apply(kind: ReportCategory, term: Int, rows: List<Row>): Pair<List<Row>, CorrectionReport> {
     var current = rows

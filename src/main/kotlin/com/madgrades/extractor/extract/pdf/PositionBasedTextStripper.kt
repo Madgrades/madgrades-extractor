@@ -236,5 +236,4 @@ class PositionBasedTextStripper @Throws(IOException::class) constructor() : PDFT
       return positions
     }
   }
-
 }

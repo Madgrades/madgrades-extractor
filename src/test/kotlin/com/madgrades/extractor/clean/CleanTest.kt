@@ -1,7 +1,7 @@
 package com.madgrades.extractor.clean
 
-import com.madgrades.extractor.extract.report.ReportCategory
 import com.google.common.truth.Truth.assertThat
+import com.madgrades.extractor.extract.report.ReportCategory
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
@@ -89,9 +89,7 @@ class CleanTest {
 
   @Test
   fun `section rows have the documented columns in order`() {
-    assertThat(DirLines.clean(section()).keys)
-      .containsExactlyElementsIn(DirLines.COLUMNS)
-      .inOrder()
+    assertThat(DirLines.clean(section()).keys).containsExactlyElementsIn(DirLines.COLUMNS).inOrder()
   }
 
   @Test
@@ -165,7 +163,9 @@ class CleanTest {
 
   @Test
   fun `a bare slash means no instructor`() {
-    assertThat(DirLines.clean(section("instructor" to "/")).only("instructor_role", "instructor_name"))
+    assertThat(
+        DirLines.clean(section("instructor" to "/")).only("instructor_role", "instructor_name")
+      )
       .containsExactly("instructor_role", "", "instructor_name", "")
   }
 

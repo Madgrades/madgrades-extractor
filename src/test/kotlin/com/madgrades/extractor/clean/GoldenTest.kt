@@ -1,11 +1,11 @@
 package com.madgrades.extractor.clean
 
-import com.madgrades.extractor.corrections.BuiltInCorrections
-import java.nio.file.Paths
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import com.madgrades.extractor.corrections.BuiltInCorrections
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.Paths
 import java.nio.file.StandardCopyOption
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempDirectory
@@ -17,8 +17,8 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 
 /**
- * Cleans real raw rows (`src/test/resources/clean/raw`: a few pages from each report format,
- * plus 1032's `#Num!` rows) with the built-in corrections and compares each output with its golden.
+ * Cleans real raw rows (`src/test/resources/clean/raw`: a few pages from each report format, plus
+ * 1032's `#Num!` rows) with the built-in corrections and compares each output with its golden.
  *
  * Run with `UPDATE_GOLDENS=1` to rewrite the goldens, then review the diff. A changed golden is a
  * changed dataset and needs a reason in the commit message.

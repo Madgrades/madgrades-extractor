@@ -60,33 +60,45 @@ class ExportTest {
 
   @Test
   fun `the database has every row`() {
-    assertThat(query("SELECT count(*) FROM grades") { it.getInt(1) }).isEqualTo(goldenRows("grades"))
+    assertThat(query("SELECT count(*) FROM grades") { it.getInt(1) })
+      .isEqualTo(goldenRows("grades"))
   }
 
   @Test
   fun `numbers are stored as numbers`() {
-    assertThat(query("SELECT typeof(term_code), typeof(a_pct) FROM grades") { it.getString(1) + " " + it.getString(2) })
+    assertThat(
+        query("SELECT typeof(term_code), typeof(a_pct) FROM grades") {
+          it.getString(1) + " " + it.getString(2)
+        }
+      )
       .isEqualTo("integer real")
   }
 
   @Test
   fun `codes keep their leading zeros`() {
-    assertThat(query("SELECT section FROM grades ORDER BY section LIMIT 1") { it.getString(1) }).startsWith("0")
+    assertThat(query("SELECT section FROM grades ORDER BY section LIMIT 1") { it.getString(1) })
+      .startsWith("0")
   }
 
   @Test
   fun `booleans are stored as 1 or 0`() {
-    assertThat(query("SELECT DISTINCT mon FROM meetings ORDER BY mon DESC") { it.getInt(1) }).isEqualTo(1)
+    assertThat(query("SELECT DISTINCT mon FROM meetings ORDER BY mon DESC") { it.getInt(1) })
+      .isEqualTo(1)
   }
 
   @Test
   fun `blank values are NULL`() {
-    assertThat(query("SELECT count(*) FROM grades WHERE section_extra IS NULL") { it.getInt(1) }).isGreaterThan(0)
+    assertThat(query("SELECT count(*) FROM grades WHERE section_extra IS NULL") { it.getInt(1) })
+      .isGreaterThan(0)
   }
 
   @Test
   fun `each table's key is indexed`() {
-    assertThat(query("SELECT count(*) FROM sqlite_master WHERE type = 'index' AND name = 'sections_0'") { it.getInt(1) })
+    assertThat(
+        query("SELECT count(*) FROM sqlite_master WHERE type = 'index' AND name = 'sections_0'") {
+          it.getInt(1)
+        }
+      )
       .isEqualTo(1)
   }
 
@@ -98,7 +110,9 @@ class ExportTest {
 
   @Test
   fun `the data package lists every table`() {
-    assertThat(Regex(""""path": "(\w+)\.csv"""").findAll(dataPackage()).map { it.groupValues[1] }.toList())
+    assertThat(
+        Regex(""""path": "(\w+)\.csv"""").findAll(dataPackage()).map { it.groupValues[1] }.toList()
+      )
       .containsExactlyElementsIn(Tables.ALL.map { it.name })
       .inOrder()
   }
@@ -131,7 +145,8 @@ class ExportTest {
 
   @Test
   fun `the command exits zero`(@TempDir dir: Path) {
-    assertThat(CommandLine(MadgradesExtractor()).execute("export", "-o", "$dir", "$tables")).isEqualTo(0)
+    assertThat(CommandLine(MadgradesExtractor()).execute("export", "-o", "$dir", "$tables"))
+      .isEqualTo(0)
   }
 
   private fun copyGoldens(dir: Path) {

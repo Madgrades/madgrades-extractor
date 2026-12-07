@@ -1,6 +1,7 @@
 package com.madgrades.extractor.clean
 
 import com.madgrades.extractor.extract.report.ReportCategory
+
 /**
  * Renames a raw extractor table's columns to [Field] keys, using each field's report headers from
  * the schema ([GradeField], [DirField]).
@@ -24,14 +25,13 @@ class ColumnMap(private val fieldByHeader: Map<ReportCategory, Map<String, Strin
   fun fieldsFor(kind: ReportCategory, headers: List<String>, file: String): List<String> {
     val byHeader = requireNotNull(fieldByHeader[kind]) { "no headers known for $kind" }
     val seen = mutableMapOf<String, Int>()
-    val fields =
-      headers.map { header ->
-        val occurrence = seen.merge(header, 1, Int::plus)!!
-        val key = if (occurrence == 1) header else "$header (${ordinal(occurrence)})"
-        requireNotNull(byHeader[key]) {
-          "$file: header \"$key\" isn't in the $kind schema (Schema.kt)"
-        }
+    val fields = headers.map { header ->
+      val occurrence = seen.merge(header, 1, Int::plus)!!
+      val key = if (occurrence == 1) header else "$header (${ordinal(occurrence)})"
+      requireNotNull(byHeader[key]) {
+        "$file: header \"$key\" isn't in the $kind schema (Schema.kt)"
       }
+    }
     fields
       .groupingBy { it }
       .eachCount()

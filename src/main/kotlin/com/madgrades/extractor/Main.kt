@@ -19,7 +19,8 @@ import picocli.CommandLine.Unmatched
   mixinStandardHelpOptions = true,
   description = ["Extracts tabular data from UW-Madison report PDFs."],
   version = ["1.0.0"],
-  subcommands = [ExtractCommand::class, CleanCommand::class, NormalizeCommand::class, ExportCommand::class],
+  subcommands =
+    [ExtractCommand::class, CleanCommand::class, NormalizeCommand::class, ExportCommand::class],
 )
 class MadgradesExtractor : Callable<Int> {
 
