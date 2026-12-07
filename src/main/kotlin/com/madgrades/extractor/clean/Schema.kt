@@ -1,6 +1,7 @@
 package com.madgrades.extractor.clean
 
 import com.madgrades.extractor.extract.report.ReportCategory
+
 /**
  * A field of an extractor row, after renaming: what it means and which report headers hold it.
  *

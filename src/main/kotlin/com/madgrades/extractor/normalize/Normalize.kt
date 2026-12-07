@@ -40,7 +40,9 @@ fun normalize(input: Path, output: Path): Result {
     if (gradeRows.isNotEmpty()) written.add(write(Tables.GRADES, term, grades(gradeRows), output))
     if (dirRows.isEmpty()) continue
     written.add(write(Tables.SECTIONS, term, sections(dirRows, errors), output))
-    written.add(write(Tables.MEETINGS, term, distinct(Tables.MEETINGS, dirRows.filter(::meets)), output))
+    written.add(
+      write(Tables.MEETINGS, term, distinct(Tables.MEETINGS, dirRows.filter(::meets)), output)
+    )
     written.add(
       write(
         Tables.TEACHINGS,
@@ -58,16 +60,17 @@ fun normalize(input: Path, output: Path): Result {
 /** The CSVs in [dir], by term. */
 private fun termFiles(dir: Path): List<Pair<Int, Path>> =
   if (!dir.exists()) emptyList()
-  else dir.listDirectoryEntries("*.csv").map { it.nameWithoutExtension.toInt() to it }.sortedBy { it.first }
+  else
+    dir
+      .listDirectoryEntries("*.csv")
+      .map { it.nameWithoutExtension.toInt() to it }
+      .sortedBy { it.first }
 
 private fun readCsv(file: Path): List<CleanRow> =
   Files.newBufferedReader(file).use { reader ->
-    CSVFormat.DEFAULT.builder()
-      .setHeader()
-      .setSkipHeaderRecord(true)
-      .build()
-      .parse(reader)
-      .map { it.toMap() }
+    CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).build().parse(reader).map {
+      it.toMap()
+    }
   }
 
 /**
@@ -100,10 +103,9 @@ private class EntityTable(private val spec: TableSpec) {
     for ((column, from) in columns) latest.getValue(column).add(term, row.getValue(from))
   }
 
-  fun rows(): List<CleanRow> =
-    values.map { (key, latest) ->
-      spec.key.zip(key).toMap() + latest.mapValues { it.value.value() }
-    }
+  fun rows(): List<CleanRow> = values.map { (key, latest) ->
+    spec.key.zip(key).toMap() + latest.mapValues { it.value.value() }
+  }
 }
 
 private class Entities {
@@ -125,7 +127,8 @@ private class Entities {
     for (row in dir) {
       subjects.add(term, listOf(row.getValue("subject_code")), row, mapOf("name" to "subject_name"))
       val id = row.getValue("instructor_id")
-      if (id.isNotEmpty()) instructors.add(term, listOf(id), row, mapOf("name" to "instructor_name"))
+      if (id.isNotEmpty())
+        instructors.add(term, listOf(id), row, mapOf("name" to "instructor_name"))
     }
   }
 }
@@ -181,13 +184,12 @@ private fun write(spec: TableSpec, term: Int?, rows: List<CleanRow>, output: Pat
   val path =
     if (term == null) output.createDirectories().resolve("${spec.name}.csv")
     else output.resolve(spec.name).createDirectories().resolve("$term.csv")
-  val sorted =
-    rows.sortedWith { a, b ->
-      spec.key
-        .asSequence()
-        .map { compareKeys(a.getValue(it), b.getValue(it)) }
-        .firstOrNull { it != 0 } ?: 0
-    }
+  val sorted = rows.sortedWith { a, b ->
+    spec.key
+      .asSequence()
+      .map { compareKeys(a.getValue(it), b.getValue(it)) }
+      .firstOrNull { it != 0 } ?: 0
+  }
   Files.newBufferedWriter(path).use { writer ->
     CSVFormat.DEFAULT.print(writer).use { printer ->
       printer.printRecord(spec.columns)

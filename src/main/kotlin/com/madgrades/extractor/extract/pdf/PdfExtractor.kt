@@ -31,7 +31,11 @@ object PdfExtractor {
    *   extraction to complete
    */
   @Throws(IOException::class, InterruptedException::class)
-  fun extract(pdfBytes: ByteArray, columns: List<Float>, threadPool: ExecutorService): ExtractedPdf {
+  fun extract(
+    pdfBytes: ByteArray,
+    columns: List<Float>,
+    threadPool: ExecutorService,
+  ): ExtractedPdf {
     val pageFutures = ArrayList<Future<ExtractedPdfPage>>()
 
     try {

@@ -22,7 +22,9 @@ class NormalizeTest {
   /** Writes DIR lines for [term] and normalizes them, returning the output directory. */
   private fun normalizeDir(term: Int, vararg lines: String): Pair<Path, Result> {
     val clean = dir.resolve("clean/dir").createDirectories()
-    clean.resolve("$term.csv").writeText((listOf(dirHeader) + lines).joinToString("\n", postfix = "\n"))
+    clean
+      .resolve("$term.csv")
+      .writeText((listOf(dirHeader) + lines).joinToString("\n", postfix = "\n"))
     val output = dir.resolve("tables")
     return output to normalize(dir.resolve("clean"), output)
   }
@@ -34,15 +36,18 @@ class NormalizeTest {
     total: String = "10",
     id: String = "1",
     name: String = "A B",
-  ) = "$term,ALS,108,AAE,A1,101,LEC,$section,1,$start,09:50,true,false,false,false,false,false,false,0114 0184,,$total,$id,P,$name,x"
+  ) =
+    "$term,ALS,108,AAE,A1,101,LEC,$section,1,$start,09:50,true,false,false,false,false,false,false,0114 0184,,$total,$id,P,$name,x"
 
   @Test
   fun `the latest term's value wins`() {
     assertThat(
-        LatestValue().apply {
-          add(1262, "OLD")
-          add(1272, "NEW")
-        }.value()
+        LatestValue()
+          .apply {
+            add(1262, "OLD")
+            add(1272, "NEW")
+          }
+          .value()
       )
       .isEqualTo("NEW")
   }
@@ -50,10 +55,12 @@ class NormalizeTest {
   @Test
   fun `an earlier term doesn't replace a later one`() {
     assertThat(
-        LatestValue().apply {
-          add(1272, "NEW")
-          add(1262, "OLD")
-        }.value()
+        LatestValue()
+          .apply {
+            add(1272, "NEW")
+            add(1262, "OLD")
+          }
+          .value()
       )
       .isEqualTo("NEW")
   }
@@ -61,11 +68,13 @@ class NormalizeTest {
   @Test
   fun `within a term the most common value wins`() {
     assertThat(
-        LatestValue().apply {
-          add(1272, "RARE")
-          add(1272, "COMMON")
-          add(1272, "COMMON")
-        }.value()
+        LatestValue()
+          .apply {
+            add(1272, "RARE")
+            add(1272, "COMMON")
+            add(1272, "COMMON")
+          }
+          .value()
       )
       .isEqualTo("COMMON")
   }
@@ -73,10 +82,12 @@ class NormalizeTest {
   @Test
   fun `a blank never replaces a value`() {
     assertThat(
-        LatestValue().apply {
-          add(1262, "NAME")
-          add(1272, "")
-        }.value()
+        LatestValue()
+          .apply {
+            add(1262, "NAME")
+            add(1272, "")
+          }
+          .value()
       )
       .isEqualTo("NAME")
   }
@@ -88,7 +99,9 @@ class NormalizeTest {
 
   @Test
   fun `numbers sort by value`() {
-    assertThat(listOf("1002", "994", "10").sortedWith(::compareKeys)).containsExactly("10", "994", "1002").inOrder()
+    assertThat(listOf("1002", "994", "10").sortedWith(::compareKeys))
+      .containsExactly("10", "994", "1002")
+      .inOrder()
   }
 
   @Test
@@ -126,13 +139,17 @@ class NormalizeTest {
   fun `a line without an instructor isn't a teaching`() {
     val (output, _) = normalizeDir(1272, line(id = "", name = ""))
 
-    assertThat(output.resolve("teachings/1272.csv").readLines()).containsExactly(Tables.TEACHINGS.columns.joinToString(","))
+    assertThat(output.resolve("teachings/1272.csv").readLines())
+      .containsExactly(Tables.TEACHINGS.columns.joinToString(","))
   }
 
   @Test
   fun `a line with no time, days or place isn't a meeting`() {
     val (output, _) =
-      normalizeDir(1272, "1272,ALS,108,AAE,A1,101,IND,001,1,,,false,false,false,false,false,false,false,,,1,1,P,A B,x")
+      normalizeDir(
+        1272,
+        "1272,ALS,108,AAE,A1,101,IND,001,1,,,false,false,false,false,false,false,false,,,1,1,P,A B,x",
+      )
 
     assertThat(output.resolve("meetings/1272.csv").readLines()).hasSize(1)
   }
@@ -149,7 +166,9 @@ class NormalizeTest {
     normalizeDir(1262, line(term = 1262, name = "OLD"))
     val (output, _) = normalizeDir(1272, line(name = "NEW"))
 
-    assertThat(output.resolve("instructors.csv").readLines()).containsExactly("instructor_id,name", "1,NEW").inOrder()
+    assertThat(output.resolve("instructors.csv").readLines())
+      .containsExactly("instructor_id,name", "1,NEW")
+      .inOrder()
   }
 
   @Test
@@ -160,8 +179,15 @@ class NormalizeTest {
   @Test
   fun `a report's repeated section is numbered by occurrence`() {
     val grades = dir.resolve("clean/grades").createDirectories()
-    val header = Files.readAllLines(java.nio.file.Paths.get("src/test/resources/clean/goldens/grades/1264.csv")).first()
-    val row = Files.readAllLines(java.nio.file.Paths.get("src/test/resources/clean/goldens/grades/1264.csv"))[1]
+    val header =
+      Files.readAllLines(
+          java.nio.file.Paths.get("src/test/resources/clean/goldens/grades/1264.csv")
+        )
+        .first()
+    val row =
+      Files.readAllLines(
+          java.nio.file.Paths.get("src/test/resources/clean/goldens/grades/1264.csv")
+        )[1]
     grades.resolve("1264.csv").writeText("$header\n$row\n$row\n")
     normalize(dir.resolve("clean"), dir.resolve("tables"))
 

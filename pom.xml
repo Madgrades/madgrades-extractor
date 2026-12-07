@@ -14,7 +14,7 @@
              which ktfmt and JUnit 6 require. -->
         <kotlin.version>2.5.0</kotlin.version>
         <protobuf.version>4.36.2</protobuf.version>
-        <google-java-format.version>2.0.0</google-java-format.version>
+        <ktfmt.version>0.64</ktfmt.version>
     </properties>
     <dependencyManagement>
         <dependencies>
@@ -287,12 +287,12 @@
                 <artifactId>spotless-maven-plugin</artifactId>
                 <version>3.12.0</version>
                 <configuration>
-                    <java>
-                        <googleJavaFormat>
-                            <version>${google-java-format.version}</version>
-                        </googleJavaFormat>
-                        <removeUnusedImports/>
-                    </java>
+                    <kotlin>
+                        <ktfmt>
+                            <version>${ktfmt.version}</version>
+                            <style>GOOGLE</style>
+                        </ktfmt>
+                    </kotlin>
                 </configuration>
                 <executions>
                     <execution>

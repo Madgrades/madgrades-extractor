@@ -14,7 +14,8 @@ import org.junit.jupiter.params.provider.MethodSource
 
 /**
  * Runs the packaged jar as a separate process, the way people use it: extract the fixture PDFs,
- * then clean, normalize and export the result. Runs after `package` (Maven failsafe), so it tests the real jar.
+ * then clean, normalize and export the result. Runs after `package` (Maven failsafe), so it tests
+ * the real jar.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class JarEndToEndIT {
@@ -38,7 +39,10 @@ class JarEndToEndIT {
         .redirectError(work.resolve("stderr-${args.firstOrNull()}.txt").toFile())
         .start()
     check(process.waitFor(5, TimeUnit.MINUTES)) { "jar ${args.toList()} timed out" }
-    return Run(process.exitValue(), String(Files.readAllBytes(work.resolve("stderr-${args.firstOrNull()}.txt"))))
+    return Run(
+      process.exitValue(),
+      String(Files.readAllBytes(work.resolve("stderr-${args.firstOrNull()}.txt"))),
+    )
   }
 
   @BeforeAll
@@ -49,7 +53,10 @@ class JarEndToEndIT {
     export = jar("export", "-o", "${work.resolve("export")}", "${work.resolve("tables")}")
   }
 
-  /** Each fixture's raw CSV and the golden it should equal, e.g. 1272-DIR.csv to 1272-dir-p1-590.csv. */
+  /**
+   * Each fixture's raw CSV and the golden it should equal, e.g. 1272-DIR.csv to
+   * 1272-dir-p1-590.csv.
+   */
   fun rawOutputs(): List<Pair<String, String>> =
     Files.list(fixtures).use { files ->
       files
@@ -83,7 +90,11 @@ class JarEndToEndIT {
   fun `cleaning writes grades and dir files for each report`() {
     assertThat(
         Files.walk(work.resolve("clean")).use { files ->
-          files.filter(Files::isRegularFile).map { work.resolve("clean").relativize(it).toString() }.sorted().toList()
+          files
+            .filter(Files::isRegularFile)
+            .map { work.resolve("clean").relativize(it).toString() }
+            .sorted()
+            .toList()
         }
       )
       .containsExactly(
@@ -105,7 +116,11 @@ class JarEndToEndIT {
 
   @Test
   fun `normalizing writes the entity tables`() {
-    assertThat(listOf("subjects.csv", "instructors.csv").filter { Files.exists(work.resolve("tables").resolve(it)) })
+    assertThat(
+        listOf("subjects.csv", "instructors.csv").filter {
+          Files.exists(work.resolve("tables").resolve(it))
+        }
+      )
       .containsExactly("subjects.csv", "instructors.csv")
   }
 
@@ -123,5 +138,4 @@ class JarEndToEndIT {
   fun `a usage error explains itself on stderr`() {
     assertThat(jar().stderr).contains("Missing required parameter")
   }
-
 }

@@ -19,7 +19,8 @@ internal object Basis {
 
 /**
  * One term's course offerings: one row per listing (subject, number and offer number), with its
- * title from that term's grade report (its most common, if the report prints several) and the cross-listed course it belongs to.
+ * title from that term's grade report (its most common, if the report prints several) and the
+ * cross-listed course it belongs to.
  *
  * The reports don't say which listings are cross-listed, so it's inferred: listings with the same
  * course number that share an identical section (same session, component, section number, meetings
@@ -30,7 +31,11 @@ internal object Basis {
  * Listings only in the grade report (terms before the DIRs, or courses the DIR doesn't list) get a
  * blank offer number and an unknown basis.
  */
-internal fun offerings(term: Int, grades: List<Map<String, String>>, dir: List<Map<String, String>>): List<Map<String, String>> {
+internal fun offerings(
+  term: Int,
+  grades: List<Map<String, String>>,
+  dir: List<Map<String, String>>,
+): List<Map<String, String>> {
   val titles =
     grades
       .groupBy { it.getValue("subject_code") to it.getValue("course_number") }
@@ -40,29 +45,37 @@ internal fun offerings(term: Int, grades: List<Map<String, String>>, dir: List<M
 
   val listings = dir.map(::Listing).distinct()
   val courses = crossListedCourses(dir, listings)
-  val fromDir =
-    listings.map { listing ->
-      val course = courses.getValue(listing)
-      val offers = course.map { it.offer }
-      val basis =
-        if (term >= FIRST_TERM_WITH_OFFER_NUMBERS && offers.distinct().size == offers.size) {
-          Basis.OFFER_NUMBERS
-        } else {
-          Basis.SHARED_SECTIONS
-        }
-      listing.row(term, titles[listing.subject to listing.number].orEmpty(), course.minWith(PRIMARY).id, basis)
-    }
+  val fromDir = listings.map { listing ->
+    val course = courses.getValue(listing)
+    val offers = course.map { it.offer }
+    val basis =
+      if (term >= FIRST_TERM_WITH_OFFER_NUMBERS && offers.distinct().size == offers.size) {
+        Basis.OFFER_NUMBERS
+      } else {
+        Basis.SHARED_SECTIONS
+      }
+    listing.row(
+      term,
+      titles[listing.subject to listing.number].orEmpty(),
+      course.minWith(PRIMARY).id,
+      basis,
+    )
+  }
   val inDir = listings.map { it.subject to it.number }.toSet()
   val gradesOnly =
-    titles.keys.filter { it !in inDir }.map { (subject, number) ->
-      val listing = Listing(subject, number, offer = "")
-      listing.row(term, titles.getValue(subject to number), listing.id, Basis.UNKNOWN)
-    }
+    titles.keys
+      .filter { it !in inDir }
+      .map { (subject, number) ->
+        val listing = Listing(subject, number, offer = "")
+        listing.row(term, titles.getValue(subject to number), listing.id, Basis.UNKNOWN)
+      }
   return fromDir + gradesOnly
 }
 
 private data class Listing(val subject: String, val number: String, val offer: String) {
-  constructor(row: Map<String, String>) : this(row.getValue("subject_code"), row.getValue("course_number"), row.getValue("offer"))
+  constructor(
+    row: Map<String, String>
+  ) : this(row.getValue("subject_code"), row.getValue("course_number"), row.getValue("offer"))
 
   val id = "$subject-$number"
 
@@ -80,10 +93,14 @@ private data class Listing(val subject: String, val number: String, val offer: S
 
 /** Lowest offer number, then subject code, compared as numbers. */
 private val PRIMARY: Comparator<Listing> =
-  Comparator<Listing> { a, b -> compareKeys(a.offer, b.offer) }.thenComparator { a, b -> compareKeys(a.subject, b.subject) }
+  Comparator<Listing> { a, b -> compareKeys(a.offer, b.offer) }
+    .thenComparator { a, b -> compareKeys(a.subject, b.subject) }
 
 /** Each listing's cross-listed course: the listings it's connected to by shared sections. */
-private fun crossListedCourses(dir: List<Map<String, String>>, listings: List<Listing>): Map<Listing, List<Listing>> {
+private fun crossListedCourses(
+  dir: List<Map<String, String>>,
+  listings: List<Listing>,
+): Map<Listing, List<Listing>> {
   val parent = listings.associateWith { it }.toMutableMap()
   fun root(listing: Listing): Listing {
     var current = listing
@@ -95,15 +112,25 @@ private fun crossListedCourses(dir: List<Map<String, String>>, listings: List<Li
   // with no meetings and no instructor (e.g. an unstaffed independent study) says nothing.
   val sections =
     dir
-      .groupBy { row -> Listing(row) to listOf("session", "component", "section").map(row::getValue) }
+      .groupBy { row ->
+        Listing(row) to listOf("session", "component", "section").map(row::getValue)
+      }
       .mapValues { (_, rows) ->
-        val meetings = rows.filter(::meets).map { row -> Tables.MEETINGS.key.map(row::getValue).drop(Tables.SECTIONS.key.size) }.toSet()
-        val instructors = rows.map { it.getValue("instructor_id") }.filter { it.isNotEmpty() }.toSet()
+        val meetings =
+          rows
+            .filter(::meets)
+            .map { row -> Tables.MEETINGS.key.map(row::getValue).drop(Tables.SECTIONS.key.size) }
+            .toSet()
+        val instructors =
+          rows.map { it.getValue("instructor_id") }.filter { it.isNotEmpty() }.toSet()
         if (meetings.isEmpty() && instructors.isEmpty()) null else meetings to instructors
       }
   sections.entries
     .filter { it.value != null }
-    .groupBy({ (key, signature) -> Triple(key.first.number, key.second, signature) }, { it.key.first })
+    .groupBy(
+      { (key, signature) -> Triple(key.first.number, key.second, signature) },
+      { it.key.first },
+    )
     .values
     .forEach { shared -> shared.drop(1).forEach { parent[root(it)] = root(shared.first()) } }
 

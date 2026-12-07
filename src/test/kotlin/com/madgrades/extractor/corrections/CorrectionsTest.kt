@@ -1,8 +1,8 @@
 package com.madgrades.extractor.corrections
 
-import com.madgrades.extractor.clean.Row
 import com.google.common.truth.Truth.assertThat
 import com.google.protobuf.TextFormat
+import com.madgrades.extractor.clean.Row
 import com.madgrades.extractor.extract.report.ReportCategory
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -18,7 +18,8 @@ class CorrectionsTest {
   private val error = Justification.DataError("wrapped cells")
   private val request = Justification.PersonalRequest("Madgrades/api.madgrades.com#1")
 
-  private val unwrap = Rule(id = "unwrap", justification = error, action = Action.Replace(null, Regex("\n"), " "))
+  private val unwrap =
+    Rule(id = "unwrap", justification = error, action = Action.Replace(null, Regex("\n"), " "))
 
   private val splitSections =
     Rule(
@@ -49,14 +50,14 @@ class CorrectionsTest {
       row(fields = arrayOf("course_name" to "Plain", "section" to "002")),
     )
 
-  private fun dir(vararg fields: Pair<String, String>) =
-    row(1272, ReportCategory.DIR, *fields)
+  private fun dir(vararg fields: Pair<String, String>) = row(1272, ReportCategory.DIR, *fields)
 
   /** A readable summary of a rule, since Regex has no value equality. */
   private fun describe(rule: Rule): String {
     val action =
       when (val a = rule.action) {
-        is Action.Replace -> "replace ${a.field ?: "*"} /${a.pattern.pattern}/ with '${a.replacement}'"
+        is Action.Replace ->
+          "replace ${a.field ?: "*"} /${a.pattern.pattern}/ with '${a.replacement}'"
         is Action.Assign -> "assign ${a.field} /${a.pattern.pattern}/ ${a.assignments}"
         is Action.Clear -> "clear ${a.fields}"
       }
@@ -84,7 +85,11 @@ class CorrectionsTest {
   fun `assign sets fields from the groups of a whole-value match`() {
     assertThat(
         Corrections(listOf(splitSections))
-          .apply(ReportCategory.PDGR, 1032, listOf(row(1032, fields = arrayOf("section" to "001 301 6"))))
+          .apply(
+            ReportCategory.PDGR,
+            1032,
+            listOf(row(1032, fields = arrayOf("section" to "001 301 6"))),
+          )
           .first
           .single()
           .fields
@@ -104,7 +109,17 @@ class CorrectionsTest {
   fun `clear empties fields when every condition matches`() {
     assertThat(
         Corrections(listOf(removal))
-          .apply(ReportCategory.DIR, 1272, listOf(dir("instructor_id" to "0000000042", "course_number" to "350", "instructor" to "P / SOMEONE")))
+          .apply(
+            ReportCategory.DIR,
+            1272,
+            listOf(
+              dir(
+                "instructor_id" to "0000000042",
+                "course_number" to "350",
+                "instructor" to "P / SOMEONE",
+              )
+            ),
+          )
           .first
           .single()
           .fields
@@ -114,9 +129,17 @@ class CorrectionsTest {
 
   @Test
   fun `a rule doesn't apply when one condition fails`() {
-    val rows = listOf(dir("instructor_id" to "0000000042", "course_number" to "101", "instructor" to "P / SOMEONE"))
+    val rows =
+      listOf(
+        dir(
+          "instructor_id" to "0000000042",
+          "course_number" to "101",
+          "instructor" to "P / SOMEONE",
+        )
+      )
 
-    assertThat(Corrections(listOf(removal)).apply(ReportCategory.DIR, 1272, rows).first).isEqualTo(rows)
+    assertThat(Corrections(listOf(removal)).apply(ReportCategory.DIR, 1272, rows).first)
+      .isEqualTo(rows)
   }
 
   @Test
@@ -134,7 +157,10 @@ class CorrectionsTest {
           .apply(
             ReportCategory.DIR,
             1272,
-            listOf(dir("instructor_id" to "42", "instructor" to "P / OLD NAME"), dir("instructor_id" to "42", "instructor" to "OLD NAME")),
+            listOf(
+              dir("instructor_id" to "42", "instructor" to "P / OLD NAME"),
+              dir("instructor_id" to "42", "instructor" to "OLD NAME"),
+            ),
           )
           .first
           .map { it["instructor"] }
@@ -154,8 +180,12 @@ class CorrectionsTest {
     val rules = Corrections(listOf(unwrap))
 
     assertThat(
-        (rules.apply(ReportCategory.PDGR, 1262, listOf(row(fields = arrayOf("section" to "x")))).second +
-            rules.apply(ReportCategory.DIR, 1264, listOf(row(fields = arrayOf("section" to "y")))).second)
+        (rules
+            .apply(ReportCategory.PDGR, 1262, listOf(row(fields = arrayOf("section" to "x"))))
+            .second +
+            rules
+              .apply(ReportCategory.DIR, 1264, listOf(row(fields = arrayOf("section" to "y"))))
+              .second)
           .stale
       )
       .containsExactly("unwrap")
@@ -163,7 +193,9 @@ class CorrectionsTest {
 
   @Test
   fun `a personal request is never stale`() {
-    assertThat(Corrections(listOf(removal)).apply(ReportCategory.DIR, 1272, listOf(dir())).second.stale)
+    assertThat(
+        Corrections(listOf(removal)).apply(ReportCategory.DIR, 1272, listOf(dir())).second.stale
+      )
       .isEmpty()
   }
 
@@ -189,7 +221,9 @@ class CorrectionsTest {
 
   @Test
   fun `a rule needs an id`() {
-    assertThrows<IllegalArgumentException> { Rule(id = " ", justification = error, action = unwrap.action) }
+    assertThrows<IllegalArgumentException> {
+      Rule(id = " ", justification = error, action = unwrap.action)
+    }
   }
 
   @Test
@@ -206,7 +240,12 @@ class CorrectionsTest {
   @Test
   fun `a condition naming an unknown field is rejected`() {
     assertThrows<IllegalArgumentException> {
-      Rule(id = "a", justification = error, conditions = mapOf("nope" to Regex("x")), action = unwrap.action)
+      Rule(
+        id = "a",
+        justification = error,
+        conditions = mapOf("nope" to Regex("x")),
+        action = unwrap.action,
+      )
     }
   }
 
@@ -231,7 +270,11 @@ class CorrectionsTest {
 
   @Test
   fun `without drops rules another set already has`() {
-    assertThat(Corrections(listOf(unwrap, removal)).without(Corrections(listOf(removal))).rules.map { it.id })
+    assertThat(
+        Corrections(listOf(unwrap, removal)).without(Corrections(listOf(removal))).rules.map {
+          it.id
+        }
+      )
       .containsExactly("unwrap")
   }
 
@@ -278,7 +321,9 @@ class CorrectionsTest {
   @Test
   fun `a misspelled textproto field fails to parse`() {
     assertThrows<TextFormat.ParseException> {
-      Corrections.parse("""rules { id: "x" data_error { explanation: "y" } replace { field: "section" patern: "a" } }""")
+      Corrections.parse(
+        """rules { id: "x" data_error { explanation: "y" } replace { field: "section" patern: "a" } }"""
+      )
     }
   }
 
@@ -308,7 +353,9 @@ class CorrectionsTest {
   fun `a replace without a target fails to parse`() {
     assertThat(
         assertThrows<IllegalArgumentException> {
-          Corrections.parse("""rules { id: "x" data_error { explanation: "y" } replace { pattern: "a" } }""")
+          Corrections.parse(
+            """rules { id: "x" data_error { explanation: "y" } replace { pattern: "a" } }"""
+          )
         }
       )
       .hasMessageThat()
@@ -318,16 +365,67 @@ class CorrectionsTest {
   @Test
   fun `the built-in personal requests match by instructor id, never by name`() {
     assertThat(
-        BuiltInCorrections.personalRequests.rules.filterNot { "instructor_id" in it.conditions }.map { it.id }
+        BuiltInCorrections.personalRequests.rules
+          .filterNot { "instructor_id" in it.conditions }
+          .map { it.id }
       )
       .isEmpty()
   }
 
   @Test
   fun `the built-in personal requests apply to raw rows`() {
-    val headers = listOf("TERM", "COLLEGE", "SUBJECT", "SESS", "CAT", "COMP", "SECT", "OFFER", "Time", "M", "T", "W", "R", "F", "S", "X", "FACILITY", "COMB ENRN", "ENRL TOT", "EMPLID", "Instructor role / name", "PDF PAGE NUMBER", "TABULA_ROW_INDEX")
+    val headers =
+      listOf(
+        "TERM",
+        "COLLEGE",
+        "SUBJECT",
+        "SESS",
+        "CAT",
+        "COMP",
+        "SECT",
+        "OFFER",
+        "Time",
+        "M",
+        "T",
+        "W",
+        "R",
+        "F",
+        "S",
+        "X",
+        "FACILITY",
+        "COMB ENRN",
+        "ENRL TOT",
+        "EMPLID",
+        "Instructor role / name",
+        "PDF PAGE NUMBER",
+        "TABULA_ROW_INDEX",
+      )
     val row: MutableList<String?> =
-      mutableListOf("1272", "L&S", "X (1)", "A1", "101", "LEC", "001", "1", "", "", "", "", "", "", "", "", "", "", "1", "0003220968", "P / SOMEONE", "1", "1")
+      mutableListOf(
+        "1272",
+        "L&S",
+        "X (1)",
+        "A1",
+        "101",
+        "LEC",
+        "001",
+        "1",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "1",
+        "0003220968",
+        "P / SOMEONE",
+        "1",
+        "1",
+      )
 
     BuiltInCorrections.applyToRaw(ReportCategory.DIR, 1272, headers, listOf(row))
 

@@ -34,9 +34,9 @@ private val EXTRA_INDEXES =
   )
 
 /**
- * Exports normalized tables (as `normalize` writes them to [input]) for people to download: one
- * CSV per table across all terms, a SQLite database with typed columns and indexes, and a Data
- * Package descriptor documenting every file and column, all in [output].
+ * Exports normalized tables (as `normalize` writes them to [input]) for people to download: one CSV
+ * per table across all terms, a SQLite database with typed columns and indexes, and a Data Package
+ * descriptor documenting every file and column, all in [output].
  */
 fun export(input: Path, output: Path): List<Path> {
   output.createDirectories()
@@ -75,9 +75,11 @@ fun export(input: Path, output: Path): List<Path> {
 /** A table's CSVs: its one file, or one per term in term order. */
 private fun tableFiles(input: Path, spec: TableSpec): List<Path> {
   if (!spec.partitioned) {
-    return listOf(input.resolve("${spec.name}.csv")).filter { it.exists() }.ifEmpty {
-      throw IllegalArgumentException("no ${spec.name}.csv in $input")
-    }
+    return listOf(input.resolve("${spec.name}.csv"))
+      .filter { it.exists() }
+      .ifEmpty {
+        throw IllegalArgumentException("no ${spec.name}.csv in $input")
+      }
   }
   val dir = input.resolve(spec.name)
   require(dir.exists()) { "no ${spec.name}/ in $input" }
@@ -121,7 +123,8 @@ private fun bind(statement: PreparedStatement, spec: TableSpec, row: List<String
       value.isEmpty() -> statement.setNull(index, Types.NULL)
       column.type == ColumnType.INTEGER -> statement.setLong(index, value.toLong())
       column.type == ColumnType.DECIMAL -> statement.setDouble(index, value.toDouble())
-      column.type == ColumnType.BOOLEAN -> statement.setInt(index, if (value.toBooleanStrict()) 1 else 0)
+      column.type == ColumnType.BOOLEAN ->
+        statement.setInt(index, if (value.toBooleanStrict()) 1 else 0)
       else -> statement.setString(index, value)
     }
   }

@@ -1,7 +1,7 @@
 package com.madgrades.extractor.clean
 
-import com.madgrades.extractor.extract.report.ReportCategory
 import com.google.common.truth.Truth.assertThat
+import com.madgrades.extractor.extract.report.ReportCategory
 import java.nio.file.Files
 import java.nio.file.Path
 import org.junit.jupiter.api.Test
@@ -15,7 +15,8 @@ class ColumnMapTest {
   private val map =
     ColumnMap(
       mapOf(
-        ReportCategory.PDGR to mapOf("Section" to "section", "N" to "n", "N (2nd)" to "nw", "NW" to "nw"),
+        ReportCategory.PDGR to
+          mapOf("Section" to "section", "N" to "n", "N (2nd)" to "nw", "NW" to "nw"),
         ReportCategory.DIR to mapOf("SECT" to "section"),
       )
     )

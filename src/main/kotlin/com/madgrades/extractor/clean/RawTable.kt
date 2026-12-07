@@ -6,8 +6,8 @@ import java.nio.file.Path
 import org.apache.commons.csv.CSVFormat
 
 /**
- * One raw CSV written by the extractor, exactly as written: its headers and rows, plus the term
- * and report kind from its file name (`1264-PDGR.csv`).
+ * One raw CSV written by the extractor, exactly as written: its headers and rows, plus the term and
+ * report kind from its file name (`1264-PDGR.csv`).
  */
 data class RawTable(
   val file: String,
@@ -48,7 +48,12 @@ data class RawTable(
  * @property fields canonical field name to raw cell value, in the report's column order
  * @property source the CSV file and line, for tracing a value back to its PDF line
  */
-data class Row(val term: Int, val kind: ReportCategory, val fields: Map<String, String>, val source: String) {
+data class Row(
+  val term: Int,
+  val kind: ReportCategory,
+  val fields: Map<String, String>,
+  val source: String,
+) {
   /** The value of a field, or an empty string when this report format doesn't have it. */
   operator fun get(field: String): String = fields[field] ?: ""
 
