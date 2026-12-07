@@ -65,7 +65,7 @@ One row per grade distribution in a grade report, keyed by `term_code`, `subject
 `export` packages the tables for download:
 
 - One CSV per table, combining every term.
-- `madgrades.sqlite`, with every table. Numbers are stored as numbers, booleans as 1 or 0, and blanks as NULL. Codes such as section `001` stay text. Each table's key is indexed, plus a few common lookups such as `teachings.instructor_id`.
+- `course-data.sqlite`, with every table. Numbers are stored as numbers, booleans as 1 or 0, and blanks as NULL. Codes such as section `001` stay text. Each table's key is indexed, plus a few common lookups such as `teachings.instructor_id`.
 - `datapackage.json`, a [Data Package](https://datapackage.org) descriptor with every file's description and every column's type and meaning.
 
 Column types and descriptions come from [`normalize/Tables.kt`](../src/main/kotlin/com/madgrades/extractor/normalize/Tables.kt), so the database and descriptor always match the tables.
