@@ -214,7 +214,7 @@ object TableUtils {
    *
    * @param value the string to evaluate
    * @return {@code true} if the string is {@code null} or {@code value.trim().isEmpty()} evaluates
-   *     to {@code true}; {@code false} otherwise
+   *   to {@code true}; {@code false} otherwise
    */
   private fun isBlank(value: String?): Boolean {
     return value == null || value.javaTrim().isEmpty()

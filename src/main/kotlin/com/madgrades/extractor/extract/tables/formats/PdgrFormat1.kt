@@ -1,10 +1,9 @@
 package com.madgrades.extractor.extract.tables.formats
 
-import com.madgrades.extractor.extract.tables.SharedPatterns
 import com.madgrades.extractor.extract.pdf.ExtractedPdf
-import com.madgrades.extractor.extract.pdf.ExtractedPdfPage
 import com.madgrades.extractor.extract.tables.AbnormalRowLogger
 import com.madgrades.extractor.extract.tables.PdfFormat
+import com.madgrades.extractor.extract.tables.SharedPatterns
 import com.madgrades.extractor.extract.tables.TableUtils
 import com.madgrades.extractor.extract.tables.TabularOutcome
 import com.madgrades.extractor.extract.tables.javaTrim
@@ -32,210 +31,233 @@ object PdgrFormat1 : PdfFormat {
   // --- Blacklist ---
   private const val INSTITUTIONAL_REPORTING_REGEX = "InstitutionalReporting"
   private const val PERCENTAGE_DISTRIBUTION_OF_GRADES_REGEX =
-      "PercentageDistributionofGradesOfficeoftheRegistrar"
+    "PercentageDistributionofGradesOfficeoftheRegistrar"
   private const val NON_CROSS_LISTED_TITLE_REGEX = "\\(Non-CrossListed\\)"
   private const val SECTION_TOTAL_REGEX = "SectionTotal[\\d\\.#!\\?A-Za-z]+"
   private const val PLEASE_NOTE_REGEX = "\\*+Pleasenote:.*"
-  private const val DEPT_TOTAL_REGEX =
-      ".*Dept\\.Total\\d+(?:\\*\\*\\*)?[\\d\\.#!\\?A-Za-z]*"
+  private const val DEPT_TOTAL_REGEX = ".*Dept\\.Total\\d+(?:\\*\\*\\*)?[\\d\\.#!\\?A-Za-z]*"
   private const val SUMMARY_BY_LEVEL_REGEX = "SummarybyLevel"
   private const val FRESHMEN_REGEX = "Freshmen\\d+(?:\\*\\*\\*)?[\\d\\.#!\\?A-Za-z]*"
   private const val SOPHOMORE_REGEX = "Sophomore\\d+(?:\\*\\*\\*)?[\\d\\.#!\\?A-Za-z]*"
   private const val JUNIOR_REGEX = "Junior\\d+(?:\\*\\*\\*)?[\\d\\.#!\\?A-Za-z]*"
   private const val SENIOR_REGEX = "Senior\\d+(?:\\*\\*\\*)?[\\d\\.#!\\?A-Za-z]*"
-  private const val UNDERGRADUATES_REGEX =
-      "Undergraduates\\d+(?:\\*\\*\\*)?[\\d\\.#!\\?A-Za-z]*"
+  private const val UNDERGRADUATES_REGEX = "Undergraduates\\d+(?:\\*\\*\\*)?[\\d\\.#!\\?A-Za-z]*"
   private const val SPECIAL_REGEX = "Special\\d+(?:\\*\\*\\*)?[\\d\\.#!\\?A-Za-z]*"
   private const val GRADUATE_REGEX = "Graduate\\d+(?:\\*\\*\\*)?[\\d\\.#!\\?A-Za-z]*"
   private const val PROF_YR_1_REGEX = "ProfYr1\\d+(?:\\*\\*\\*)?[\\d\\.#!\\?A-Za-z]*"
   private const val PROF_YR_2_REGEX = "ProfYr2\\d+(?:\\*\\*\\*)?[\\d\\.#!\\?A-Za-z]*"
   private const val PROF_YR_3_REGEX = "ProfYr3\\d+(?:\\*\\*\\*)?[\\d\\.#!\\?A-Za-z]*"
   private const val PROF_YR_4_REGEX = "ProfYr4\\d+(?:\\*\\*\\*)?[\\d\\.#!\\?A-Za-z]*"
-  private const val PROFESSIONALS_REGEX =
-      "Professionals\\d+(?:\\*\\*\\*)?[\\d\\.#!\\?A-Za-z]*"
-  private const val COLLEGE_TOTAL_REGEX =
-      ".*CollegeTotal\\d+(?:\\*\\*\\*|)[\\d\\.#!\\?A-Za-z]*"
+  private const val PROFESSIONALS_REGEX = "Professionals\\d+(?:\\*\\*\\*)?[\\d\\.#!\\?A-Za-z]*"
+  private const val COLLEGE_TOTAL_REGEX = ".*CollegeTotal\\d+(?:\\*\\*\\*|)[\\d\\.#!\\?A-Za-z]*"
   private const val SUMMARY_BY_COLLEGE_SCHOOL_REGEX = "SummarybyCollege/School"
   private const val GRAND_TOTAL_REGEX = "GrandTotal(?:\\*\\*\\*|)[\\d\\.#!\\?A-Za-z]*"
-  private const val UNIVERSITY_TOTAL_REGEX =
-      "UniversityTotal\\d+(?:\\*\\*\\*|)[\\d\\.#!\\?A-Za-z]*"
+  private const val UNIVERSITY_TOTAL_REGEX = "UniversityTotal\\d+(?:\\*\\*\\*|)[\\d\\.#!\\?A-Za-z]*"
   private const val SABSTDYABRD_REGEX = "SABSTDYABRD" // 1124 page 375
 
   val INTERNAL_HEADERS: List<String> =
-      Collections.unmodifiableList(
-          Arrays.asList(
-              "termCode",
-              "academicGroupCode",
-              "subjectShortDescription",
-              "subjectCode",
-              "subjectAbbreviation",
-              "courseName",
-              "courseNumber",
-              "section",
-              "numGrades",
-              "aveGpa",
-              "a",
-              "ab",
-              "b",
-              "bc",
-              "c",
-              "d",
-              "f",
-              "s",
-              "u",
-              "cr",
-              "n",
-              "p",
-              "i",
-              "nw",
-              "nr",
-              "other",
-              "pdfPageNumber",
-              "tabulaRowIndex"))
+    Collections.unmodifiableList(
+      Arrays.asList(
+        "termCode",
+        "academicGroupCode",
+        "subjectShortDescription",
+        "subjectCode",
+        "subjectAbbreviation",
+        "courseName",
+        "courseNumber",
+        "section",
+        "numGrades",
+        "aveGpa",
+        "a",
+        "ab",
+        "b",
+        "bc",
+        "c",
+        "d",
+        "f",
+        "s",
+        "u",
+        "cr",
+        "n",
+        "p",
+        "i",
+        "nw",
+        "nr",
+        "other",
+        "pdfPageNumber",
+        "tabulaRowIndex",
+      )
+    )
 
   val COLUMNS: List<Float> =
-      Collections.unmodifiableList(
-          Arrays.asList(
-              201.0f, 217.0f, 253.0f, 280.0f, 305.0f, 332.0f, 358.0f, 384.0f, 407.0f, 433.0f,
-              457.0f, 482.0f, 508.0f, 532.0f, 559.0f, 584.0f, 608.0f, 633.0f, 659.0f, 680.0f))
+    Collections.unmodifiableList(
+      Arrays.asList(
+        201.0f,
+        217.0f,
+        253.0f,
+        280.0f,
+        305.0f,
+        332.0f,
+        358.0f,
+        384.0f,
+        407.0f,
+        433.0f,
+        457.0f,
+        482.0f,
+        508.0f,
+        532.0f,
+        559.0f,
+        584.0f,
+        608.0f,
+        633.0f,
+        659.0f,
+        680.0f,
+      )
+    )
 
   // Start page-wide data patterns
   private val ACADEMIC_GROUP_CODE_PATTERN: Pattern =
-      Pattern.compile(
-          "University +of +Wisconsin +-? +Madison.*\n" +
-              "(?:\\(Non-Cross +Listed\\)\n)?" +
-              "(.+)\n" +
-              ".*(?:Section|College +Total)")
+    Pattern.compile(
+      "University +of +Wisconsin +-? +Madison.*\n" +
+        "(?:\\(Non-Cross +Listed\\)\n)?" +
+        "(.+)\n" +
+        ".*(?:Section|College +Total)"
+    )
 
   private val SUBJECT_SHORT_DESCRIPTION_PATTERN: Pattern =
-      Pattern.compile(
-          "University +of +Wisconsin +-? +Madison.*\n" +
-              "(?:\\(Non-Cross +Listed\\)\n)?" +
-              ".*\n" +
-              "(.+) *Section")
+    Pattern.compile(
+      "University +of +Wisconsin +-? +Madison.*\n" +
+        "(?:\\(Non-Cross +Listed\\)\n)?" +
+        ".*\n" +
+        "(.+) *Section"
+    )
 
   // for these two patterns: note that the Grades GPA can before the line with the
   // subject data (most of the time) or at the end of this line (1032)
   private val SUBJECT_CODE_PATTERN: Pattern =
-      Pattern.compile(
-          "University +of +Wisconsin +-? +Madison.*\n" +
-              "(?:\\(Non-Cross +Listed\\)\n)?" +
-              ".*\n" +
-              ".*Section.*\n" +
-              "(?:Grades +GPA\n)?" +
-              "(\\d+|SAB)")
+    Pattern.compile(
+      "University +of +Wisconsin +-? +Madison.*\n" +
+        "(?:\\(Non-Cross +Listed\\)\n)?" +
+        ".*\n" +
+        ".*Section.*\n" +
+        "(?:Grades +GPA\n)?" +
+        "(\\d+|SAB)"
+    )
 
   private val SUBJECT_ABBREVIATION_PATTERN: Pattern =
-      Pattern.compile(
-          "University +of +Wisconsin +-? +Madison.*\n" +
-              "(?:\\(Non-Cross +Listed\\)\n)?" +
-              ".*\n" +
-              ".*Section.*\n" +
-              "(?:Grades +GPA *\n" +
-              ")?(?:\\d+|SAB) +([^\n]+?)(?: +Grades +GPA)? *\n")
+    Pattern.compile(
+      "University +of +Wisconsin +-? +Madison.*\n" +
+        "(?:\\(Non-Cross +Listed\\)\n)?" +
+        ".*\n" +
+        ".*Section.*\n" +
+        "(?:Grades +GPA *\n" +
+        ")?(?:\\d+|SAB) +([^\n]+?)(?: +Grades +GPA)? *\n"
+    )
   // End page-wide data patterns
 
   private val SKIPPED_PATTERN: Pattern =
-      Pattern.compile(
-          "(?:" +
-              "^.*" +
-              PERCENTAGE_DISTRIBUTION_OF_GRADES_REGEX +
-              "$.*|" +
-              "^.*" +
-              SharedPatterns.UNIVERSITY_REGEX +
-              ".*$|" +
-              "^.*" +
-              INSTITUTIONAL_REPORTING_REGEX +
-              ".*$|" +
-              "^" +
-              NON_CROSS_LISTED_TITLE_REGEX +
-              "$|" +
-              "^.*" +
-              "AveAABBBCCDFS(?:/SD)?U(?:/UD)?CRNPINW?NROther|" +
-              "$|" + // headers
-              ".*GradesGPA|" + // headers
-              "GPA|" + // headers
-              "^" +
-              SECTION_TOTAL_REGEX +
-              "$|" +
-              "^.*" +
-              SharedPatterns.PAGE_REGEX +
-              ".*$|" +
-              "^" +
-              PLEASE_NOTE_REGEX +
-              "$|" +
-              "\\*\\*\\*S/SDandU/UD:InSpring2020twonewlettergradeswerecreated:SD\\(Satisfactory-Disruption\\)andUD\\(Unsatisfactory-Disruption\\)\\.Thesenewgradesarecombinedwith“S”and\"U”onthisreport|" +
-              "report\\.\\.|" + // the wrapped end of a particular note
-              "^" +
-              DEPT_TOTAL_REGEX +
-              "$|" +
-              "^.*" +
-              SUMMARY_BY_LEVEL_REGEX +
-              ".*$|" +
-              "^" +
-              FRESHMEN_REGEX +
-              "$|" +
-              "^" +
-              SOPHOMORE_REGEX +
-              "$|" +
-              "^" +
-              JUNIOR_REGEX +
-              "$|" +
-              "^" +
-              SENIOR_REGEX +
-              "$|" +
-              "^" +
-              UNDERGRADUATES_REGEX +
-              "$|" +
-              "^" +
-              SPECIAL_REGEX +
-              "$|" +
-              "^" +
-              GRADUATE_REGEX +
-              "$|" +
-              "^" +
-              PROF_YR_1_REGEX +
-              "$|" +
-              "^" +
-              PROF_YR_2_REGEX +
-              "$|" +
-              "^" +
-              PROF_YR_3_REGEX +
-              "$|" +
-              "^" +
-              PROF_YR_4_REGEX +
-              "$|" +
-              "^" +
-              PROFESSIONALS_REGEX +
-              "$|" +
-              "^" +
-              COLLEGE_TOTAL_REGEX +
-              "$|" +
-              "^.*" +
-              SUMMARY_BY_COLLEGE_SCHOOL_REGEX +
-              ".*$|" +
-              "^" +
-              GRAND_TOTAL_REGEX +
-              "$|" +
-              "^" +
-              UNIVERSITY_TOTAL_REGEX +
-              "$|" +
-              "^" +
-              SABSTDYABRD_REGEX +
-              "$|" +
-              ")",
-          Pattern.CASE_INSENSITIVE)
+    Pattern.compile(
+      "(?:" +
+        "^.*" +
+        PERCENTAGE_DISTRIBUTION_OF_GRADES_REGEX +
+        "$.*|" +
+        "^.*" +
+        SharedPatterns.UNIVERSITY_REGEX +
+        ".*$|" +
+        "^.*" +
+        INSTITUTIONAL_REPORTING_REGEX +
+        ".*$|" +
+        "^" +
+        NON_CROSS_LISTED_TITLE_REGEX +
+        "$|" +
+        "^.*" +
+        "AveAABBBCCDFS(?:/SD)?U(?:/UD)?CRNPINW?NROther|" +
+        "$|" + // headers
+        ".*GradesGPA|" + // headers
+        "GPA|" + // headers
+        "^" +
+        SECTION_TOTAL_REGEX +
+        "$|" +
+        "^.*" +
+        SharedPatterns.PAGE_REGEX +
+        ".*$|" +
+        "^" +
+        PLEASE_NOTE_REGEX +
+        "$|" +
+        "\\*\\*\\*S/SDandU/UD:InSpring2020twonewlettergradeswerecreated:SD\\(Satisfactory-Disruption\\)andUD\\(Unsatisfactory-Disruption\\)\\.Thesenewgradesarecombinedwith“S”and\"U”onthisreport|" +
+        "report\\.\\.|" + // the wrapped end of a particular note
+        "^" +
+        DEPT_TOTAL_REGEX +
+        "$|" +
+        "^.*" +
+        SUMMARY_BY_LEVEL_REGEX +
+        ".*$|" +
+        "^" +
+        FRESHMEN_REGEX +
+        "$|" +
+        "^" +
+        SOPHOMORE_REGEX +
+        "$|" +
+        "^" +
+        JUNIOR_REGEX +
+        "$|" +
+        "^" +
+        SENIOR_REGEX +
+        "$|" +
+        "^" +
+        UNDERGRADUATES_REGEX +
+        "$|" +
+        "^" +
+        SPECIAL_REGEX +
+        "$|" +
+        "^" +
+        GRADUATE_REGEX +
+        "$|" +
+        "^" +
+        PROF_YR_1_REGEX +
+        "$|" +
+        "^" +
+        PROF_YR_2_REGEX +
+        "$|" +
+        "^" +
+        PROF_YR_3_REGEX +
+        "$|" +
+        "^" +
+        PROF_YR_4_REGEX +
+        "$|" +
+        "^" +
+        PROFESSIONALS_REGEX +
+        "$|" +
+        "^" +
+        COLLEGE_TOTAL_REGEX +
+        "$|" +
+        "^.*" +
+        SUMMARY_BY_COLLEGE_SCHOOL_REGEX +
+        ".*$|" +
+        "^" +
+        GRAND_TOTAL_REGEX +
+        "$|" +
+        "^" +
+        UNIVERSITY_TOTAL_REGEX +
+        "$|" +
+        "^" +
+        SABSTDYABRD_REGEX +
+        "$|" +
+        ")",
+      Pattern.CASE_INSENSITIVE,
+    )
 
   private val VALID_ROW_PATTERN: Pattern =
-      Pattern.compile(
-          "^" +
-              ".+" + // Course Name
-              "\\d{3}" + // Course Number
-              SharedPatterns.SECTION_REGEX +
-              "\\d+" + // # Grades
-              "\\**" + // Optional stars when row doesn't have much data
-              "(?:\\d|\\.|#Num!)+" + // Actual data
-              "$")
+    Pattern.compile(
+      "^" +
+        ".+" + // Course Name
+        "\\d{3}" + // Course Number
+        SharedPatterns.SECTION_REGEX +
+        "\\d+" + // # Grades
+        "\\**" + // Optional stars when row doesn't have much data
+        "(?:\\d|\\.|#Num!)+" + // Actual data
+        "$"
+    )
 
   private val ROW_DATA_START_INDEX = INTERNAL_HEADERS.indexOf("courseName")
   private val ROW_DATA_END_INDEX = INTERNAL_HEADERS.indexOf("other")

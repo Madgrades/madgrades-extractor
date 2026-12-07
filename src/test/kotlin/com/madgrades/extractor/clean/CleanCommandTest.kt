@@ -25,7 +25,15 @@ class CleanCommandTest {
   fun `writes grades and dir files for each raw csv`() {
     run("--strict", "-o", "$output", "${resources.resolve("raw")}")
 
-    assertThat(Files.walk(output).use { files -> files.filter(Files::isRegularFile).map { output.relativize(it).toString() }.sorted().toList() })
+    assertThat(
+        Files.walk(output).use { files ->
+          files
+            .filter(Files::isRegularFile)
+            .map { output.relativize(it).toString() }
+            .sorted()
+            .toList()
+        }
+      )
       .containsExactly(
         "dir/1102.csv",
         "dir/1124.csv",
@@ -43,10 +51,7 @@ class CleanCommandTest {
 
   @Test
   fun `succeeds when every row normalizes`() {
-    assertThat(
-        run("--strict", "-o", "$output", "${resources.resolve("raw")}")
-      )
-      .isEqualTo(0)
+    assertThat(run("--strict", "-o", "$output", "${resources.resolve("raw")}")).isEqualTo(0)
   }
 
   @Test

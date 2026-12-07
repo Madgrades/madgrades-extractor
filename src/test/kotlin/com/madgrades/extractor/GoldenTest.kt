@@ -1,8 +1,8 @@
 package com.madgrades.extractor
 
-import com.madgrades.extractor.extract.ExtractCommand
 import com.google.common.truth.Truth.assertWithMessage
 import com.madgrades.extractor.csv.CsvWriter
+import com.madgrades.extractor.extract.ExtractCommand
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths

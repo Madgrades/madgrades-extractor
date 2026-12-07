@@ -17,7 +17,10 @@ import picocli.CommandLine.Parameters
     ],
 )
 class NormalizeCommand : Callable<Int> {
-  @Parameters(paramLabel = "CLEAN_DIR", description = ["Directory clean wrote grades/ and dir/ to."])
+  @Parameters(
+    paramLabel = "CLEAN_DIR",
+    description = ["Directory clean wrote grades/ and dir/ to."],
+  )
   private lateinit var input: File
 
   @Option(

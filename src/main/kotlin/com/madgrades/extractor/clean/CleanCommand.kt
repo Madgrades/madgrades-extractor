@@ -15,9 +15,7 @@ import picocli.CommandLine.Command
 import picocli.CommandLine.Option
 import picocli.CommandLine.Parameters
 
-/**
- * What one clean run produced. [errors] fail the run; [warnings] fail it only with --strict.
- */
+/** What one clean run produced. [errors] fail the run; [warnings] fail it only with --strict. */
 data class Result(
   val written: List<Path>,
   val report: CorrectionReport,
@@ -27,8 +25,8 @@ data class Result(
 
 /**
  * Cleans every raw extractor CSV in [input] into [output]/grades/<term>.csv and
- * [output]/dir/<term>.csv, renaming columns per the schema and applying [corrections].
- * Personal requests always apply on top, whatever [corrections] holds.
+ * [output]/dir/<term>.csv, renaming columns per the schema and applying [corrections]. Personal
+ * requests always apply on top, whatever [corrections] holds.
  */
 fun clean(input: Path, output: Path, corrections: Corrections): Result {
   val files = input.listDirectoryEntries("*.csv").filter(RawTable::isResultFile).sorted()
@@ -40,23 +38,25 @@ fun clean(input: Path, output: Path, corrections: Corrections): Result {
   for (file in files) {
     val table = RawTable.read(file)
     val (rows, applied) =
-      (corrections + BuiltInCorrections.personalRequests.without(corrections))
-        .apply(table.kind, table.term, ColumnMap.SCHEMA.apply(table))
+      (corrections + BuiltInCorrections.personalRequests.without(corrections)).apply(
+        table.kind,
+        table.term,
+        ColumnMap.SCHEMA.apply(table),
+      )
     report += applied
     val (dir, header, cleanRow) =
       when (table.kind) {
         ReportCategory.PDGR -> Triple("grades", Grades.COLUMNS, Grades::clean)
         ReportCategory.DIR -> Triple("dir", DirLines.COLUMNS, DirLines::clean)
       }
-    val out =
-      rows.mapNotNull { row ->
-        try {
-          cleanRow(row)
-        } catch (e: CleanException) {
-          errors.add(e.message!!)
-          null
-        }
+    val out = rows.mapNotNull { row ->
+      try {
+        cleanRow(row)
+      } catch (e: CleanException) {
+        errors.add(e.message!!)
+        null
       }
+    }
     val target = output.resolve(dir).createDirectories().resolve("${table.term}.csv")
     writeCsv(target, header, out)
     written.add(target)
@@ -75,8 +75,8 @@ private fun writeCsv(path: Path, header: List<String>, rows: List<Map<String, St
 }
 
 /**
- * `madgrades-extractor clean`: turns raw CSVs from a previous extraction into a clean dataset
- * with consistent columns and types across every report format.
+ * `madgrades-extractor clean`: turns raw CSVs from a previous extraction into a clean dataset with
+ * consistent columns and types across every report format.
  */
 @Command(
   name = "clean",
