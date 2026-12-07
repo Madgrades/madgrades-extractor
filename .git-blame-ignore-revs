@@ -8,3 +8,5 @@ ac2d244c9da65c719e426e5eafa0f07ecea6415b
 1b55ba3d9eef4e926f845c37e55fac47881209aa
 # Convert the extractor to Kotlin
 e913d5a71641a72ed97a01a95d04d1623ccf12c7
+# Format Kotlin with ktfmt
+147a4f6c118a4c6e848fd84254f3f7ca42bd4fad
