@@ -18,7 +18,7 @@ import kotlin.io.path.nameWithoutExtension
 import org.apache.commons.csv.CSVFormat
 
 /** The SQLite database `export` writes, beside one CSV per table. */
-const val DATABASE = "madgrades.sqlite"
+const val DATABASE = "course-data.sqlite"
 
 /** The [Data Package](https://datapackage.org) descriptor `export` writes. */
 const val DATA_PACKAGE = "datapackage.json"
