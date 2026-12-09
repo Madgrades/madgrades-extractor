@@ -35,6 +35,8 @@ object PdgrFormat1 : PdfFormat {
   private const val NON_CROSS_LISTED_TITLE_REGEX = "\\(Non-CrossListed\\)"
   private const val SECTION_TOTAL_REGEX = "SectionTotal[\\d\\.#!\\?A-Za-z]+"
   private const val PLEASE_NOTE_REGEX = "\\*+Pleasenote:.*"
+  private const val LAW_GPA_NOTE_REGEX =
+    "\\*\\*\\*\\*StartinginSpring2021LawSchoolGPAstakeintoaccountallgrades\\..*"
   private const val DEPT_TOTAL_REGEX = ".*Dept\\.Total\\d+(?:\\*\\*\\*)?[\\d\\.#!\\?A-Za-z]*"
   private const val SUMMARY_BY_LEVEL_REGEX = "SummarybyLevel"
   private const val FRESHMEN_REGEX = "Freshmen\\d+(?:\\*\\*\\*)?[\\d\\.#!\\?A-Za-z]*"
@@ -186,6 +188,9 @@ object PdgrFormat1 : PdfFormat {
         "$|" +
         "\\*\\*\\*S/SDandU/UD:InSpring2020twonewlettergradeswerecreated:SD\\(Satisfactory-Disruption\\)andUD\\(Unsatisfactory-Disruption\\)\\.Thesenewgradesarecombinedwith“S”and\"U”onthisreport|" +
         "report\\.\\.|" + // the wrapped end of a particular note
+        "^" +
+        LAW_GPA_NOTE_REGEX +
+        "$|" +
         "^" +
         DEPT_TOTAL_REGEX +
         "$|" +
