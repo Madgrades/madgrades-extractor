@@ -195,4 +195,36 @@ class NormalizeTest {
       .containsExactly("1", "2")
       .inOrder()
   }
+
+  @Test
+  fun `parses raw CSV line and PDF page from source column`() {
+    assertThat(parseSource("1264-PDGR.csv:2 (page 1)")).isEqualTo(SourceLocation(2, 1))
+    assertThat(parseSource("1012-PDGR.csv:144 (page 25)")).isEqualTo(SourceLocation(144, 25))
+    assertThat(parseSource("1264-PDGR.csv:9 (page )")).isEqualTo(SourceLocation(9, null))
+    assertThat(parseSource("(page 3)")).isEqualTo(SourceLocation(null, 3))
+    assertThat(parseSource("unrecognized")).isEqualTo(SourceLocation(null, null))
+    assertThat(parseSource("")).isEqualTo(SourceLocation(null, null))
+    assertThat(parseSource(null)).isEqualTo(SourceLocation(null, null))
+  }
+
+  @Test
+  fun `grade rows preserve pdf_page, raw_csv_line and clean_csv_line`() {
+    val grades = dir.resolve("clean/grades").createDirectories()
+    val lines =
+      Files.readAllLines(
+        java.nio.file.Paths.get("src/test/resources/clean/goldens/grades/1264.csv")
+      )
+    val header = lines[0]
+    val row1 = lines[1]
+    val row2 = lines[2].replace("1264-PDGR.csv:3 (page 1)", "")
+    grades.resolve("1264.csv").writeText("$header\n$row1\n$row2\n")
+    normalize(dir.resolve("clean"), dir.resolve("tables"))
+
+    val outputLines = dir.resolve("tables/grades/1264.csv").readLines()
+    assertThat(outputLines.first().split(",").takeLast(3))
+      .containsExactly("pdf_page", "raw_csv_line", "clean_csv_line")
+      .inOrder()
+    assertThat(outputLines[1].split(",").takeLast(3)).containsExactly("1", "2", "2").inOrder()
+    assertThat(outputLines[2].split(",").takeLast(3)).containsExactly("", "", "3").inOrder()
+  }
 }

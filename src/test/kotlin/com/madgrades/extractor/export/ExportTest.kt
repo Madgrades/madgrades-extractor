@@ -75,6 +75,28 @@ class ExportTest {
   }
 
   @Test
+  fun `provenance columns are exported as integers`() {
+    assertThat(
+        query(
+          "SELECT typeof(pdf_page), typeof(raw_csv_line), typeof(clean_csv_line), " +
+            "pdf_page, raw_csv_line, clean_csv_line FROM grades WHERE term_code = 1264 " +
+            "ORDER BY clean_csv_line LIMIT 1"
+        ) {
+          listOf(
+            it.getString(1),
+            it.getString(2),
+            it.getString(3),
+            it.getInt(4).toString(),
+            it.getInt(5).toString(),
+            it.getInt(6).toString(),
+          )
+        }
+      )
+      .containsExactly("integer", "integer", "integer", "1", "2", "2")
+      .inOrder()
+  }
+
+  @Test
   fun `codes keep their leading zeros`() {
     assertThat(query("SELECT section FROM grades ORDER BY section LIMIT 1") { it.getString(1) })
       .startsWith("0")

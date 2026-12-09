@@ -271,7 +271,12 @@ object Tables {
               decimal("${type}_pct", "Percent of grades that were $grade, as printed."),
               integer("${type}_count", "Number of $grade grades, derived from the percent."),
             )
-          },
+          } +
+          listOf(
+            integer("pdf_page", "1-based page number in the term's grade report PDF."),
+            integer("raw_csv_line", "1-based line number in the term's raw PDGR CSV."),
+            integer("clean_csv_line", "1-based line number in the term's cleaned grades CSV."),
+          ),
       partitioned = true,
     )
 

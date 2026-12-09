@@ -158,13 +158,34 @@ internal fun meets(row: Map<String, String>): Boolean =
 private fun distinct(spec: TableSpec, rows: List<CleanRow>): List<CleanRow> =
   rows.map { row -> spec.columns.associateWith(row::getValue) }.distinct()
 
+/** Parsed provenance from a cleaned row's `source` column, e.g. `1264-PDGR.csv:2 (page 1)`. */
+internal data class SourceLocation(val rawCsvLine: Int?, val pdfPage: Int?)
+
+private val RAW_LINE_PATTERN = Regex("""^[^:]+:(\d+)(?:\s|$)""")
+private val PDF_PAGE_PATTERN = Regex("""\(page\s+(\d+)\)""")
+
+internal fun parseSource(source: String?): SourceLocation {
+  if (source.isNullOrBlank()) return SourceLocation(null, null)
+  val rawLine = RAW_LINE_PATTERN.find(source)?.groupValues?.get(1)?.toIntOrNull()
+  val pdfPage = PDF_PAGE_PATTERN.find(source)?.groupValues?.get(1)?.toIntOrNull()
+  return SourceLocation(rawLine, pdfPage)
+}
+
 /** Grade rows of one term, numbering repeats of a key in report order. */
 private fun grades(rows: List<CleanRow>): List<CleanRow> {
   val seen = HashMap<List<String>, Int>()
-  return rows.map { row ->
+  return rows.mapIndexed { index, row ->
     val occurrence = seen.merge(Tables.GRADES.key.dropLast(1).map(row::getValue), 1, Int::plus)!!
+    val location = parseSource(row["source"])
+    val cleanCsvLine = (index + 2).toString()
     Tables.GRADES.columns.associateWith {
-      if (it == "occurrence") "$occurrence" else row.getValue(it)
+      when (it) {
+        "occurrence" -> "$occurrence"
+        "pdf_page" -> location.pdfPage?.toString() ?: ""
+        "raw_csv_line" -> location.rawCsvLine?.toString() ?: ""
+        "clean_csv_line" -> cleanCsvLine
+        else -> row.getValue(it)
+      }
     }
   }
 }
