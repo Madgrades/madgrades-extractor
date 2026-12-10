@@ -172,10 +172,12 @@ class NormalizeTest {
   }
 
   @Test
-  fun `an instructor with only a blank name is omitted from instructors`() {
+  fun `an instructor no report names is still listed, without a name`() {
     val (output, _) = normalizeDir(1072, line(term = 1072, id = "0002634796", name = ""))
 
-    assertThat(output.resolve("instructors.csv").readLines()).containsExactly("instructor_id,name")
+    assertThat(output.resolve("instructors.csv").readLines())
+      .containsExactly("instructor_id,name", "0002634796,")
+      .inOrder()
   }
 
   @Test
