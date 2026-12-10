@@ -13,6 +13,7 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Locale
+import java.util.concurrent.Callable
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import picocli.CommandLine
@@ -33,7 +34,7 @@ import picocli.CommandLine.Spec
   mixinStandardHelpOptions = true,
   description = ["Extracts raw CSVs from report PDFs, one per PDF, faithful to the PDF."],
 )
-class ExtractCommand : Runnable {
+class ExtractCommand : Callable<Int> {
 
   @Spec private lateinit var spec: CommandSpec
 
@@ -65,8 +66,11 @@ class ExtractCommand : Runnable {
    *
    * <p>Validates user input, discovers PDF files, processes each report, and writes the resulting
    * output files.
+   *
+   * @return 0, or 1 when a PDF failed to process or a grade report's sections don't add up to its
+   *   Grand Total
    */
-  override fun run() {
+  override fun call(): Int {
     AbnormalRowLogger.setEnabled(verbose)
 
     if (threadCount < 1) {
@@ -92,20 +96,26 @@ class ExtractCommand : Runnable {
       throw CommandLine.ParameterException(spec.commandLine(), "No PDF files were provided.")
     }
 
+    val failures = mutableListOf<String>()
     val threadPool = Executors.newFixedThreadPool(threadCount)
     try {
       for (pdfFile in pdfFiles) {
         try {
           println("Extracting " + pdfFile.getAbsolutePath())
-          processPdf(pdfFile, threadPool)
+          processPdf(pdfFile, threadPool)?.let { failures.add("$pdfFile: $it") }
         } catch (e: RuntimeException) {
           System.err.println("Failed to process PDF: " + pdfFile)
           e.printStackTrace(System.err)
+          failures.add("$pdfFile: failed to process")
         }
       }
     } finally {
       threadPool.shutdown()
     }
+    if (failures.isEmpty()) return 0
+    System.err.println("${failures.size} problems:")
+    failures.forEach { System.err.println("  $it") }
+    return 1
   }
 
   /**
@@ -116,11 +126,19 @@ class ExtractCommand : Runnable {
    *
    * @param pdfFile the PDF file to process
    * @param threadPool the executor service used for page extraction
+   * @return a problem with the extracted rows that should fail the run, or null
    * @throws RuntimeException if the PDF cannot be read or output files cannot be written
    */
-  private fun processPdf(pdfFile: File, threadPool: ExecutorService) {
+  private fun processPdf(pdfFile: File, threadPool: ExecutorService): String? {
     val report = readReport(pdfFile)
     val tabularOutcome = tabularize(pdfFile, report, threadPool)
+    // Checked before the header rows are added below.
+    val problem =
+      if (report.category == ReportCategory.PDGR) {
+        checkGrandTotal(tabularOutcome)
+      } else {
+        null
+      }
 
     val includedFile = File(outputDirectory, report.resultsFileName)
     try {
@@ -141,7 +159,19 @@ class ExtractCommand : Runnable {
         throw RuntimeException("Failed to write excluded rows file: " + excludedFile, e)
       }
     }
+    return problem
   }
+
+  private fun checkGrandTotal(outcome: TabularOutcome): String? =
+    when (val result = GrandTotalCheck.check(outcome.includedRows, outcome.excludedRows)) {
+      is GrandTotalCheck.Outcome.Match -> null
+      is GrandTotalCheck.Outcome.Mismatch ->
+        "the sections have ${result.sections} grades but the Grand Total is ${result.total}"
+      GrandTotalCheck.Outcome.Unavailable -> {
+        println("  No Grand Total number of grades to check the sections against")
+        null
+      }
+    }
 
   companion object {
     /**

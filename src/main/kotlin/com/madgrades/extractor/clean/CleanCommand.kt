@@ -57,6 +57,7 @@ fun clean(input: Path, output: Path, corrections: Corrections): Result {
         null
       }
     }
+    if (table.kind == ReportCategory.PDGR) errors.addAll(GradeChecks.check(table.term, out))
     val target = output.resolve(dir).createDirectories().resolve("${table.term}.csv")
     writeCsv(target, header, out)
     written.add(target)
