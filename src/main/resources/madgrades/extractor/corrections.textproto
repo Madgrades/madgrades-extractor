@@ -104,6 +104,30 @@ rules {
 }
 
 rules {
+  id: "1032-gpa-weights-d-as-c"
+  data_error {
+    explanation: "1032's grade report computes each section's average GPA with a D worth 2.0, "
+                 "the same as a C, instead of 1.0, so every section with D grades prints a GPA "
+                 "that's too high. Cooperatives (A A E 323 001, page 1) prints 3.098, where its "
+                 "28.3% A, 13.0% AB, 28.3% B, 10.9% BC, 8.7% C and 10.9% D of 46 grades give "
+                 "2.989. Of the 1,380 sections with more than 5 grades and some D grades, none "
+                 "prints the GPA its grades give and 1,339 print exactly the GPA with D worth "
+                 "2.0. The grade columns are right: the term's share of C and D grades (8.1% "
+                 "and 2.0%) matches Fall 2001 and Fall 2003. The report doesn't give these "
+                 "sections' true GPA, so it's left blank; it can be computed from the counts. "
+                 "Madgrades/madgrades-course-data#19"
+  }
+  kind: PDGR
+  terms: 1032
+  conditions { field: "d" pattern: "\\d*\\.\\d+" }
+  replace {
+    field: "ave_gpa"
+    pattern: "^\\d\\.\\d+$"
+    replacement: ""
+  }
+}
+
+rules {
   id: "french-title-cinema-francais"
   data_error {
     explanation: "The grade report prints a broken glyph where é or ç belong in this French "
