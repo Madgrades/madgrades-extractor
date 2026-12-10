@@ -126,8 +126,10 @@ private class Entities {
     }
     for (row in dir) {
       subjects.add(term, listOf(row.getValue("subject_code")), row, mapOf("name" to "subject_name"))
+      // Every instructor teachings refers to is listed, even one no report names, so teachings
+      // always joins to instructors.
       val id = row.getValue("instructor_id")
-      if (id.isNotEmpty() && row.getValue("instructor_name").isNotEmpty())
+      if (id.isNotEmpty())
         instructors.add(term, listOf(id), row, mapOf("name" to "instructor_name"))
     }
   }
