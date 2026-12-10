@@ -32,28 +32,55 @@ object TableUtils {
    * Propagates values upward through a column within matching groups.
    *
    * <p>Empty cells in the target column are replaced with the most recent non-empty value
-   * encountered later in the table, but only when the value in the common column matches.
+   * encountered later in the table, when the value in the common column matches. When {@code
+   * subGroupIndex} is provided, propagation also stops once the sub-group value changes (rows
+   * matching {@code isSummaryRow} start a new cascade and adopt the sub-group value of the first
+   * non-summary row immediately above them).
    *
    * @param table the table to modify
    * @param targetIndex the column index whose values should be cascaded
    * @param commonIndex the column index used to determine grouping
+   * @param subGroupIndex optional column index used to bound propagation within a group
+   * @param isSummaryRow predicate identifying summary rows (e.g. Course Total) that carry a target
+   *   value for the sub-group above them
    */
-  fun cascadeUp(table: List<MutableList<String?>>, targetIndex: Int, commonIndex: Int) {
+  fun cascadeUp(
+    table: List<MutableList<String?>>,
+    targetIndex: Int,
+    commonIndex: Int,
+    subGroupIndex: Int? = null,
+    isSummaryRow: (List<String?>) -> Boolean = { false },
+  ) {
     var cascadeTarget: String? = ""
     var cascadeCommonVal: String? = ""
+    var cascadeSubGroupVal: String? = null
     for (i in table.size - 1 downTo 0) {
       val row = table[i]
       val currTarget = row[targetIndex]
       val currCommonVal = row[commonIndex]
-      if (
-        (currTarget == null || currTarget.isEmpty()) &&
-          ((currCommonVal == null && cascadeCommonVal == null) ||
-            currCommonVal!! == cascadeCommonVal)
-      ) {
+      val currSubGroupVal = subGroupIndex?.let { row[it] }
+
+      if (isSummaryRow(row)) {
+        cascadeTarget = currTarget ?: ""
+        cascadeCommonVal = currCommonVal
+        cascadeSubGroupVal = null
+        continue
+      }
+
+      val targetEmpty = currTarget.isNullOrEmpty()
+      val commonMatches = currCommonVal == cascadeCommonVal
+      val subGroupMatches =
+        subGroupIndex == null || cascadeSubGroupVal == null || currSubGroupVal == cascadeSubGroupVal
+
+      if (targetEmpty && commonMatches && subGroupMatches) {
+        if (subGroupIndex != null && cascadeSubGroupVal == null) {
+          cascadeSubGroupVal = currSubGroupVal
+        }
         row[targetIndex] = cascadeTarget
       } else {
-        cascadeTarget = currTarget
+        cascadeTarget = currTarget ?: ""
         cascadeCommonVal = currCommonVal
+        cascadeSubGroupVal = currSubGroupVal
       }
     }
   }
@@ -122,7 +149,6 @@ object TableUtils {
       ) {
         topRow[relativeRowIndex] = topTarget + "\n" + bottomTarget
         table.removeAt(i + 1)
-        i--
       }
       i--
     }
