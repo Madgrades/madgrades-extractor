@@ -172,6 +172,23 @@ class NormalizeTest {
   }
 
   @Test
+  fun `an instructor with only a blank name is omitted from instructors`() {
+    val (output, _) = normalizeDir(1072, line(term = 1072, id = "0002634796", name = ""))
+
+    assertThat(output.resolve("instructors.csv").readLines()).containsExactly("instructor_id,name")
+  }
+
+  @Test
+  fun `an instructor with a blank name in one term still gets their name from another`() {
+    normalizeDir(1072, line(term = 1072, id = "1", name = ""))
+    val (output, _) = normalizeDir(1082, line(term = 1082, id = "1", name = "JANE DOE"))
+
+    assertThat(output.resolve("instructors.csv").readLines())
+      .containsExactly("instructor_id,name", "1,JANE DOE")
+      .inOrder()
+  }
+
+  @Test
   fun `an empty input is rejected`() {
     assertThrows<IllegalArgumentException> { normalize(dir, dir.resolve("tables")) }
   }

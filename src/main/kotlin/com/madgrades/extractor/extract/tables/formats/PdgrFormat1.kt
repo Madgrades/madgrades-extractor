@@ -302,11 +302,13 @@ object PdgrFormat1 : PdfFormat {
     )
 
     // Often only the "Course Total" row has the Course Name, so we cascade those up
-    // as long as the Subject Code matches
+    // within the same Subject Code and Course Number.
     TableUtils.cascadeUp(
       includedRows,
       INTERNAL_HEADERS.indexOf("courseName"),
       INTERNAL_HEADERS.indexOf("subjectCode"),
+      INTERNAL_HEADERS.indexOf("courseNumber"),
+      isSummaryRow = ::isCourseTotal,
     )
 
     // Then we remove those Course Total lines because they don't have any other
@@ -390,6 +392,7 @@ object PdgrFormat1 : PdfFormat {
     includedRows: MutableList<MutableList<String?>>,
     excludedRows: MutableList<MutableList<String?>>,
   ) {
+    if (includedRows.isEmpty()) return
     var topRowIdx = includedRows.size - 2
     while (topRowIdx >= 0) {
       val topRow = includedRows[topRowIdx]
@@ -434,14 +437,16 @@ object PdgrFormat1 : PdfFormat {
    * @param includedRows the tabularized output rows
    * @param excludedRows the destination for removed rows
    */
+  private fun isCourseTotal(row: List<String?>): Boolean =
+    TableUtils.collapseRowToString(row).contains("CourseTotal")
+
   private fun removeCourseTotals(
     includedRows: MutableList<MutableList<String?>>,
     excludedRows: MutableList<MutableList<String?>>,
   ) {
     for (i in includedRows.size - 1 downTo 0) {
       val row = includedRows[i]
-      val rowString = TableUtils.collapseRowToString(row)
-      if (rowString.contains("CourseTotal")) {
+      if (isCourseTotal(row)) {
         includedRows.removeAt(i)
         excludedRows.add(row)
       }
