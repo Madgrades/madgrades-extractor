@@ -4,7 +4,7 @@ Each stage reads the previous stage's output.
 
 ## Raw CSVs
 
-`extract` writes one CSV per PDF, named by term and report: `1264-PDGR.csv` for a grade report, `1272-DIR.csv` for a DIR. Columns and values are as the PDF prints them, so they differ between report formats and years. The one exception is redaction: the registrar printed two grade reports, 1032 (Fall 2002) and 1224 (Spring 2022), without redacting sections with 5 or fewer grades, so `extract` redacts those rows the way every other report prints them. With `-e`, it also writes the lines it left out, such as page headers, to `<term>-<report>-excluded.csv`.
+`extract` writes one CSV per PDF, named by term and report: `1264-PDGR.csv` for a grade report, `1272-DIR.csv` for a DIR. Columns and values are as the PDF prints them, so they differ between report formats and years. The one exception is redaction: the registrar printed two grade reports, 1032 (Fall 2002) and 1224 (Spring 2022), without redacting sections with 5 or fewer grades, so `extract` redacts those rows the way every other report prints them. With `-e`, it also writes the lines it left out, such as page headers, to `<term>-<report>-excluded.csv`. `extract` fails when a grade report's sections don't add up to the number of grades on its last page's Grand Total line; four old reports (1064, 1072, 1084 and 1094) print no such number, so theirs isn't checked.
 
 ## Clean CSVs
 
@@ -15,6 +15,7 @@ Each stage reads the previous stage's output.
 - Grade counts are `round(num_grades * pct / 100)`, with the printed percentages kept alongside.
 - A DIR lists a section once per meeting time and instructor, so a section can have several rows.
 - Every row's `source` column points to its raw CSV line and PDF page.
+- `clean` fails when a section with 5 or fewer grades isn't redacted, or when more than 3% of a term's sections (Law aside) print a GPA their grade counts don't give, beyond rounding. Every term is under 2.5%; a misread column is far over.
 
 [`clean/Schema.kt`](../src/main/kotlin/com/madgrades/extractor/clean/Schema.kt) defines every field, and which raw headers hold it.
 
