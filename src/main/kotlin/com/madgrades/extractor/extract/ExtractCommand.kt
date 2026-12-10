@@ -5,6 +5,7 @@ import com.madgrades.extractor.csv.CsvWriter
 import com.madgrades.extractor.extract.pdf.ExtractedPdf
 import com.madgrades.extractor.extract.pdf.PdfExtractor
 import com.madgrades.extractor.extract.report.Report
+import com.madgrades.extractor.extract.report.ReportCategory
 import com.madgrades.extractor.extract.tables.AbnormalRowLogger
 import com.madgrades.extractor.extract.tables.TabularOutcome
 import java.io.File
@@ -189,6 +190,11 @@ class ExtractCommand : Runnable {
       // Personal requests apply to raw output too, so they're honored however the tool is run.
       for (rows in listOf(outcome.includedRows, outcome.excludedRows)) {
         BuiltInCorrections.applyToRaw(report.category, report.termCode, report.headers, rows)
+      }
+      // So are the registrar's redactions: a report printed without them is redacted here.
+      if (report.category == ReportCategory.PDGR) {
+        SmallSectionRedaction.apply(outcome.includedRows)
+        SmallSectionRedaction.apply(outcome.excludedRows)
       }
       return outcome
     }

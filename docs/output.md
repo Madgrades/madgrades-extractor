@@ -4,7 +4,7 @@ Each stage reads the previous stage's output.
 
 ## Raw CSVs
 
-`extract` writes one CSV per PDF, named by term and report: `1264-PDGR.csv` for a grade report, `1272-DIR.csv` for a DIR. Columns and values are as the PDF prints them, so they differ between report formats and years. With `-e`, it also writes the lines it left out, such as page headers, to `<term>-<report>-excluded.csv`.
+`extract` writes one CSV per PDF, named by term and report: `1264-PDGR.csv` for a grade report, `1272-DIR.csv` for a DIR. Columns and values are as the PDF prints them, so they differ between report formats and years. The one exception is redaction: the registrar printed two grade reports, 1032 (Fall 2002) and 1224 (Spring 2022), without redacting sections with 5 or fewer grades, so `extract` redacts those rows the way every other report prints them. With `-e`, it also writes the lines it left out, such as page headers, to `<term>-<report>-excluded.csv`.
 
 ## Clean CSVs
 
