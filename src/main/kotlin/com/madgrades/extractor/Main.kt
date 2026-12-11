@@ -2,6 +2,7 @@ package com.madgrades.extractor
 
 import com.madgrades.extractor.catalog.CatalogCommand
 import com.madgrades.extractor.clean.CleanCommand
+import com.madgrades.extractor.dapir.Top100Command
 import com.madgrades.extractor.export.ExportCommand
 import com.madgrades.extractor.extract.ExtractCommand
 import com.madgrades.extractor.normalize.NormalizeCommand
@@ -27,6 +28,7 @@ import picocli.CommandLine.Unmatched
       NormalizeCommand::class,
       ExportCommand::class,
       CatalogCommand::class,
+      Top100Command::class,
     ],
 )
 class MadgradesExtractor : Callable<Int> {
