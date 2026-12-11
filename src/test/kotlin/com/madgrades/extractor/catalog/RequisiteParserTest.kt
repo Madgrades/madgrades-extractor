@@ -154,6 +154,15 @@ class RequisiteParserTest {
   }
 
   @Test
+  fun `a listing with a stray leading slash never resolves to a blank subject`() {
+    val parser = RequisiteParser(setOf("CHICLA", "FOLKLORE", "AMER IND", ""), emptyMap())
+    val parsed = parser.parse("CHICLA 201 or /FOLKLORE/AMER IND/CHICLA 102")
+    for (course in parsed.tree!!.walk().filterIsInstance<Requisite.Course>()) {
+      assertThat(course.code).matches("[A-Z].*")
+    }
+  }
+
+  @Test
   fun `subjects printed without spaces resolve`() {
     assertThat(r("AAE 215 or ECON 101")).isEqualTo("(A A E 215 OR ECON 101)")
   }
