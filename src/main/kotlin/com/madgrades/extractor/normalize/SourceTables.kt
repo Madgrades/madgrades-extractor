@@ -9,14 +9,17 @@ import kotlin.io.path.name
 import org.apache.commons.csv.CSVFormat
 
 /**
- * The relational tables of the Guide catalog and DAPIR's top-100 lists, from their clean layers
- * (`guide-catalog/<edition>/` and `dapir-top-100/<edition>.csv`): one file per edition and table,
- * each row starting with the archive's `edition_id` and the `period_id` it describes
+ * The relational tables of the Guide catalog, its programs, the CDR major codes and DAPIR's top-100
+ * lists, from their clean layers (`guide-catalog/<edition>/`, `guide-programs/<edition>/`,
+ * `cdr-major-codes/<edition>.csv` and `dapir-top-100/<edition>.csv`): one file per edition and
+ * table, each row starting with the archive's `edition_id` and the `period_id` it describes
  * (docs/DATA-HISTORY.md in madgrades.com), so the tables join on those and the shared columns.
  */
 object SourceTables {
   private const val CATALOG = "guide-catalog"
   private const val DAPIR = "dapir-top-100"
+  private const val PROGRAMS = "guide-programs"
+  private const val CDR = "cdr-major-codes"
   private val EDITION = Regex("""^(\d{4}-\d{2})\.(\d+)$""")
 
   /** A table copied from a clean file: its name, the clean file, and the columns it keeps. */
@@ -60,17 +63,73 @@ object SourceTables {
       ),
     )
 
+  private val PROGRAM_TABLES =
+    listOf(
+      Copy(
+        "program",
+        "programs.csv",
+        listOf(
+          "program",
+          "name",
+          "kind",
+          "degree",
+          "qualifier",
+          "parent",
+          "option",
+          "page",
+          "found",
+        ),
+      ),
+      Copy(
+        "program_requirement_group",
+        "requirement_groups.csv",
+        listOf(
+          "program",
+          "group",
+          "section",
+          "label",
+          "credits_min",
+          "credits_max",
+          "page",
+          "column",
+        ),
+      ),
+      Copy(
+        "program_requirement_item",
+        "requirement_items.csv",
+        listOf(
+          "program",
+          "group",
+          "item",
+          "alternative",
+          "courses",
+          "title",
+          "credits_min",
+          "credits_max",
+          "page",
+          "column",
+        ),
+      ),
+      Copy(
+        "program_requirement_range",
+        "requirement_ranges.csv",
+        listOf("program", "group", "subject", "from", "to"),
+      ),
+    )
+
   private val RANK_COLUMNS =
     listOf("scope", "rank", "subject_code", "subject", "course_number", "title", "enrollment")
 
-  /** Writes the tables for whichever of the two sources [input] has. Returns the files written. */
+  /** Writes the tables for whichever of the sources [input] has. Returns the files written. */
   fun write(input: Path, output: Path): List<Path> {
     val written = mutableListOf<Path>()
-    val catalog = input.resolve(CATALOG)
-    if (catalog.isDirectory()) {
-      for (dir in catalog.listDirectoryEntries().filter { it.isDirectory() }.sortedBy { it.name }) {
+    // The programs come from the same Guide editions as the courses, in their undergrad.pdf.
+    for ((source, tables) in listOf(CATALOG to CATALOG_TABLES, PROGRAMS to PROGRAM_TABLES)) {
+      val folder = input.resolve(source)
+      if (!folder.isDirectory()) continue
+      for (dir in folder.listDirectoryEntries().filter { it.isDirectory() }.sortedBy { it.name }) {
         val (year, n) = edition(dir.name)
-        for (copy in CATALOG_TABLES) {
+        for (copy in tables) {
           val rows =
             read(dir.resolve(copy.file)).map { row ->
               listOf("guide-catalog:ay:$year:$n", "ay:$year") +
@@ -94,8 +153,32 @@ object SourceTables {
         written.add(writeTable(output, "dapir_rank", name, RANK_COLUMNS, rows))
       }
     }
+    val cdr = input.resolve(CDR)
+    if (cdr.isDirectory()) {
+      for (file in cdr.listDirectoryEntries("*.csv").sortedBy { it.name }) {
+        val name = file.name.removeSuffix(".csv")
+        val (year, n) = edition(name)
+        val rows =
+          read(file).map { row ->
+            listOf("cdr-major-codes:ay:$year:$n", "ay:$year") + CDR_COLUMNS.map { row.getValue(it) }
+          }
+        written.add(writeTable(output, "cdr_major", name, CDR_COLUMNS, rows))
+      }
+    }
     return written
   }
+
+  private val CDR_COLUMNS =
+    listOf(
+      "unit",
+      "cip_code",
+      "major_code",
+      "major_name",
+      "abbreviation",
+      "level",
+      "degree",
+      "page",
+    )
 
   private fun edition(name: String): Pair<String, String> {
     val match = requireNotNull(EDITION.matchEntire(name)) { "$name: not an edition like 2025-26.1" }

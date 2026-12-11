@@ -1,0 +1,80 @@
+package com.madgrades.extractor.programs
+
+import com.madgrades.extractor.csv.CsvWriter
+import java.nio.file.Files
+import java.nio.file.Path
+import org.apache.commons.csv.CSVFormat
+
+/**
+ * The raw layer of an undergraduate Guide edition: `toc.csv`, `headings.csv` and `table_lines.csv`,
+ * each line as printed with its page and column. The clean step reads programs from them alone.
+ */
+object ProgramRaw {
+  fun write(raw: RawPrograms, dir: Path) {
+    Files.createDirectories(dir)
+    CsvWriter.write(
+      listOf(listOf("page", "indent", "text")) +
+        raw.toc.map { listOf(it.page.toString(), it.indent.toString(), it.text) },
+      dir.resolve("toc.csv").toFile(),
+    )
+    CsvWriter.write(
+      listOf(listOf("line", "page", "column", "text")) +
+        raw.headings.map {
+          listOf(it.line.toString(), it.page.toString(), it.column.toString(), it.text)
+        },
+      dir.resolve("headings.csv").toFile(),
+    )
+    CsvWriter.write(
+      listOf(listOf("line", "table", "row", "page", "column", "code", "title", "credits")) +
+        raw.tables.map {
+          listOf(
+            it.line.toString(),
+            it.table.toString(),
+            it.row.toString(),
+            it.page.toString(),
+            it.column.toString(),
+            it.code,
+            it.title,
+            it.credits,
+          )
+        },
+      dir.resolve("table_lines.csv").toFile(),
+    )
+  }
+
+  fun read(dir: Path): RawPrograms =
+    RawPrograms(
+      records(dir.resolve("toc.csv")).map {
+        ProgramTocLine(
+          it.getValue("page").toInt(),
+          it.getValue("indent").toInt(),
+          it.getValue("text"),
+        )
+      },
+      records(dir.resolve("headings.csv")).map {
+        HeadingLine(
+          it.getValue("line").toInt(),
+          it.getValue("page").toInt(),
+          it.getValue("column").toInt(),
+          it.getValue("text"),
+        )
+      },
+      records(dir.resolve("table_lines.csv")).map {
+        TableLine(
+          it.getValue("line").toInt(),
+          it.getValue("table").toInt(),
+          it.getValue("row").toInt(),
+          it.getValue("page").toInt(),
+          it.getValue("column").toInt(),
+          it.getValue("code"),
+          it.getValue("title"),
+          it.getValue("credits"),
+        )
+      },
+    )
+
+  private fun records(path: Path): List<Map<String, String>> {
+    val format = CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).build()
+    return Files.newBufferedReader(path).use { reader -> format.parse(reader).map { it.toMap() } }
+  }
+}

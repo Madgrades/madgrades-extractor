@@ -1,0 +1,20 @@
+program,group,section,label,credits_min,credits_max,page,column
+2,1,CORE REQUIREMENTS Mathematics and Statistics,Complete one of the following:,4,5,105,2
+2,2,CORE REQUIREMENTS Mathematics and Statistics,Complete one of the following:,3,4,105,2
+2,3,Chemistry,General Chemistry (Complete one of the following):,,,106,1
+2,4,Chemistry,Organic Chemistry,,,106,1
+2,5,Physics,First Semester Physics (Complete one of the following):,,,106,1
+2,6,Physics,Second Semester Physics (complete one of the following):,,,106,1
+2,7,Introductory Biology,Complete one sequence:,,,106,1
+2,8,Introductory Biology,Option A:,,,106,1
+2,9,Introductory Biology,Option B:,,,106,1
+2,10,Introductory Biology,Option C:,,,106,1
+2,11,Foundation Course (complete one of the following):,,,,106,2
+2,12,Foundation Course (complete one of the following):,Credits,,,106,2
+2,13,Foundation Course (complete one of the following):,5-10,,,106,2
+2,14,Required Evolutionary Biology Course,ZOOLOGY/4-5 ANTHRO/ Evolutionary Biology,3,3,106,2
+2,15,A. Cellular and Molecular Biology,8-10,,,106,2
+2,16,A. Cellular and Molecular Biology,Credits,,,106,2
+2,17,A. Cellular and Molecular Biology,10-13,,,106,2
+2,18,A. Cellular and Molecular Biology,BIOCHEM/13 M M & I 575 Biology of Viruses,2,2,106,2
+2,19,A. Cellular and Molecular Biology,BIOCHEM/GENETICS/10 Eukaryotic Molecular Biology,3,3,106,2

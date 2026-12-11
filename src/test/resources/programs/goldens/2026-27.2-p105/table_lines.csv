@@ -1,0 +1,95 @@
+line,table,row,page,column,code,title,credits
+88,1,1,105,2,Complete one of the following:,,4-5
+89,1,2,105,2,MATH 221,Calculus and Analytic Geometry 1,
+90,1,3,105,2,MATH 211,Survey of Calculus 1,
+91,1,4,105,2,Complete one of the following:,,3-4
+92,1,5,105,2,STAT 240,Data Science Modeling I,
+93,1,6,105,2,STAT 301,Introduction to Statistical Methods,
+94,1,7,105,2,STAT 324,Introduction to Statistics for Science,
+95,1,8,105,2,,and Engineering,
+96,1,9,106,1,STAT 371,Introductory Applied Statistics for,
+97,1,10,106,1,,the Life Sciences,
+98,1,11,106,1,Total Credits,,
+101,2,1,106,1,General Chemistry (Complete,one of the following):,
+102,2,2,106,1,CHEM 103,General Chemistry I,
+103,2,3,106,1,& CHEM 104,and General Chemistry II,
+104,2,4,106,1,CHEM 109,Advanced General Chemistry,
+105,2,5,106,1,CHEM 115,Chemical Principles I,
+106,2,6,106,1,& CHEM 116,and Chemical Principles II,
+107,2,7,106,1,Organic Chemistry,,
+108,2,8,106,1,CHEM 343,Organic Chemistry I,
+109,2,9,106,1,CHEM 344,Introductory Organic Chemistry,
+110,2,10,106,1,,Laboratory,
+111,2,11,106,1,CHEM 345,Organic Chemistry II,
+112,2,12,106,1,Total Credits,,
+115,3,1,106,1,First Semester Physics,(Complete one of the following):,
+116,3,2,106,1,PHYSICS 103,General Physics,
+117,3,3,106,1,PHYSICS 201,General Physics,
+118,3,4,106,1,PHYSICS 207,General Physics,
+119,3,5,106,1,Second Semester Physics,(complete one of the following):,
+120,3,6,106,1,PHYSICS 104,General Physics,
+121,3,7,106,1,PHYSICS 202,General Physics,
+122,3,8,106,1,PHYSICS 208,General Physics,
+123,3,9,106,1,Total Credits,,
+126,4,1,106,1,Complete one sequence:,,
+127,4,2,106,1,Option A:,,
+128,4,3,106,1,BIOLOGY/,Introductory Biology,
+129,4,4,106,1,BOTANY/,,
+130,4,5,106,1,ZOOLOGY 151,,
+131,4,6,106,1,BIOLOGY/,Introductory Biology,
+132,4,7,106,1,BOTANY/,,
+133,4,8,106,1,ZOOLOGY 152,,
+134,4,9,106,1,Option B:,,
+135,4,10,106,1,BIOCORE 381,"Evolution, Ecology, and Genetics",
+136,4,11,106,1,BIOCORE 382,"Evolution, Ecology, and Genetics",
+137,4,12,106,1,,Laboratory,
+138,4,13,106,1,BIOCORE 383,Cellular Biology,
+139,4,14,106,1,BIOCORE 384,Cellular Biology Laboratory,
+140,4,15,106,1,BIOCORE 485,Principles of Physiology,
+141,4,16,106,1,Option C:,,
+142,4,17,106,1,ZOOLOGY/,Animal Biology,
+143,4,18,106,1,BIOLOGY 101,,
+144,4,19,106,1,ZOOLOGY/,Animal Biology Laboratory,
+145,4,20,106,1,BIOLOGY 102,,
+146,4,21,106,1,BOTANY/,General Botany,
+147,4,22,106,1,BIOLOGY 130,,
+153,5,1,106,2,BIOCORE 381,"Evolution, Ecology, and Genetics",6
+154,5,2,106,2,Credits,,
+155,5,3,106,2,& BIOCORE 383,and Cellular Biology,
+156,5,4,106,2,5-10,,
+157,5,5,106,2,GENETICS 466,Principles of Genetics,3
+158,5,6,106,2,GENETICS 468,General Genetics 2,3
+176,6,1,106,2,ZOOLOGY/,Evolutionary Biology,3
+177,6,2,106,2,4-5 ANTHRO/,,
+178,6,3,106,2,BOTANY 410,,
+181,7,1,106,2,8-10,,
+182,7,2,106,2,AN SCI 336,Animal Growth and Development,3
+183,7,3,106,2,AN SCI 362,Veterinary Genetics,3
+184,7,4,106,2,AN SCI 366,Concepts in Genomics,3
+185,7,5,106,2,Credits,,
+186,7,6,106,2,BIOCHEM 501,Introduction to Biochemistry,3
+187,7,7,106,2,10-13,,
+188,7,8,106,2,BIOCHEM 507,General Biochemistry I,3
+189,7,9,106,2,10,,
+190,7,10,106,2,BIOCHEM 508,General Biochemistry II,3-4
+191,7,11,106,2,BIOCHEM/,Nutritional Biochemistry and,3
+192,7,12,106,2,NUTR SCI 510,Metabolism,
+193,7,13,106,2,BIOCHEM/,Principles of Human Disease and,2
+194,7,14,106,2,NUTR SCI 560,Biotechnology,
+195,7,15,106,2,BIOCHEM/,Biology of Viruses,2
+196,7,16,106,2,13 M M & I 575,,
+197,7,17,106,2,BIOCHEM 601,Protein and Enzyme Structure and,2
+198,7,18,106,2,,Function,
+199,7,19,106,2,BIOCHEM/,Prokaryotic Molecular Biology,3
+200,7,20,106,2,GENETICS/,,
+201,7,21,106,2,MICROBIO 612,,
+202,7,22,106,2,BIOCHEM/,Eukaryotic Molecular Biology,3
+203,7,23,106,2,GENETICS/,,
+204,7,24,106,2,10,,
+205,7,25,106,2,MD GENET 620,,
+206,7,26,106,2,BIOCHEM/,Plant Biochemistry,3
+207,7,27,106,2,BOTANY 621,,
+208,7,28,106,2,BIOCHEM 625,Mechanisms of Action of Vitamins,2
+209,7,29,106,2,,and Minerals,
+210,7,30,106,2,BIOCHEM/,Plant Genetics and Development,3
+211,7,31,106,2,GENETICS 631,,

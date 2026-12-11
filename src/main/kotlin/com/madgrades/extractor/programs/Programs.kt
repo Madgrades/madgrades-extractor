@@ -1,0 +1,428 @@
+package com.madgrades.extractor.programs
+
+import java.text.Normalizer
+
+/**
+ * A program the table of contents lists: a major, certificate or minor, or a named option of one.
+ * [number] orders the edition's programs from 1. An option's [degree] is its parent's, the nearest
+ * major before it named [parent], unless it prints its own. A name of the option's shape with a
+ * degree of its own and no such program before it is a major. [line] is where its heading starts in
+ * the PDF's lines, or 0 when no heading matches its name.
+ */
+data class Program(
+  val number: Int,
+  val name: String,
+  val kind: String,
+  val degree: String,
+  val qualifier: String,
+  val parent: String,
+  val option: String,
+  val page: Int,
+  val line: Int,
+)
+
+/**
+ * A group of a program's requirements: a label row of a requirements table, such as "Complete one
+ * of the following:", with the credits printed beside it, and the courses listed under it. Courses
+ * listed before any label belong to a group with an empty label. [section] is the heading above the
+ * table.
+ */
+data class RequirementGroup(
+  val program: Int,
+  val group: Int,
+  val section: String,
+  val label: String,
+  val credits: Credits?,
+  val page: Int,
+  val column: Int,
+)
+
+/**
+ * A course row of a group: [courses] taken together (joined by "&" in the table), each code as
+ * printed with its cross-listings. Rows starting "or" are alternatives of the row above: the same
+ * [item], the next [alternative].
+ */
+data class RequirementItem(
+  val program: Int,
+  val group: Int,
+  val item: Int,
+  val alternative: Int,
+  val courses: List<String>,
+  val title: String,
+  val credits: Credits?,
+  val page: Int,
+  val column: Int,
+)
+
+/** Courses a group's label names by number, such as "COM ARTS courses numbered 200-699". */
+data class RequirementRange(
+  val program: Int,
+  val group: Int,
+  val subject: String,
+  val from: Int,
+  val to: Int?,
+)
+
+/** A credits cell: "3", "3-4" or "41-50". */
+data class Credits(val min: Double, val max: Double) {
+  override fun toString() = if (min == max) fmt(min) else "${fmt(min)}-${fmt(max)}"
+
+  private fun fmt(value: Double) =
+    if (value == Math.floor(value)) value.toInt().toString() else value.toString()
+
+  companion object {
+    private val CELL = Regex("""^(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?$""")
+
+    fun parse(text: String): Credits? =
+      CELL.matchEntire(text.trim())?.let {
+        val min = it.groupValues[1].toDouble()
+        Credits(min, it.groupValues[2].takeIf { max -> max.isNotEmpty() }?.toDouble() ?: min)
+      }
+  }
+}
+
+/** An undergraduate Guide edition's programs and their requirement tables. */
+data class Programs(
+  val programs: List<Program>,
+  val groups: List<RequirementGroup>,
+  val items: List<RequirementItem>,
+  val ranges: List<RequirementRange>,
+)
+
+/** Reads programs and their requirements from an edition's raw layer alone. */
+object ProgramParser {
+  /** A label at least this long that doesn't end its sentence runs on onto the next line. */
+  private const val LONG_LABEL = 40
+
+  private val ENTRY = Regex("""^(.*?)\s*\.{2,}\s*(\d+)$""")
+  private val DEGREE =
+    Regex("""^(.+), ((?:Summer )?Certificate|Minor|(?:[A-Z]\.?){2,4})(?: (.+))?$""")
+  private val SUBJECT = """[A-Z][A-Z&\-]*(?: [A-Z&\-]+)*"""
+  private val COURSE = Regex("""^(?:(&|or) )?((?:$SUBJECT ?/ ?)*$SUBJECT \d{1,3})\b ?(.*)$""")
+
+  /** A code cell cut off before its number, like "SOC/" or "& INTER-AG/NUTR". */
+  private val CODE_START = Regex("""^(?:(?:&|or) )?[A-Z][A-Z&/\- ]*$""")
+  private val RANGE =
+    Regex(
+      """($SUBJECT) courses? numbered (\d{3})(?:\s*[-–]\s*(\d{3})| (?:or|and) (?:above|higher))"""
+    )
+
+  fun parse(raw: RawPrograms): Programs {
+    val programs = programs(raw)
+    val groups = mutableListOf<RequirementGroup>()
+    val items = mutableListOf<RequirementItem>()
+    val ranges = mutableListOf<RequirementRange>()
+    val located = programs.filter { it.line > 0 }
+    val bounds = entryLines(raw).sorted()
+    val blocks = headingBlocks(raw)
+    val tables = raw.tables.groupBy { it.table }.values
+    for (program in located) {
+      val end = bounds.firstOrNull { it > program.line } ?: Int.MAX_VALUE
+      var group = 0
+      for (lines in tables) {
+        val start = lines.first().line
+        if (start < program.line || start >= end) continue
+        val section = blocks.lastOrNull { it.line < start }?.text.orEmpty()
+        group = readTable(program.number, group, section, lines, groups, items, ranges)
+      }
+    }
+    return Programs(programs, groups, items, ranges)
+  }
+
+  /** The table of contents' entries: name and page, wrapped lines joined. */
+  private fun entries(raw: RawPrograms): List<Pair<String, Int>> {
+    val entries = mutableListOf<Pair<String, Int>>()
+    val text = StringBuilder()
+    for (line in raw.toc) {
+      if (text.isNotEmpty()) text.append(' ')
+      text.append(line.text)
+      val match = ENTRY.matchEntire(text.toString()) ?: continue
+      entries += clean(match.groupValues[1]) to match.groupValues[2].toInt()
+      text.setLength(0)
+    }
+    return entries
+  }
+
+  private fun clean(text: String) = text.replace(Regex("\\s+"), " ").trim()
+
+  private fun programs(raw: RawPrograms): List<Program> {
+    val blocks = headingBlocks(raw)
+    val programs = mutableListOf<Program>()
+    var after = 0
+    for ((name, page) in entries(raw)) {
+      val line = locate(blocks, name, page, after)
+      if (line > 0) after = line
+      // Older editions print "B.S." and set "fi" as a ligature.
+      val degree = DEGREE.matchEntire(Normalizer.normalize(name, Normalizer.Form.NFKC))
+      val base = degree?.groupValues?.get(1) ?: name
+      val colon = base.contains(": ")
+      if (degree == null && !colon) continue
+      val number = programs.size + 1
+      if (colon) {
+        // The parent is the longest part before a colon naming a major listed before it:
+        // "Music: Performance: Piano, BM" is an option of "Music, BM" when there is no "Music:
+        // Performance" major.
+        val prefixes =
+          base.indices.filter { base.startsWith(": ", it) }.reversed().map { base.take(it) }
+        val parent = prefixes.firstNotNullOfOrNull { prefix ->
+          programs.lastOrNull {
+            it.kind == "major" && it.name.substringBeforeLast(", ").equals(prefix, true)
+          }
+        }
+        val parentName = parent?.name?.substringBeforeLast(", ") ?: prefixes.first()
+        programs +=
+          Program(
+            number,
+            name,
+            // "Business: Accounting, BBA" has a degree of its own and no major named for its
+            // parent: a major named with a colon.
+            if (degree != null && parent == null) "major" else "option",
+            degree?.groupValues?.get(2)?.replace(".", "") ?: parent?.degree.orEmpty(),
+            degree?.groupValues?.get(3) ?: parent?.qualifier.orEmpty(),
+            parentName,
+            base.substring(parentName.length + 2),
+            page,
+            line,
+          )
+      } else {
+        val kindOf = degree!!.groupValues[2].replace(".", "")
+        val kind =
+          when {
+            kindOf.endsWith("Certificate") -> "certificate"
+            kindOf == "Minor" -> "minor"
+            else -> "major"
+          }
+        programs += Program(number, name, kind, kindOf, degree.groupValues[3], "", "", page, line)
+      }
+    }
+    return programs
+  }
+
+  /** Every entry's heading line, programs or not, which bound the programs' text. */
+  private fun entryLines(raw: RawPrograms): List<Int> {
+    val blocks = headingBlocks(raw)
+    var after = 0
+    return entries(raw).mapNotNull { (name, page) ->
+      locate(blocks, name, page, after).takeIf { it > 0 }?.also { after = it }
+    }
+  }
+
+  /** A run of consecutive heading lines, joined. */
+  private data class Block(val line: Int, val page: Int, val text: String)
+
+  private fun headingBlocks(raw: RawPrograms): List<Block> {
+    val blocks = mutableListOf<Block>()
+    var last = -1
+    for (heading in raw.headings) {
+      if (heading.line == last + 1 && blocks.isNotEmpty()) {
+        val block = blocks.removeAt(blocks.size - 1)
+        blocks += block.copy(text = "${block.text} ${heading.text}")
+      } else {
+        blocks += Block(heading.line, heading.page, heading.text)
+      }
+      last = heading.line
+    }
+    return blocks
+  }
+
+  private fun key(text: String) = text.uppercase().filter { it.isLetterOrDigit() }
+
+  /**
+   * The line of the first heading after line [after], on the entry's page or the two after it, that
+   * spells [name] (or starts with it, as a heading can run on into the next), or 0.
+   */
+  private fun locate(blocks: List<Block>, name: String, page: Int, after: Int): Int {
+    val wanted = key(name)
+    val near = blocks.filter { it.line > after && it.page in page..page + 2 }
+    return (near.firstOrNull { key(it.text) == wanted }
+        ?: near.firstOrNull { key(it.text).startsWith(wanted) })
+      ?.line ?: 0
+  }
+
+  private class Row(
+    val group: RequirementGroup?,
+    var courses: MutableList<String>,
+    var title: StringBuilder,
+    var credits: Credits?,
+    val item: Int,
+    val alternative: Int,
+    val page: Int,
+    val column: Int,
+  )
+
+  /**
+   * Reads one table's lines into groups and items, numbering groups on from [startGroup]. Returns
+   * the last group number used.
+   */
+  private fun readTable(
+    program: Int,
+    startGroup: Int,
+    section: String,
+    lines: List<TableLine>,
+    groups: MutableList<RequirementGroup>,
+    items: MutableList<RequirementItem>,
+    ranges: MutableList<RequirementRange>,
+  ): Int {
+    var groupNumber = startGroup
+    var group: RequirementGroup? = null
+    var label: StringBuilder? = null
+    var labelOpen = false
+    var item = 0
+    var row: Row? = null
+    var pendingCode: String? = null
+    var pendingTitle = ""
+    var pendingCredits = ""
+
+    fun flushRow() {
+      val r = row ?: return
+      val g = r.group ?: return
+      items +=
+        RequirementItem(
+          program,
+          g.group,
+          r.item,
+          r.alternative,
+          r.courses,
+          clean(r.title.toString()),
+          r.credits,
+          r.page,
+          r.column,
+        )
+      row = null
+    }
+
+    fun flushGroup() {
+      val g = group ?: return
+      val text = clean(label?.toString().orEmpty())
+      val done = g.copy(label = text)
+      groups += done
+      for (m in RANGE.findAll(text)) {
+        ranges +=
+          RequirementRange(
+            program,
+            done.group,
+            m.groupValues[1],
+            m.groupValues[2].toInt(),
+            m.groupValues[3].takeIf { it.isNotEmpty() }?.toInt(),
+          )
+      }
+    }
+
+    fun newGroup(text: String, credits: Credits?, line: TableLine) {
+      flushRow()
+      flushGroup()
+      groupNumber++
+      item = 0
+      group = RequirementGroup(program, groupNumber, section, "", credits, line.page, line.column)
+      label = StringBuilder(text)
+    }
+
+    for (line in lines) {
+      var code = line.code
+      var title = line.title
+      var credits = line.credits
+      if (pendingCode != null) {
+        code = if (pendingCode.endsWith("-")) "$pendingCode$code" else "$pendingCode $code"
+        code = code.replace(Regex(" ?/ ?"), "/")
+        title = clean("$pendingTitle $title")
+        credits = credits.ifEmpty { pendingCredits }
+        pendingCode = null
+      }
+      if (code.startsWith("Total Credits")) break
+      // Footnote marks on their own line.
+      if (code.all { it.isDigit() } && title.isEmpty() && credits.isEmpty()) {
+        if (code.isEmpty()) continue
+        continue
+      }
+      if (code.isEmpty()) {
+        val r = row
+        if (title.isNotEmpty()) {
+          if (r != null) r.title.append(' ').append(title)
+          else if (labelOpen) label?.append(' ')?.append(title)
+        }
+        if (credits.isNotEmpty() && r != null && r.credits == null)
+          r.credits = Credits.parse(credits)
+        continue
+      }
+      val course = COURSE.matchEntire(code)
+      if (course == null && CODE_START.matches(code) && !code.contains(Regex("[a-z]"))) {
+        // The code wraps onto the next line.
+        pendingCode = code
+        pendingTitle = title
+        pendingCredits = credits
+        continue
+      }
+      if (course == null) {
+        val text = clean("$code $title")
+        val parsed = Credits.parse(credits)
+        // A label wraps: its next line starts mid-sentence, or it is a long sentence not yet
+        // ended. Short labels such as "Core" stand alone.
+        val previous = label?.toString().orEmpty()
+        val continues =
+          labelOpen &&
+            row == null &&
+            parsed == null &&
+            !previous.endsWith(":") &&
+            (text.first().isLowerCase() ||
+              text.first().isDigit() ||
+              (previous.length > LONG_LABEL && !previous.endsWith(".") && group?.credits == null))
+        if (continues) {
+          label?.append(' ')?.append(text)
+        } else {
+          newGroup(text, parsed, line)
+        }
+        labelOpen = true
+        continue
+      }
+      labelOpen = false
+      if (group == null) {
+        groupNumber++
+        group = RequirementGroup(program, groupNumber, section, "", null, line.page, line.column)
+        label = StringBuilder()
+      }
+      val prefix = course.groupValues[1]
+      val courseCode = course.groupValues[2].replace(Regex(" ?/ ?"), "/")
+      val titleText = clean("${course.groupValues[3]} $title")
+      val r = row
+      when {
+        prefix == "&" && r != null -> {
+          r.courses.add(courseCode)
+          r.title.append(' ').append(titleText)
+          if (r.credits == null) r.credits = Credits.parse(credits)
+        }
+        prefix == "or" && r != null -> {
+          flushRow()
+          row =
+            Row(
+              group,
+              mutableListOf(courseCode),
+              StringBuilder(titleText),
+              Credits.parse(credits),
+              r.item,
+              r.alternative + 1,
+              line.page,
+              line.column,
+            )
+        }
+        else -> {
+          flushRow()
+          item++
+          row =
+            Row(
+              group,
+              mutableListOf(courseCode),
+              StringBuilder(titleText),
+              Credits.parse(credits),
+              item,
+              1,
+              line.page,
+              line.column,
+            )
+        }
+      }
+    }
+    flushRow()
+    flushGroup()
+    return groupNumber
+  }
+}

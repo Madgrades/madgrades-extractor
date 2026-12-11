@@ -1,11 +1,13 @@
 package com.madgrades.extractor.clean
 
 import com.madgrades.extractor.catalog.CatalogRun
+import com.madgrades.extractor.cdr.MajorCodes
 import com.madgrades.extractor.corrections.BuiltInCorrections
 import com.madgrades.extractor.corrections.CorrectionReport
 import com.madgrades.extractor.corrections.Corrections
 import com.madgrades.extractor.dapir.Top100Raw
 import com.madgrades.extractor.extract.report.ReportCategory
+import com.madgrades.extractor.programs.ProgramRun
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
@@ -88,7 +90,9 @@ private fun writeCsv(path: Path, header: List<String>, rows: List<Map<String, St
     [
       "Turns raw CSVs from this extractor into grades/<term>.csv and dir/<term>.csv with " +
         "consistent columns and types, applying the extractor's suggested corrections, and the " +
-        "raw guide-catalog/ and dapir-top-100/ folders, when present, into clean tables of the " +
+        "raw guide-catalog/, guide-programs/, cdr-major-codes/ and dapir-top-100/ folders, when " +
+        "present, into " +
+        "clean tables of the " +
         "same names. It reads nothing but RAW_DIR."
     ],
 )
@@ -96,6 +100,8 @@ class CleanCommand : Callable<Int> {
   private companion object {
     const val CATALOG = "guide-catalog"
     const val DAPIR = "dapir-top-100"
+    const val PROGRAMS = "guide-programs"
+    const val CDR = "cdr-major-codes"
   }
 
   @Parameters(
@@ -137,6 +143,11 @@ class CleanCommand : Callable<Int> {
     val dapir = input.toPath().resolve(DAPIR)
     if (Files.isDirectory(dapir))
       sourceProblems += Top100Raw.clean(dapir, output.toPath().resolve(DAPIR))
+    val programs = input.toPath().resolve(PROGRAMS)
+    if (Files.isDirectory(programs)) ProgramRun.clean(programs, output.toPath().resolve(PROGRAMS))
+    val cdr = input.toPath().resolve(CDR)
+    if (Files.isDirectory(cdr))
+      sourceProblems += MajorCodes.clean(cdr, output.toPath().resolve(CDR))
 
     println("Wrote ${result.written.size} files to $output")
     if (result.report.changes.isNotEmpty()) {
