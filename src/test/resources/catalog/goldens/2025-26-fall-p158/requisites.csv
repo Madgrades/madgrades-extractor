@@ -1,7 +1,7 @@
 code,text,status,tree,exclusions
-AN SCI 865,Graduate/professional standing,full,"{""type"":""standing"",""levels"":[""graduate/professional""],""only"":false}",[]
-AN SCI 875,Graduate/professional standing,full,"{""type"":""standing"",""levels"":[""graduate/professional""],""only"":false}",[]
-AN SCI/DY SCI 931,Graduate/professional standing,full,"{""type"":""standing"",""levels"":[""graduate/professional""],""only"":false}",[]
-AN SCI/DY SCI/GENETICS 951,Graduate/professional standing,full,"{""type"":""standing"",""levels"":[""graduate/professional""],""only"":false}",[]
-AN SCI/OBS&GYN/ZOOLOGY 954,Graduate/professional standing,full,"{""type"":""standing"",""levels"":[""graduate/professional""],""only"":false}",[]
-AN SCI 990,Consent of instructor,full,"{""type"":""consent"",""of"":""instructor""}",[]
+AN SCI 865,Graduate/professional standing,full,"{""type"":""standing"",""levels"":[""graduate/professional""],""only"":false,""ids"":[""standing:graduate-professional""]}",[]
+AN SCI 875,Graduate/professional standing,full,"{""type"":""standing"",""levels"":[""graduate/professional""],""only"":false,""ids"":[""standing:graduate-professional""]}",[]
+AN SCI/DY SCI 931,Graduate/professional standing,full,"{""type"":""standing"",""levels"":[""graduate/professional""],""only"":false,""ids"":[""standing:graduate-professional""]}",[]
+AN SCI/DY SCI/GENETICS 951,Graduate/professional standing,full,"{""type"":""standing"",""levels"":[""graduate/professional""],""only"":false,""ids"":[""standing:graduate-professional""]}",[]
+AN SCI/OBS&GYN/ZOOLOGY 954,Graduate/professional standing,full,"{""type"":""standing"",""levels"":[""graduate/professional""],""only"":false,""ids"":[""standing:graduate-professional""]}",[]
+AN SCI 990,Consent of instructor,full,"{""type"":""consent"",""of"":""instructor"",""id"":""consent:instructor""}",[]

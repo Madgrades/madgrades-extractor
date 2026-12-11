@@ -15,16 +15,28 @@ sealed interface Requisite {
     val printed: String,
     val concurrentOk: Boolean = false,
     val minGrade: String? = null,
+    /** A term the course counts only if taken before, such as `Fall 2024`. */
+    val beforeTerm: String? = null,
   ) : Requisite
 
   /** Taken in the same term. An empty [args] applies to the courses beside it. */
   data class Concurrent(val args: List<Requisite>) : Requisite
 
+  /** [levels] are canonical (`graduate/professional` for `grad/prof`), as [ids] name them. */
   data class Standing(val levels: List<String>, val only: Boolean) : Requisite
 
   data class Consent(val of: String) : Requisite
 
-  data class Program(val verb: String, val names: List<String>) : Requisite
+  /**
+   * [names] as printed; [ids] name each the same way wherever it is printed, from its longest
+   * spelling in the edition (`Capstone Cert in Computer Science for Prof` is the program `Capstone
+   * Certificate in Computer Sciences for Professionals`).
+   */
+  data class Program(
+    val verb: String,
+    val names: List<String>,
+    val ids: List<String> = names.map { RequisiteIds.program(it) },
+  ) : Requisite
 
   data class Placement(val targets: List<String>) : Requisite
 
@@ -66,6 +78,17 @@ fun Requisite.children(): List<Requisite> =
     else -> emptyList()
   }
 
+/** The tree with [transform] applied to every node, children first. */
+fun Requisite.map(transform: (Requisite) -> Requisite): Requisite =
+  transform(
+    when (this) {
+      is Requisite.All -> Requisite.All(args.map { it.map(transform) })
+      is Requisite.AnyOf -> Requisite.AnyOf(args.map { it.map(transform) })
+      is Requisite.Concurrent -> Requisite.Concurrent(args.map { it.map(transform) })
+      else -> this
+    }
+  )
+
 fun Requisite.walk(): Sequence<Requisite> = sequence {
   yield(this@walk)
   for (child in children()) yieldAll(child.walk())
@@ -106,7 +129,10 @@ fun Requisite.render(): String =
     is Requisite.All -> args.joinToString(" AND ", "(", ")") { it.render() }
     is Requisite.AnyOf -> args.joinToString(" OR ", "(", ")") { it.render() }
     is Requisite.Course ->
-      code + (if (concurrentOk) "~" else "") + (minGrade?.let { "[>=$it]" } ?: "")
+      code +
+        (if (concurrentOk) "~" else "") +
+        (minGrade?.let { "[>=$it]" } ?: "") +
+        (beforeTerm?.let { "[<$it]" } ?: "")
     is Requisite.Concurrent -> args.joinToString(", ", "CONC[", "]") { it.render() }
     is Requisite.Standing -> "STANDING:" + levels.joinToString("|") + (if (only) "!" else "")
     is Requisite.Consent -> "CONSENT:$of"
@@ -133,14 +159,22 @@ fun Requisite.toJson(): String {
         append("""{"type":"course","code":${str(code)},"printed":${str(printed)}""")
         if (concurrentOk) append(""","concurrent_ok":true""")
         if (minGrade != null) append(""","min_grade":${str(minGrade)}""")
+        if (beforeTerm != null) append(""","before_term":${str(beforeTerm)}""")
         append("}")
       }
     is Requisite.Concurrent -> """{"type":"concurrent","args":${nodes(args)}}"""
-    is Requisite.Standing -> """{"type":"standing","levels":${list(levels)},"only":$only}"""
-    is Requisite.Consent -> """{"type":"consent","of":${str(of)}}"""
-    is Requisite.Program -> """{"type":"program","verb":${str(verb)},"names":${list(names)}}"""
-    is Requisite.Placement -> """{"type":"placement","targets":${list(targets)}}"""
-    is Requisite.GenEd -> """{"type":"gened","code":${str(code)}}"""
+    is Requisite.Standing ->
+      """{"type":"standing","levels":${list(levels)},"only":$only,""" +
+        """"ids":${list(levels.map { RequisiteIds.standing(it) })}}"""
+    is Requisite.Consent ->
+      """{"type":"consent","of":${str(of)},"id":${str(RequisiteIds.consent(of))}}"""
+    is Requisite.Program ->
+      """{"type":"program","verb":${str(verb)},"names":${list(names)},"ids":${list(ids)}}"""
+    is Requisite.Placement ->
+      """{"type":"placement","targets":${list(targets)},""" +
+        """"ids":${list(targets.map { RequisiteIds.placement(it) })}}"""
+    is Requisite.GenEd ->
+      """{"type":"gened","code":${str(code)},"id":${str(RequisiteIds.genEd(code))}}"""
     is Requisite.Audience -> """{"type":"audience","text":${str(text)}}"""
     is Requisite.Credits -> """{"type":"credits","count":$count,"subject":${str(subject)}}"""
     Requisite.Equivalent -> """{"type":"equivalent"}"""

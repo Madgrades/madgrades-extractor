@@ -1,4 +1,4 @@
-{"code":"ASIAN/COM ARTS 443","text":"Sophomore standing","status":"full","tree":{"type":"standing","levels":["sophomore"],"only":false},"exclusions":[],"edges":[]}
-{"code":"ASIAN/RELIG ST 444","text":"Sophomore standing","status":"full","tree":{"type":"standing","levels":["sophomore"],"only":false},"exclusions":[],"edges":[]}
-{"code":"ASIAN/HISTORY 454","text":"Sophomore standing","status":"full","tree":{"type":"standing","levels":["sophomore"],"only":false},"exclusions":[],"edges":[]}
-{"code":"ASIAN/HISTORY 456","text":"Sophomore standing","status":"full","tree":{"type":"standing","levels":["sophomore"],"only":false},"exclusions":[],"edges":[]}
+{"code":"ASIAN/COM ARTS 443","text":"Sophomore standing","status":"full","tree":{"type":"standing","levels":["sophomore"],"only":false,"ids":["standing:sophomore"]},"exclusions":[],"edges":[]}
+{"code":"ASIAN/RELIG ST 444","text":"Sophomore standing","status":"full","tree":{"type":"standing","levels":["sophomore"],"only":false,"ids":["standing:sophomore"]},"exclusions":[],"edges":[]}
+{"code":"ASIAN/HISTORY 454","text":"Sophomore standing","status":"full","tree":{"type":"standing","levels":["sophomore"],"only":false,"ids":["standing:sophomore"]},"exclusions":[],"edges":[]}
+{"code":"ASIAN/HISTORY 456","text":"Sophomore standing","status":"full","tree":{"type":"standing","levels":["sophomore"],"only":false,"ids":["standing:sophomore"]},"exclusions":[],"edges":[]}

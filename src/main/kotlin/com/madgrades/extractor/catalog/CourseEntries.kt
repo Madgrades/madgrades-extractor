@@ -1,5 +1,7 @@
 package com.madgrades.extractor.catalog
 
+import java.text.Normalizer
+
 /** A course's credits as printed: `3 credits.` is 3 to 3, `1-6 credits.` is 1 to 6. */
 data class CreditRange(val min: Int, val max: Int)
 
@@ -195,8 +197,23 @@ object CourseEntryReader {
       TOC_SUBJECT.find(line.text)?.let { subjects[it.groupValues[1].trim()] = it.groupValues[2] }
     }
     val problems = raw.problems.toMutableList()
-    val entries = raw.entries.mapNotNull { parseEntry(it, problems) }
+    val entries = raw.entries.mapNotNull { parseEntry(printable(it), problems) }
     return CourseEntries(entries, subjects, raw.unassignedLines, raw.totalLines, problems)
+  }
+
+  /**
+   * [raw] in Unicode's compatibility form (NFKC): older editions set "fi" and "fl" as single
+   * ligature characters, which would make the same text read as a change from one edition to the
+   * next.
+   */
+  private fun printable(raw: RawEntry): RawEntry {
+    fun nfkc(text: String) = Normalizer.normalize(text, Normalizer.Form.NFKC)
+    return raw.copy(
+      header = nfkc(raw.header),
+      credits = nfkc(raw.credits),
+      description = nfkc(raw.description),
+      fields = raw.fields.mapValues { nfkc(it.value) },
+    )
   }
 
   private fun parseEntry(raw: RawEntry, problems: MutableList<String>): CourseEntry? {

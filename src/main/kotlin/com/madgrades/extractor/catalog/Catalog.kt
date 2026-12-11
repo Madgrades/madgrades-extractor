@@ -96,7 +96,7 @@ object Catalog {
     }
     val subjects = entries.subjects.values.toSet() + byCode.values.flatMap { it.first().listings }
     val parser = RequisiteParser(subjects + (known?.subjects ?: emptySet()), aliases)
-    val courses =
+    val parsed =
       byCode.values.map { copies ->
         val entry = chosen.getValue(copies.first().code)
         CatalogCourse(
@@ -106,6 +106,34 @@ object Catalog {
           sections = copies.map { it.section }.distinct(),
         )
       }
+    // A program printed abbreviated on one course and in full on another gets one id.
+    val spellings =
+      RequisiteIds.longestSpellings(
+        parsed.flatMap { course ->
+          course.requisite.tree
+            ?.walk()
+            ?.filterIsInstance<Requisite.Program>()
+            ?.flatMap { it.names }
+            ?.toList()
+            .orEmpty()
+        }
+      )
+    val courses = parsed.map { course ->
+      val tree = course.requisite.tree ?: return@map course
+      course.copy(
+        requisite =
+          course.requisite.copy(
+            tree =
+              tree.map {
+                if (it is Requisite.Program)
+                  it.copy(
+                    ids = it.names.map { name -> RequisiteIds.program(spellings.getValue(name)) }
+                  )
+                else it
+              }
+          )
+      )
+    }
     val unresolved = sortedMapOf<String, MutableList<String>>()
     for (course in courses) {
       val tree = course.requisite.tree ?: continue
