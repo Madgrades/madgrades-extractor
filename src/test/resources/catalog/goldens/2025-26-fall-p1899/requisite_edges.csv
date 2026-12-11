@@ -1,0 +1,8 @@
+code,required_code,kind
+MATH 567,MATH 541,one_of
+MATH 570,MATH 234,one_of
+MATH 570,MATH 467,one_of
+MATH 570,MATH 341,one_of
+MATH 570,MATH 375,one_of
+MATH 570,MATH 421,one_of
+MATH 570,MATH 521,one_of

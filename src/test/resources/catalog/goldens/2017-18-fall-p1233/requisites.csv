@@ -1,0 +1,8 @@
+code,text,status,tree,exclusions
+NURSING/S&A PHM/SOC WORK/THER SCI 105,Open to all undergrads,unparsed,"{""type"":""unparsed"",""text"":""Open to all undergrads"",""mentions"":[]}",[]
+UNIV FOR 500,Open to Freshmen,unparsed,"{""type"":""unparsed"",""text"":""Open to Freshmen"",""mentions"":[]}",[]
+GEOG/URB R PL 305,Sophomore standing,full,"{""type"":""standing"",""levels"":[""sophomore""],""only"":false}",[]
+A A E/ECON/REAL EST/URB R PL 306,"So, Jr, or Sr st; ECON 101",partial,"{""type"":""or"",""args"":[{""type"":""unparsed"",""text"":""So"",""mentions"":[]},{""type"":""unparsed"",""text"":""Jr"",""mentions"":[]},{""type"":""unparsed"",""text"":""Sr st"",""mentions"":[]},{""type"":""course"",""code"":""ECON 101"",""printed"":""ECON 101""}]}",[]
+JOURN/POLI SCI/URB R PL 373,Sophomore standing,full,"{""type"":""standing"",""levels"":[""sophomore""],""only"":false}",[]
+ECON/REAL EST/URB R PL 420,ECON 101,full,"{""type"":""course"",""code"":""ECON 101"",""printed"":""ECON 101""}",[]
+ECON/ENVIR ST/POLI SCI/URB R PL 449,Jr st,unparsed,"{""type"":""unparsed"",""text"":""Jr st"",""mentions"":[]}",[]

@@ -1,0 +1,326 @@
+sheet,row,A,B,C,D,E
+Fall 2025,1,The 100 Largest Courses in Fall 2025,,,,
+Fall 2025,2,Sorted in Descending Order by Total Enrollment,,,,
+Fall 2025,3,Rank,Subject Name,Course Number,Course Title,Enrollment
+Fall 2025,4,1,CHEM,103,General Chemistry I,2355
+Fall 2025,5,2,PSYCH,202,Introduction to Psychology,1668
+Fall 2025,6,3,MUSIC,113,Music in Performance,1622
+Fall 2025,7,4,ECON,101,Principles of Microeconomics,1452
+Fall 2025,8,5,MATH,234,Calculus--Functions of Several Variables,1352
+Fall 2025,9,6,MATH,222,Calculus and Analytic Geometry 2,1340
+Fall 2025,10,7,MATH,221,Calculus and Analytic Geometry 1,1297
+Fall 2025,11,8,GEN BUS,106,Foundational Skills for Business Analysis,1261
+Fall 2025,12,9,ENGL,100,Introduction to College Composition,1252
+Fall 2025,13,10,CHEM,343,Organic Chemistry I,1196
+Fall 2025,14,11,GEN BUS,110,Personal and Professional Foundations in Business,1068
+Fall 2025,15,12,MATH,112,College Algebra,951
+Fall 2025,16,13,COMP SCI,220,Data Science Programming I,934
+Fall 2025,17,14,ANTHRO,104,Cultural Anthropology and Human Diversity,933
+Fall 2025,18,15,BIOLOGY; BOTANY; ZOOLOGY,151,Introductory Biology,914
+Fall 2025,19,16,NUTR SCI,132,Nutrition Today,907
+Fall 2025,20,17,CHEM,109,Advanced General Chemistry,859
+Fall 2025,21,18,COM ARTS,100,Introduction to Speech Composition,835
+Fall 2025,22,19,BIOLOGY; ZOOLOGY,101,Animal Biology,805
+Fall 2025,23,20,BIOCHEM,501,Introduction to Biochemistry,792
+Fall 2025,24,21,STAT,240,Data Science Modeling I,778
+Fall 2025,25,22,MARKETNG,300,Marketing Management,759
+Fall 2025,26,23,SOC,134,Sociology of Race & Ethnicity in the United States,754
+Fall 2025,27,24,BIOCHEM,104,Molecules to Life and the Nature of Science,740
+Fall 2025,28,25,PHYSICS,103,General Physics,717
+Fall 2025,29,26,MATH,96,Preparatory Algebra,715
+Fall 2025,30,27,MATH,340,Elementary Matrix and Linear Algebra,706
+Fall 2025,31,28,CHEM,104,General Chemistry II,701
+Fall 2025,32,29,M H R,300,Managing Organizations,668
+Fall 2025,33,30,CHEM,345,Organic Chemistry II,638
+Fall 2025,34,30,GEN BUS,360,Workplace Writing and Communication,638
+Fall 2025,35,32,MATH,320,Linear Algebra and Differential Equations,632
+Fall 2025,36,32,ECON; FINANCE,300,Introduction to Finance,632
+Fall 2025,37,34,BIOLOGY; BOTANY; ZOOLOGY,152,Introductory Biology,617
+Fall 2025,38,35,COMP SCI; E C E,354,Machine Organization and Programming,604
+Fall 2025,39,36,MATH,211,Survey of Calculus 1,603
+Fall 2025,40,37,COMP SCI,544,Introduction to Big Data Systems,602
+Fall 2025,41,38,COMP SCI; E C E,252,Introduction to Computer Engineering,594
+Fall 2025,42,38,COMP SCI,400,Programming III,594
+Fall 2025,43,40,ANAT&PHY,335,Physiology,593
+Fall 2025,44,41,ART,100,Introduction to Art,585
+Fall 2025,45,42,COMP SCI; MATH,240,Introduction to Discrete Mathematics,584
+Fall 2025,46,43,ECON,102,Principles of Macroeconomics,583
+Fall 2025,47,44,COUN PSY,125,The Wisconsin Experience Seminar,581
+Fall 2025,48,45,PHYSICS,202,General Physics,580
+Fall 2025,49,46,COMP SCI,300,Programming II,575
+Fall 2025,50,47,A A E; ECON; REAL EST; URB R PL,306,The Real Estate Process,566
+Fall 2025,51,48,ANAT&PHY,337,Human Anatomy,557
+Fall 2025,52,49,COMP SCI,540,Introduction to Artificial Intelligence,554
+Fall 2025,53,50,ACCT I S,100,Introductory Financial Accounting,541
+Fall 2025,54,51,STAT,371,Introductory Applied Statistics for the Life Sciences,530
+Fall 2025,55,52,GEN BUS,301,Business Law,526
+Fall 2025,56,53,ECON,301,Intermediate Microeconomic Theory,515
+Fall 2025,57,54,COMP SCI,200,Programming I,510
+Fall 2025,58,55,L I S,461,Data and Algorithms: Ethics and Policy,503
+Fall 2025,59,56,CNSR SCI,111,Financial Life Skills,499
+Fall 2025,60,57,MATH,114,Precalculus,481
+Fall 2025,61,58,ENGL,177,Literature and Popular Culture,478
+Fall 2025,62,59,COMP SCI,320,Data Science Programming II,474
+Fall 2025,63,60,ENTOM; NUTR SCI,203,Introduction to Global Health,473
+Fall 2025,64,61,COMP SCI,577,Introduction to Algorithms,463
+Fall 2025,65,61,GEN BUS,307,Business Analytics II,463
+Fall 2025,66,63,INTEREGR,397,Engineering Communication,457
+Fall 2025,67,64,ANTHRO,105,Principles of Biological Anthropology,449
+Fall 2025,68,65,GEN BUS,306,Business Analytics I,445
+Fall 2025,69,66,ACCT I S,211,Introductory Managerial Accounting,438
+Fall 2025,70,67,ENGL,169,Modern American Literature,428
+Fall 2025,71,67,STAT,301,Introduction to Statistical Methods,428
+Fall 2025,72,69,ECON,310,Statistics: Measurement in Economics,426
+Fall 2025,73,70,ENTOM; ENVIR ST,205,"Our Planet, Our Health",425
+Fall 2025,74,70,MUSIC,102,Jazz in 20th-Century America,425
+Fall 2025,75,72,STAT,340,Data Science Modeling II,424
+Fall 2025,76,72,INTEREGR,150,Directed Studies in Engineering Foundation Courses,424
+Fall 2025,77,74,COUN PSY,115,Human Resources Development: Educational Effectiveness,423
+Fall 2025,78,75,GEN&WS,103,"Gender, Women, Bodies, and Health",417
+Fall 2025,79,76,STAT,324,Introduction to Statistics for Science and Engineering,413
+Fall 2025,80,77,M H R,322,Introduction to Entrepreneurship,412
+Fall 2025,81,78,ACCT I S,300,Accounting Principles,407
+Fall 2025,82,79,L I S,202,Informational Divides and Differences in a Multicultural Society,403
+Fall 2025,83,80,CNSR SCI,175,Introduction to Consumer Finance,400
+Fall 2025,84,81,OTM,300,Operations and Supply Chain Management,399
+Fall 2025,85,82,INTER-HE,202,SoHE Career & Leadership Development,398
+Fall 2025,86,83,E M A,303,Mechanics of Materials,396
+Fall 2025,87,84,PHILOS,101,Introduction to Philosophy,389
+Fall 2025,88,85,HISTORY,201,The Historian's Craft,388
+Fall 2025,89,86,PSYCH,405,Adult Psychopathology,386
+Fall 2025,90,87,CHEM,344,Introductory Organic Chemistry Laboratory,382
+Fall 2025,91,87,PHYSICS,104,General Physics,382
+Fall 2025,92,89,MICROBIO,101,General Microbiology,380
+Fall 2025,93,90,ENGL; THEATRE,120,Introduction to Theatre and Dramatic Literature,376
+Fall 2025,94,91,GENETICS,133,Genetics in the News,375
+Fall 2025,95,91,AMER IND,100,Introduction to American Indian Studies,375
+Fall 2025,96,93,LEGAL ST; SOC,131,Criminal Justice in America,374
+Fall 2025,97,94,ECON,302,Intermediate Macroeconomic Theory,366
+Fall 2025,98,95,POLI SCI,140,Introduction to International Relations,362
+Fall 2025,99,96,GEOSCI,100,Introductory Geology: How the Earth Works,361
+Fall 2025,100,97,CHEM,990,Research,360
+Fall 2025,101,98,ACCT I S,301,Financial Reporting I,357
+Fall 2025,102,99,COMP SCI,537,Introduction to Operating Systems,354
+Fall 2025,103,100,PSYCH; ZOOLOGY,523,Neurobiology,349
+Fall 2025,104,,,,,
+Fall 2025,105,,,,,
+Fall 2025,106,,,,,
+Fall 2025,107,,,,,
+Fall 2025,109,,,,,
+Spring 2026,1,The 100 Largest Courses in Spring 2026,,,,
+Spring 2026,2,Sorted in Descending Order by Total Enrollment,,,,
+Spring 2026,3,Rank,Subject Name,Course Number,Course Title,Enrollment
+Spring 2026,4,1,MUSIC,113,Music in Performance,1861
+Spring 2026,5,2,CHEM,104,General Chemistry II,1553
+Spring 2026,6,3,BIOLOGY; BOTANY; ZOOLOGY,152,Introductory Biology,1169
+Spring 2026,7,4,ENGL,100,Introduction to College Composition,1026
+Spring 2026,8,5,CHEM,345,Organic Chemistry II,999
+Spring 2026,9,6,ECON,101,Principles of Microeconomics,959
+Spring 2026,10,7,NUTR SCI,132,Nutrition Today,956
+Spring 2026,11,8,CHEM,343,Organic Chemistry I,944
+Spring 2026,12,9,MATH,234,Calculus--Functions of Several Variables,904
+Spring 2026,13,10,MATH,222,Calculus and Analytic Geometry 2,901
+Spring 2026,14,11,ANTHRO,104,Cultural Anthropology and Human Diversity,898
+Spring 2026,15,12,MATH,320,Linear Algebra and Differential Equations,818
+Spring 2026,16,13,GEN BUS,106,Foundational Skills for Business Analysis,807
+Spring 2026,17,14,CHEM,103,General Chemistry I,796
+Spring 2026,18,15,COMP SCI,220,Data Science Programming I,778
+Spring 2026,19,16,E M A,201,Statics,765
+Spring 2026,20,17,ECON,102,Principles of Macroeconomics,739
+Spring 2026,21,18,BIOCHEM,501,Introduction to Biochemistry,727
+Spring 2026,22,19,PSYCH,202,Introduction to Psychology,726
+Spring 2026,23,20,BIOCHEM,104,Molecules to Life and the Nature of Science,701
+Spring 2026,24,21,COMP SCI; E C E,354,Machine Organization and Programming,659
+Spring 2026,25,22,STAT,240,Data Science Modeling I,644
+Spring 2026,26,23,MATH,221,Calculus and Analytic Geometry 1,642
+Spring 2026,27,24,GEN BUS,360,Workplace Writing and Communication,640
+Spring 2026,28,25,COMP SCI; E C E,252,Introduction to Computer Engineering,619
+Spring 2026,29,26,A A E; ECON; REAL EST; URB R PL,306,The Real Estate Process,606
+Spring 2026,30,26,CHEM,344,Introductory Organic Chemistry Laboratory,606
+Spring 2026,31,28,PHYSICS,104,General Physics,585
+Spring 2026,32,29,MATH,112,College Algebra,565
+Spring 2026,33,30,ECON; FINANCE,300,Introduction to Finance,553
+Spring 2026,34,31,STAT,371,Introductory Applied Statistics for the Life Sciences,551
+Spring 2026,35,32,COMP SCI,639,Undergraduate Elective Topics in Computing,550
+Spring 2026,36,33,COMP SCI,577,Introduction to Algorithms,537
+Spring 2026,37,34,ART,100,Introduction to Art,533
+Spring 2026,38,34,ACCT I S,100,Introductory Financial Accounting,533
+Spring 2026,39,36,MATH,340,Elementary Matrix and Linear Algebra,527
+Spring 2026,40,37,COMP SCI,300,Programming II,522
+Spring 2026,41,38,GEN BUS,301,Business Law,521
+Spring 2026,42,39,BIOLOGY; ZOOLOGY,101,Animal Biology,517
+Spring 2026,43,40,INTER-LS,145,How to Succeed in College,516
+Spring 2026,44,41,COMP SCI,320,Data Science Programming II,506
+Spring 2026,45,42,COMP SCI,540,Introduction to Artificial Intelligence,503
+Spring 2026,46,43,COMP SCI,400,Programming III,502
+Spring 2026,47,44,M H R,300,Managing Organizations,499
+Spring 2026,48,45,CNSR SCI,111,Financial Life Skills,498
+Spring 2026,49,46,PHYSICS,202,General Physics,495
+Spring 2026,50,47,GEN BUS,306,Business Analytics I,492
+Spring 2026,51,48,ANAT&PHY,335,Physiology,488
+Spring 2026,52,49,GEN&WS,103,"Gender, Women, Bodies, and Health",482
+Spring 2026,53,49,PHYSICS,201,General Physics,482
+Spring 2026,54,49,MARKETNG,300,Marketing Management,482
+Spring 2026,55,52,PHYSICS,103,General Physics,477
+Spring 2026,56,52,PSYCH,454,Behavioral Neuroscience,477
+Spring 2026,57,54,GEOG,170,Our Digital Globe: An Overview of GIScience and its Technology,462
+Spring 2026,58,54,OTM,300,Operations and Supply Chain Management,462
+Spring 2026,59,56,STAT,340,Data Science Modeling II,458
+Spring 2026,60,57,SOC,134,Sociology of Race & Ethnicity in the United States,455
+Spring 2026,61,58,BIOLOGY; BOTANY; ZOOLOGY,151,Introductory Biology,454
+Spring 2026,62,59,GEN BUS,311,Fundamentals of Management and Marketing for Non-Business Majors,450
+Spring 2026,63,60,GEOSCI,100,Introductory Geology: How the Earth Works,447
+Spring 2026,64,61,INTEREGR,397,Engineering Communication,443
+Spring 2026,65,62,COMP SCI; MATH,240,Introduction to Discrete Mathematics,435
+Spring 2026,66,63,GEN BUS,307,Business Analytics II,426
+Spring 2026,67,64,STAT,301,Introduction to Statistical Methods,421
+Spring 2026,68,65,MATH,211,Survey of Calculus 1,419
+Spring 2026,69,66,INTER-HE,202,SoHE Career & Leadership Development,416
+Spring 2026,70,67,COM ARTS,100,Introduction to Speech Composition,413
+Spring 2026,71,68,ACCT I S,211,Introductory Managerial Accounting,404
+Spring 2026,72,69,CNSR SCI,175,Introduction to Consumer Finance,399
+Spring 2026,73,70,INTEREGR,150,Directed Studies in Engineering Foundation Courses,392
+Spring 2026,74,71,ACCT I S,300,Accounting Principles,386
+Spring 2026,75,72,ANAT&PHY,337,Human Anatomy,385
+Spring 2026,76,73,ENGL; ENVIR ST,153,Literature and the Environment,382
+Spring 2026,77,74,COMP SCI,544,Introduction to Big Data Systems,378
+Spring 2026,78,75,STAT,324,Introduction to Statistics for Science and Engineering,373
+Spring 2026,79,76,ENGL; THEATRE,120,Introduction to Theatre and Dramatic Literature,369
+Spring 2026,80,77,E M A,303,Mechanics of Materials,365
+Spring 2026,81,78,HISTORY,201,The Historian's Craft,364
+Spring 2026,82,79,MICROBIO,101,General Microbiology,363
+Spring 2026,83,80,PSYCH,210,Basic Statistics for Psychology,357
+Spring 2026,84,81,GEN BUS,250,Sustainable Capitalism,350
+Spring 2026,85,82,GEN BUS,310,Fundamentals of Accounting and Finance for Non-Business Majors,343
+Spring 2026,86,83,ECON,301,Intermediate Microeconomic Theory,342
+Spring 2026,87,84,ECON,310,Statistics: Measurement in Economics,340
+Spring 2026,88,84,GEOG,340,World Regions in Global Context,340
+Spring 2026,89,86,CHEM,990,Research,335
+Spring 2026,90,87,MICROBIO,100,The Microbial World,333
+Spring 2026,91,88,MICROBIO,345,Introduction to Disease Biology,331
+Spring 2026,92,89,NURSING; S&A PHM; SOC WORK,105,Health Care Systems: Interdisciplinary Approach,329
+Spring 2026,93,90,GENETICS,133,Genetics in the News,328
+Spring 2026,94,91,MUSIC,102,Jazz in 20th-Century America,326
+Spring 2026,95,92,E M A,202,Dynamics,324
+Spring 2026,96,93,ED PSYCH,301,How People Learn,323
+Spring 2026,97,94,L I S,461,Data and Algorithms: Ethics and Policy,322
+Spring 2026,98,95,COUN PSY,115,Human Resources Development: Educational Effectiveness,320
+Spring 2026,99,96,M E,231,Geometric Modeling for Design and Manufacturing,316
+Spring 2026,100,97,COMP SCI,564,Database Management Systems: Design and Implementation,312
+Spring 2026,101,98,L I S,202,Informational Divides and Differences in a Multicultural Society,310
+Spring 2026,102,99,ECON,302,Intermediate Macroeconomic Theory,309
+Spring 2026,103,100,COMP SCI,537,Introduction to Operating Systems,303
+Spring 2026,104,,,,,
+Spring 2026,105,,,,,
+Spring 2026,106,,,,,
+Fall 2025 and Spring 2026,1,The 100 Largest Courses in Fall 2025 and Spring 2026 Combined,,,,
+Fall 2025 and Spring 2026,2,Sorted in Descending Order by Total Enrollment,,,,
+Fall 2025 and Spring 2026,3,Rank,Subject Name,Course Number,Course Title,Enrollment
+Fall 2025 and Spring 2026,4,1,MUSIC,113,Music in Performance,3483
+Fall 2025 and Spring 2026,5,2,CHEM,103,General Chemistry I,3151
+Fall 2025 and Spring 2026,6,3,ECON,101,Principles of Microeconomics,2411
+Fall 2025 and Spring 2026,7,4,PSYCH,202,Introduction to Psychology,2394
+Fall 2025 and Spring 2026,8,5,ENGL,100,Introduction to College Composition,2278
+Fall 2025 and Spring 2026,9,6,MATH,234,Calculus--Functions of Several Variables,2256
+Fall 2025 and Spring 2026,10,7,CHEM,104,General Chemistry II,2254
+Fall 2025 and Spring 2026,11,8,MATH,222,Calculus and Analytic Geometry 2,2241
+Fall 2025 and Spring 2026,12,9,CHEM,343,Organic Chemistry I,2140
+Fall 2025 and Spring 2026,13,10,GEN BUS,106,Foundational Skills for Business Analysis,2068
+Fall 2025 and Spring 2026,14,11,MATH,221,Calculus and Analytic Geometry 1,1939
+Fall 2025 and Spring 2026,15,12,NUTR SCI,132,Nutrition Today,1863
+Fall 2025 and Spring 2026,16,13,ANTHRO,104,Cultural Anthropology and Human Diversity,1831
+Fall 2025 and Spring 2026,17,14,BIOLOGY; BOTANY; ZOOLOGY,152,Introductory Biology,1786
+Fall 2025 and Spring 2026,18,15,COMP SCI,220,Data Science Programming I,1712
+Fall 2025 and Spring 2026,19,16,CHEM,345,Organic Chemistry II,1637
+Fall 2025 and Spring 2026,20,17,BIOCHEM,501,Introduction to Biochemistry,1519
+Fall 2025 and Spring 2026,21,18,MATH,112,College Algebra,1516
+Fall 2025 and Spring 2026,22,19,MATH,320,Linear Algebra and Differential Equations,1450
+Fall 2025 and Spring 2026,23,20,BIOCHEM,104,Molecules to Life and the Nature of Science,1441
+Fall 2025 and Spring 2026,24,21,STAT,240,Data Science Modeling I,1422
+Fall 2025 and Spring 2026,25,22,BIOLOGY; BOTANY; ZOOLOGY,151,Introductory Biology,1368
+Fall 2025 and Spring 2026,26,23,ECON,102,Principles of Macroeconomics,1322
+Fall 2025 and Spring 2026,27,23,BIOLOGY; ZOOLOGY,101,Animal Biology,1322
+Fall 2025 and Spring 2026,28,25,GEN BUS,360,Workplace Writing and Communication,1278
+Fall 2025 and Spring 2026,29,26,COMP SCI; E C E,354,Machine Organization and Programming,1263
+Fall 2025 and Spring 2026,30,27,COM ARTS,100,Introduction to Speech Composition,1248
+Fall 2025 and Spring 2026,31,28,MARKETNG,300,Marketing Management,1241
+Fall 2025 and Spring 2026,32,29,MATH,340,Elementary Matrix and Linear Algebra,1233
+Fall 2025 and Spring 2026,33,30,COMP SCI; E C E,252,Introduction to Computer Engineering,1213
+Fall 2025 and Spring 2026,34,31,SOC,134,Sociology of Race & Ethnicity in the United States,1209
+Fall 2025 and Spring 2026,35,32,PHYSICS,103,General Physics,1194
+Fall 2025 and Spring 2026,36,33,ECON; FINANCE,300,Introduction to Finance,1185
+Fall 2025 and Spring 2026,37,34,A A E; ECON; REAL EST; URB R PL,306,The Real Estate Process,1172
+Fall 2025 and Spring 2026,38,35,M H R,300,Managing Organizations,1167
+Fall 2025 and Spring 2026,39,36,ART,100,Introduction to Art,1118
+Fall 2025 and Spring 2026,40,37,E M A,201,Statics,1113
+Fall 2025 and Spring 2026,41,38,GEN BUS,110,Personal and Professional Foundations in Business,1098
+Fall 2025 and Spring 2026,42,39,COMP SCI,300,Programming II,1097
+Fall 2025 and Spring 2026,43,40,COMP SCI,400,Programming III,1096
+Fall 2025 and Spring 2026,44,41,ANAT&PHY,335,Physiology,1081
+Fall 2025 and Spring 2026,45,41,STAT,371,Introductory Applied Statistics for the Life Sciences,1081
+Fall 2025 and Spring 2026,46,43,PHYSICS,202,General Physics,1075
+Fall 2025 and Spring 2026,47,44,ACCT I S,100,Introductory Financial Accounting,1074
+Fall 2025 and Spring 2026,48,45,COMP SCI,540,Introduction to Artificial Intelligence,1057
+Fall 2025 and Spring 2026,49,46,GEN BUS,301,Business Law,1047
+Fall 2025 and Spring 2026,50,47,MATH,211,Survey of Calculus 1,1022
+Fall 2025 and Spring 2026,51,48,COMP SCI; MATH,240,Introduction to Discrete Mathematics,1019
+Fall 2025 and Spring 2026,52,49,COMP SCI,577,Introduction to Algorithms,1000
+Fall 2025 and Spring 2026,53,50,CNSR SCI,111,Financial Life Skills,997
+Fall 2025 and Spring 2026,54,51,CHEM,344,Introductory Organic Chemistry Laboratory,988
+Fall 2025 and Spring 2026,55,52,COMP SCI,320,Data Science Programming II,980
+Fall 2025 and Spring 2026,56,52,COMP SCI,544,Introduction to Big Data Systems,980
+Fall 2025 and Spring 2026,57,54,PHYSICS,104,General Physics,967
+Fall 2025 and Spring 2026,58,55,ANAT&PHY,337,Human Anatomy,942
+Fall 2025 and Spring 2026,59,56,GEN BUS,306,Business Analytics I,937
+Fall 2025 and Spring 2026,60,57,INTEREGR,397,Engineering Communication,900
+Fall 2025 and Spring 2026,61,58,GEN&WS,103,"Gender, Women, Bodies, and Health",899
+Fall 2025 and Spring 2026,62,59,GEN BUS,307,Business Analytics II,889
+Fall 2025 and Spring 2026,63,60,STAT,340,Data Science Modeling II,882
+Fall 2025 and Spring 2026,64,61,INTER-LS,145,How to Succeed in College,862
+Fall 2025 and Spring 2026,65,62,OTM,300,Operations and Supply Chain Management,861
+Fall 2025 and Spring 2026,66,63,CHEM,109,Advanced General Chemistry,859
+Fall 2025 and Spring 2026,67,64,ECON,301,Intermediate Microeconomic Theory,857
+Fall 2025 and Spring 2026,68,65,STAT,301,Introduction to Statistical Methods,849
+Fall 2025 and Spring 2026,69,66,ACCT I S,211,Introductory Managerial Accounting,842
+Fall 2025 and Spring 2026,70,67,L I S,461,Data and Algorithms: Ethics and Policy,825
+Fall 2025 and Spring 2026,71,68,INTEREGR,150,Directed Studies in Engineering Foundation Courses,816
+Fall 2025 and Spring 2026,72,69,INTER-HE,202,SoHE Career & Leadership Development,814
+Fall 2025 and Spring 2026,73,70,GEOSCI,100,Introductory Geology: How the Earth Works,808
+Fall 2025 and Spring 2026,74,71,MATH,96,Preparatory Algebra,803
+Fall 2025 and Spring 2026,75,72,CNSR SCI,175,Introduction to Consumer Finance,799
+Fall 2025 and Spring 2026,76,73,ACCT I S,300,Accounting Principles,793
+Fall 2025 and Spring 2026,77,74,STAT,324,Introduction to Statistics for Science and Engineering,786
+Fall 2025 and Spring 2026,78,75,GEN BUS,311,Fundamentals of Management and Marketing for Non-Business Majors,776
+Fall 2025 and Spring 2026,79,76,ECON,310,Statistics: Measurement in Economics,766
+Fall 2025 and Spring 2026,80,77,E M A,303,Mechanics of Materials,761
+Fall 2025 and Spring 2026,81,78,HISTORY,201,The Historian's Craft,752
+Fall 2025 and Spring 2026,82,79,MUSIC,102,Jazz in 20th-Century America,751
+Fall 2025 and Spring 2026,83,80,ENGL; THEATRE,120,Introduction to Theatre and Dramatic Literature,745
+Fall 2025 and Spring 2026,84,81,MICROBIO,101,General Microbiology,743
+Fall 2025 and Spring 2026,85,81,COUN PSY,115,Human Resources Development: Educational Effectiveness,743
+Fall 2025 and Spring 2026,86,83,ANTHRO,105,Principles of Biological Anthropology,742
+Fall 2025 and Spring 2026,87,84,GEOG,170,Our Digital Globe: An Overview of GIScience and its Technology,735
+Fall 2025 and Spring 2026,88,85,L I S,202,Informational Divides and Differences in a Multicultural Society,713
+Fall 2025 and Spring 2026,89,86,GENETICS,133,Genetics in the News,703
+Fall 2025 and Spring 2026,90,87,PSYCH,210,Basic Statistics for Psychology,702
+Fall 2025 and Spring 2026,91,88,ENGL,169,Modern American Literature,699
+Fall 2025 and Spring 2026,92,88,M H R,322,Introduction to Entrepreneurship,699
+Fall 2025 and Spring 2026,93,90,CHEM,990,Research,695
+Fall 2025 and Spring 2026,94,91,PSYCH,405,Adult Psychopathology,683
+Fall 2025 and Spring 2026,95,92,ECON,302,Intermediate Macroeconomic Theory,675
+Fall 2025 and Spring 2026,96,93,ED PSYCH,301,How People Learn,662
+Fall 2025 and Spring 2026,97,94,COMP SCI,537,Introduction to Operating Systems,657
+Fall 2025 and Spring 2026,98,94,PHILOS,101,Introduction to Philosophy,657
+Fall 2025 and Spring 2026,99,94,COMP SCI,200,Programming I,657
+Fall 2025 and Spring 2026,100,97,AMER IND,100,Introduction to American Indian Studies,656
+Fall 2025 and Spring 2026,101,98,PHYSICS,201,General Physics,651
+Fall 2025 and Spring 2026,102,99,GEOG,340,World Regions in Global Context,645
+Fall 2025 and Spring 2026,103,99,ENGL,177,Literature and Popular Culture,645
+Fall 2025 and Spring 2026,104,,,,,
+Fall 2025 and Spring 2026,105,,,,,
+Fall 2025 and Spring 2026,106,,,,,
+Note,1,Notes:,,,,
+Note,2,"1. Enrollments are ""as of"" the 10th day of class each semester, the official university census date.",,,,
+Note,3,"2. Data are provided for fall, spring, and both semesters combined.",,,,
+Note,4,"Data, Academic Planning & Institutional research, dwf",,,,
+Note,5,May 2026,,,,

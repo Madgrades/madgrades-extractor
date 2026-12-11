@@ -1,7 +1,7 @@
-code,title,credits_min,credits_max,description,requisites,requisite_status,repeatable,last_taught,last_taught_term,sections,page,learning_outcomes
-CBE 990,THESIS-RESEARCH,1,12,,Consent of instructor,full,"Yes, unlimited number of completions",Summer 2025,1256,CBE,438,
-CBE 999,ADVANCED INDEPENDENT STUDIES,1,6,,Consent of instructor,full,"Yes, unlimited number of completions",Spring 1997,974,CBE,438,
-CHEM 101,GENERAL CHEMISTRY I LABORATORY,1,1,"Stoichiometry and the mole concept, chemical reactions, thermochemistry, electronic structure of atoms, periodic properties, chemical bonding, intermolecular forces, and the behavior of gases, liquids and solids. Equivalent to laboratory-only part of CHEM 103. Provides a mechanism for awarding credit for experiences with no lecture component. The combination of CHEM 101 and CHEM 105 is equivalent to CHEM 103.",Consent of instructor,full,No,Spring 2025,1254,CHEM,438,"1. Conduct, modify, and analyze experiments
+code,title,credits_min,credits_max,description,requisites,requisite_status,repeatable,last_taught,last_taught_term,sections,page,column,learning_outcomes
+CBE 990,THESIS-RESEARCH,1,12,,Consent of instructor,full,"Yes, unlimited number of completions",Summer 2025,1256,CBE,438,1,
+CBE 999,ADVANCED INDEPENDENT STUDIES,1,6,,Consent of instructor,full,"Yes, unlimited number of completions",Spring 1997,974,CBE,438,1,
+CHEM 101,GENERAL CHEMISTRY I LABORATORY,1,1,"Stoichiometry and the mole concept, chemical reactions, thermochemistry, electronic structure of atoms, periodic properties, chemical bonding, intermolecular forces, and the behavior of gases, liquids and solids. Equivalent to laboratory-only part of CHEM 103. Provides a mechanism for awarding credit for experiences with no lecture component. The combination of CHEM 101 and CHEM 105 is equivalent to CHEM 103.",Consent of instructor,full,No,Spring 2025,1254,CHEM,438,1,"1. Conduct, modify, and analyze experiments
 in the laboratory pertaining to stoichiometry, thermochemistry, and
 spectroscopy while developing fundamental safety, measurement, and
 sample isolation techniques.
@@ -9,7 +9,7 @@ Audience: Undergraduate
 2. Articulate the rationale behind experimental results in verbal
 communications and written assessments.
 Audience: Undergraduate"
-CHEM 102,GENERAL CHEMISTRY II LABORATORY,1,1,"Principles and applications of chemical equilibrium, electrochemistry, thermodynamics, kinetics, organic chemistry and other topics that may include nuclear chemistry, biological chemistry and coordination chemistry. Equivalent to laboratory-only part of CHEM 104. Provides a mechanism for awarding credit for experiences with no lecture component. The combination of CHEM 102 and CHEM 106 is equivalent to CHEM 104.",Consent of instructor,full,No,Spring 2025,1254,CHEM,438,"1. Conduct, modify, and analyze experiments in
+CHEM 102,GENERAL CHEMISTRY II LABORATORY,1,1,"Principles and applications of chemical equilibrium, electrochemistry, thermodynamics, kinetics, organic chemistry and other topics that may include nuclear chemistry, biological chemistry and coordination chemistry. Equivalent to laboratory-only part of CHEM 104. Provides a mechanism for awarding credit for experiences with no lecture component. The combination of CHEM 102 and CHEM 106 is equivalent to CHEM 104.",Consent of instructor,full,No,Spring 2025,1254,CHEM,438,2,"1. Conduct, modify, and analyze experiments in
 the chemistry laboratory pertaining to relevant course concepts (e.g.,
 simple organic synthesis, reaction kinetics, acid/base chemistry, and
 electrochemistry) while continuing to develop safety, measurement, and

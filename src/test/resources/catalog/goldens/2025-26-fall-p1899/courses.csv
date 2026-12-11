@@ -1,5 +1,5 @@
-code,title,credits_min,credits_max,description,requisites,requisite_status,repeatable,last_taught,last_taught_term,sections,page,learning_outcomes
-MATH 567,MODERN NUMBER THEORY,3,3,"A course in number theory covering fundamentals and modern applications in topics of recent interest: Modular arithmetic, quadratic reciprocity, arithmetic functions, zeta function, Diophantine equations, transcendental numbers, Roth's theorem, continued fractions, and the circle method. Optional material from probability including random matrix theory.",MATH 541 or graduate/professional standing or member of the Pre-Masters Mathematics (Visiting International) Program,full,No,Spring 2025,1254,MATH,1899,"1. Recall and state the formal definitions of the
+code,title,credits_min,credits_max,description,requisites,requisite_status,repeatable,last_taught,last_taught_term,sections,page,column,learning_outcomes
+MATH 567,MODERN NUMBER THEORY,3,3,"A course in number theory covering fundamentals and modern applications in topics of recent interest: Modular arithmetic, quadratic reciprocity, arithmetic functions, zeta function, Diophantine equations, transcendental numbers, Roth's theorem, continued fractions, and the circle method. Optional material from probability including random matrix theory.",MATH 541 or graduate/professional standing or member of the Pre-Masters Mathematics (Visiting International) Program,full,No,Spring 2025,1254,MATH,1899,1,"1. Recall and state the formal definitions of the
 mathematical objects and their properties used in the field of Number
 Theory (e.g., congruence, quadratic residue, arithmetic function, elliptic
 curves, etc.).
@@ -28,7 +28,7 @@ terminology and notation.
 Audience: Both Grad & Undergrad
 7. Identify applications of course content in areas of modern research.
 Audience: Graduate"
-MATH 570,FUNDAMENTALS OF SET THEORY,3,3,"Introduces the basic concepts of Set Theory including: Set-theoretical paradoxes and means of avoiding them, sets, relations, functions, orders and well-orders, proof by transfinite induction and definitions by transfinite recursion, cardinal and ordinal numbers and their arithmetic, construction of the real numbers, the axiom of choice and its consequences.","(MATH 234 and 467) or (MATH 341, 375, 421 or 521) or graduate/professional standing or member of the Pre-Masters Mathematics (Visiting International) Program",full,No,Fall 2022,1232,MATH,1899,"1. Recall and state the formal definitions of the
+MATH 570,FUNDAMENTALS OF SET THEORY,3,3,"Introduces the basic concepts of Set Theory including: Set-theoretical paradoxes and means of avoiding them, sets, relations, functions, orders and well-orders, proof by transfinite induction and definitions by transfinite recursion, cardinal and ordinal numbers and their arithmetic, construction of the real numbers, the axiom of choice and its consequences.","(MATH 234 and 467) or (MATH 341, 375, 421 or 521) or graduate/professional standing or member of the Pre-Masters Mathematics (Visiting International) Program",full,No,Fall 2022,1232,MATH,1899,2,"1. Recall and state the formal definitions of the
 mathematical objects and their properties used in set theory (e.g., sets,
 power sets, cardinality, ordinals, Zermelo-Fraenkel Axiom System etc.).
 Audience: Both Grad & Undergrad

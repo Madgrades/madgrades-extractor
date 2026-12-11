@@ -1,0 +1,8 @@
+code,text,status,tree,exclusions
+B M I/POP HLTH 551,Declared in the Population Health or Epidemiology graduate program; not open to students who have taken STAT/B M I 511 or STAT/B M I 541,partial,"{""type"":""or"",""args"":[{""type"":""program"",""verb"":""declared in"",""names"":[""Population Health"",""Epidemiology graduate program""]},{""type"":""unparsed"",""text"":""not open to students who have taken STAT/B M I 511"",""mentions"":[""STAT 511""]},{""type"":""course"",""code"":""STAT 541"",""printed"":""STAT/B M I 541""}]}",[]
+B M I/POP HLTH 552,None,none,"{""type"":""none""}",[]
+HIST SCI/MED HIST/POP HLTH 553,Junior standing,full,"{""type"":""standing"",""levels"":[""junior""],""only"":false}",[]
+ENVIR ST/POP HLTH 560,Junior standing,full,"{""type"":""standing"",""levels"":[""junior""],""only"":false}",[]
+M M & I/POP HLTH 603,None,none,"{""type"":""none""}",[]
+NUTR SCI/POP HLTH 621,"STAT 301 and NUTR SCI 332, or graduate/professional standing",full,"{""type"":""or"",""args"":[{""type"":""and"",""args"":[{""type"":""course"",""code"":""STAT 301"",""printed"":""STAT 301""},{""type"":""course"",""code"":""NUTR SCI 332"",""printed"":""NUTR SCI 332""}]},{""type"":""standing"",""levels"":[""graduate/professional""],""only"":false}]}",[]
+M&ENVTOX/MEDICINE/ONCOLOGY/PHM SCI/PHMCOL-M/POP HLTH 625,"BIOCHEM 501, PHYSIOL 335, PATH 404 and PHM SCI 401",full,"{""type"":""and"",""args"":[{""type"":""course"",""code"":""BIOCHEM 501"",""printed"":""BIOCHEM 501""},{""type"":""course"",""code"":""PHYSIOL 335"",""printed"":""PHYSIOL 335""},{""type"":""course"",""code"":""PATH 404"",""printed"":""PATH 404""},{""type"":""course"",""code"":""PHM SCI 401"",""printed"":""PHM SCI 401""}]}",[]

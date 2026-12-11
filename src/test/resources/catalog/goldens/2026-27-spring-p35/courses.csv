@@ -1,5 +1,5 @@
-code,title,credits_min,credits_max,description,requisites,requisite_status,repeatable,last_taught,last_taught_term,sections,page,learning_outcomes
-AFRICAN/AFROAMER/ANTHRO/GEOG/HISTORY/POLI SCI/SOC 277,AFRICA: AN INTRODUCTORY SURVEY,4,4,"African society and culture, polity and economy in multidisciplinary perspectives from prehistory and ancient kingdoms through the colonial period to contemporary developments, including modern nationalism, economic development and changing social structure.",None,none,No,Fall 2026,1272,AFROAMER,35,"1. Analyze African society and culture from a
+code,title,credits_min,credits_max,description,requisites,requisite_status,repeatable,last_taught,last_taught_term,sections,page,column,learning_outcomes
+AFRICAN/AFROAMER/ANTHRO/GEOG/HISTORY/POLI SCI/SOC 277,AFRICA: AN INTRODUCTORY SURVEY,4,4,"African society and culture, polity and economy in multidisciplinary perspectives from prehistory and ancient kingdoms through the colonial period to contemporary developments, including modern nationalism, economic development and changing social structure.",None,none,No,Fall 2026,1272,AFROAMER,35,1,"1. Analyze African society and culture from a
 multidisciplinary perspective.
 Audience: Undergraduate
 2. Discuss polity and economy from prehistory and ancient kingdoms
@@ -8,7 +8,7 @@ Audience: Undergraduate
 3. Study contemporary nationalism, economic development and changing
 social structure.
 Audience: Undergraduate"
-AFRICAN/AFROAMER/HISTORY/POLI SCI 297,AFRICAN AND AFRICAN-AMERICAN LINKAGES: AN INTRODUCTION,4,4,"Analysis of retention of African elements in African-American oral, written, and material culture. Social, cultural, and political issues regarding race, self-definition, and self-determination in both Africa and North America will be examined.",None,none,No,Fall 2026,1272,AFROAMER,35,"1. Analyze the retention of African elements in
+AFRICAN/AFROAMER/HISTORY/POLI SCI 297,AFRICAN AND AFRICAN-AMERICAN LINKAGES: AN INTRODUCTION,4,4,"Analysis of retention of African elements in African-American oral, written, and material culture. Social, cultural, and political issues regarding race, self-definition, and self-determination in both Africa and North America will be examined.",None,none,No,Fall 2026,1272,AFROAMER,35,1,"1. Analyze the retention of African elements in
 African-American oral, written, and material culture.
 Audience: Undergraduate
 2. Explore social, cultural, and political issues regarding race in both Africa
@@ -16,7 +16,7 @@ and North America.
 Audience: Undergraduate
 3. Examine self-determination in both Africa and North America.
 Audience: Undergraduate"
-AFROAMER 302,UNDERGRADUATE STUDIES IN AFRO-AMERICAN HISTORY,3,3,In-depth treatment of a key theme in black historical studies.,Sophomore standing,full,"Yes, unlimited number of completions",Fall 2026,1272,AFROAMER,35,"1. Describe the role race has played in the creation
+AFROAMER 302,UNDERGRADUATE STUDIES IN AFRO-AMERICAN HISTORY,3,3,In-depth treatment of a key theme in black historical studies.,Sophomore standing,full,"Yes, unlimited number of completions",Fall 2026,1272,AFROAMER,35,2,"1. Describe the role race has played in the creation
 of contemporary U. S. society.
 Audience: Undergraduate
 2. Assess, interpret and critique important historical information through

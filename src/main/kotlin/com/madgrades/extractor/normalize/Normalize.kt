@@ -54,6 +54,7 @@ fun normalize(input: Path, output: Path): Result {
   }
   written.add(write(Tables.SUBJECTS, null, entities.subjects.rows(), output))
   written.add(write(Tables.INSTRUCTORS, null, entities.instructors.rows(), output))
+  written.addAll(SourceTables.write(input, output))
   return Result(written, errors)
 }
 

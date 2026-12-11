@@ -1,0 +1,12 @@
+code,required_code,kind
+CIV ENGR 497,PHYSICS 202,required
+CIV ENGR 500,CHEM 103,one_of
+CIV ENGR 500,CHEM 104,one_of
+CIV ENGR 500,CHEM 221,one_of
+CIV ENGR 501,CHEM 103,required
+CIV ENGR 502,CHEM 343,one_of
+CIV ENGR/E M A/M E 508,M E 444,one_of
+CIV ENGR/E M A/M E 508,M E 570,one_of
+CIV ENGR/E M A/M E 508,E M A 506,one_of
+CIV ENGR 515,CIV ENGR 315,required
+CIV ENGR 515,STAT 224,required

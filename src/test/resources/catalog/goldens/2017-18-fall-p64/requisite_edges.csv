@@ -1,0 +1,5 @@
+code,required_code,kind
+ANTHRO 302,ANTHRO 105,one_of
+ANTHRO 302,ANTHRO 107,one_of
+ANTHRO 303,ANTHRO 105,one_of
+ANTHRO 303,ANTHRO 107,one_of

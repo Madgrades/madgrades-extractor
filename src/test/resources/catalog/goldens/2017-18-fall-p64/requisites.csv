@@ -1,0 +1,8 @@
+code,text,status,tree,exclusions
+AFROAMER/ANTHRO/C&E SOC/GEOG/HISTORY/LACIS/POLI SCI/SOC/SPANISH 260,None,none,"{""type"":""none""}",[]
+ANTHRO/ART HIST/DS/HISTORY/LAND ARC 264,None,none,"{""type"":""none""}",[]
+AFRICAN/AFROAMER/ANTHRO/GEOG/HISTORY/POLI SCI/SOC 277,None,none,"{""type"":""none""}",[]
+ANTHRO 300,So st or cons inst,unparsed,"{""type"":""or"",""args"":[{""type"":""unparsed"",""text"":""So st"",""mentions"":[]},{""type"":""unparsed"",""text"":""cons inst"",""mentions"":[]}]}",[]
+ANTHRO/LINGUIS 301,Open to Fr.,unparsed,"{""type"":""unparsed"",""text"":""Open to Fr"",""mentions"":[]}",[]
+ANTHRO 302,ANTHRO 105 or 107,full,"{""type"":""or"",""args"":[{""type"":""course"",""code"":""ANTHRO 105"",""printed"":""ANTHRO 105""},{""type"":""course"",""code"":""ANTHRO 107"",""printed"":""ANTHRO 107""}]}",[]
+ANTHRO 303,"ANTHRO 105, 107, or cons inst",partial,"{""type"":""or"",""args"":[{""type"":""course"",""code"":""ANTHRO 105"",""printed"":""ANTHRO 105""},{""type"":""course"",""code"":""ANTHRO 107"",""printed"":""ANTHRO 107""},{""type"":""unparsed"",""text"":""cons inst"",""mentions"":[]}]}",[]

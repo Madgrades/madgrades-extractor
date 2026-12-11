@@ -1,0 +1,51 @@
+page,column,last_page,header,credits,description,requisites,course_designation,repeatable_for_credit,last_taught,learning_outcomes
+665,1,665,COMP SCI/MATH 514 — NUMERICAL ANALYSIS,3 credits.,"Polynomial forms, divided differences. Polynomial interpolation.
+Polynomial approximation: uniform approximation and Chebyshev
+polynomials, least-squares approximation and orthogonal polynomials.
+Numerical differentiation and integration. Splines, B-splines and spline
+approximation. Numerical methods for solving initial and boundary value
+problems for ordinary differential equations.","Requisites: (MATH 320, 340, 341, or 375), (MATH 322, 376, 421, or
+521), and (COMP SCI 200, 220, 300, 310, or 301 prior to Spring 2020, or
+placement into COMP SCI 300); grad/professional standing; member of
+the Pre-Masters Mathematics (Visiting International) Program","Course Designation: Breadth - Natural Science
+Level - Advanced
+L&S Credit - Counts as Liberal Arts and Science credit in L&S
+Grad 50% - Counts toward 50% graduate coursework requirement",Repeatable for Credit: No,Last Taught: Spring 2025,"Learning Outcomes: 1. Recall and state the formal definitions of the
+mathematical objects and their properties used in numerical analysis
+(e.g., Lagrange polynomials, Gibbs phenomenon, Runge phenomenon,
+orthogonal polynomials, recurrence relation, Gaussian quadrature points,
+splines, etc.).
+Audience: Both Grad & Undergrad
+2. Use different techniques of numerical analysis in their appropriate
+settings (e.g., polynomial interpolation, least square approximation,
+discrete Fourier transform, the Golub-Welsch algorithm, fast Fourier
+transform, trapezoidal rule and Simpson's rule, numerical differentiation,
+forward and backward Euler's method, etc.).
+Audience: Both Grad & Undergrad
+3. State the main theoretical results related to the error analysis for
+different methods (e.g., least square error, numerical integration using
+a Riemann sum, the trapezoidal rule, Simpson's rule and Gaussian
+quadratures, (semi-)discrete Fourier transform, forward and backward
+Euler, etc.), and recall the arguments for these theorems and the
+underlying logic of their proofs.
+Audience: Both Grad & Undergrad
+4. Convey arguments in oral and written forms using English and
+appropriate mathematical terminology, notation and grammar.
+Audience: Both Grad & Undergrad
+5. Identify applications of course content in current areas of research.
+Audience: Graduate"
+665,2,665,COMP SCI/DS/I SY E 518 — WEARABLE TECHNOLOGY,3 credits.,"Gives students hands-on experience in building wearable computing
+platforms. Designed for students who have a background in textiles and
+apparel design, computer science, engineering or media arts. By the
+completion of the course students will have fundamental knowledge of
+electronic circuitry, programming, and ""maker skills"".",Requisites: Sophomore standing,"Course Designation: Level - Intermediate
+L&S Credit - Counts as Liberal Arts and Science credit in L&S
+Grad 50% - Counts toward 50% graduate coursework requirement",Repeatable for Credit: No,Last Taught: Fall 2022,
+665,2,665,COMP SCI 520 — INTRODUCTION TO THEORY OF COMPUTING,3 credits.,"Basics about the notion, capabilities, and limitations of computation:
+elements of finite automata and regular languages, computability theory,
+and computational complexity theory. Additional topics include context-
+free grammars and languages, and complexity-theoretic cryptography.","Requisites: (MATH/COMP SCI 240 or STAT/COMP SCI/MATH 475) and
+(COMP SCI 367 or 400), or graduate/professional standing, or declared in
+the Capstone Certificate in Computer Sciences for Professionals","Course Designation: Breadth - Natural Science
+Level - Advanced
+L&S Credit - Counts as Liberal Arts and Science credit in L&S",Repeatable for Credit: No,Last Taught: Spring 2025,

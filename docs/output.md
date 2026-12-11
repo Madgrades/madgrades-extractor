@@ -73,15 +73,34 @@ Column types and descriptions come from [`normalize/Tables.kt`](../src/main/kotl
 
 ## Catalog
 
-`catalog` reads Guide course catalog PDFs, one per edition (a fall edition and its spring update each academic year), and writes a folder per edition, such as `2025-26-fall/`:
+The Guide course catalog has the same three layers. An edition is named by its academic year and its edition number in the PDF archive's manifest, such as `2025-26.1` for the fall catalog and `2025-26.2` for its spring update, and the PDF must be named so (`2025-26.1.pdf`).
 
-- `courses.csv`: one row per course. A cross-listed course prints under each of its subjects and is kept once, keyed by `code`, its listings sorted and joined with `/` plus its number (`COMP SCI/E C E 354`). Columns: `title`, `credits_min`, `credits_max`, `description`, `requisites` (the text as printed), `requisite_status` (`full`, `partial`, `unparsed` or `none`), `repeatable`, `last_taught`, `last_taught_term` (its term code), `sections` (the subjects it printed under), `page` and `learning_outcomes`.
+**Raw.** `catalog` reads each courses PDF and writes only its raw layer, `<edition>/`, interpreting nothing:
+
+- `entries.csv`: one row per printed entry, in reading order: `page` and `column` of its header (1 left, 2 right, 0 full width), `last_page`, `header` (the header line and any wrapped title lines), `credits` (the credits line), `description`, and each labelled field with its label, as printed: `requisites`, `course_designation`, `repeatable_for_credit`, `last_taught` and `learning_outcomes` (whose outcomes each end with their `Audience:` line). Lines are separated by newlines; a field the entry doesn't print is empty.
+- `toc.csv`: the table of contents' subject lines, with their page.
+
+Two columns are read in order by splitting each page at the empty band near its middle, after dropping the running header. A header wrapped at its dash or inside its listings is joined back into one line. A run fails when a line looks like a course header but doesn't parse, a labelled field appears twice in an entry, or an entry has no credits line.
+
+**Clean.** `clean`, given a raw directory with a `guide-catalog/` folder, reads only those raw files and writes `guide-catalog/<edition>/`:
+
+- `courses.csv`: one row per course. A cross-listed course prints under each of its subjects and is kept once, keyed by `code`, its listings sorted and joined with `/` plus its number (`COMP SCI/E C E 354`). Columns: `title`, `credits_min`, `credits_max`, `description`, `requisites` (the text as printed), `requisite_status` (`full`, `partial`, `unparsed` or `none`), `repeatable`, `last_taught`, `last_taught_term` (its term code), `sections` (the subjects it printed under), `page`, `column` and `learning_outcomes`.
 - `listings.csv`: `code`, `subject`, `number`, one row per listing.
 - `designations.csv`: `code`, `category`, `value`, `designation_code` (`QR-A`, `COMM-B`, `H`, breadth letters such as `H|S` for "either", `FL-2`, `ETHNIC`, a level) and `section_specific`, true for designations that apply only to some sections, such as Honors Optional.
 - `requisites.jsonl`: one object per course with requisites: `code`, `text`, `status`, `tree` (an AND/OR tree of courses, standing, consent, programs, placement, general education, credits and unread text), `exclusions` (courses whose credit bars enrollment) and `edges` (each course the tree needs: `required`, `one_of` or `concurrent`).
+- `requisites.csv`: the same requisites as rows, `tree` and `exclusions` as JSON: `code`, `text`, `status`, `tree`, `exclusions`.
+- `requisite_edges.csv`: the same edges as rows: `code`, `required_code`, `kind`.
 
-Two columns are read in order by splitting each page at the empty band near its middle, after dropping the running header. A run fails when a line looks like a course header but doesn't parse, a labelled field appears twice in an entry, or a field has the wrong shape (Last Taught that isn't a term, which is text from the next entry). `coverage.md` lists, per edition, how many requisites were read, the commonest unread phrases, cross-listed copies that disagree (the fuller copy is kept), subjects whose entry count moved more than 10% since the edition before, and, with `--tables`, subjects Madgrades has no sections for and requisite courses neither in the edition nor ever offered.
+It fails when a field has the wrong shape (Last Taught that isn't a term, which is text from the next entry). `guide-catalog/coverage.md` lists, per edition, how many requisites were read, the commonest unread phrases, cross-listed copies that disagree (the fuller copy is kept), and subjects whose entry count moved more than 10% since the edition before.
+
+**Tables.** `normalize`, given a clean directory with `guide-catalog/`, writes one file per edition of `catalog_course` (`courses.csv` without `last_taught` and `sections`), `catalog_listing`, `catalog_designation`, `catalog_requisite` and `catalog_requisite_edge`. Each row starts with `edition_id` (`guide-catalog:ay:2025-26:1`) and `period_id` (`ay:2025-26`), as docs/DATA-HISTORY.md in madgrades.com defines them.
 
 ## DAPIR top 100
 
-`dapir-top100` reads DAPIR's yearly "100 Largest Courses" workbooks, one per academic year, into `<year>/top100.csv`. Each workbook has three lists: fall, spring, and the two terms combined. Every row keeps that grain: `academic_year`, `scope` (`fall`, `spring` or `combined`), `term_code` (blank for combined), `rank`, `subject_code` (the registrar's numeric code, printed to 2018-19), `subject` as printed (a name to 2018-19, then the abbreviation, joined with `; ` for a cross-listed course), `course_number`, `title` and `enrollment`. Before 2012-13 there is no rank column, so rank is the row order. A run fails when a list's title names a term outside its year, a year lacks a list or has two, or a list has fewer than 99 or more than 105 rows.
+DAPIR's yearly "100 Largest Courses" workbooks have the same layers, an edition per workbook named like the catalog's (`2025-26.1.xlsx`).
+
+**Raw.** `dapir-top100` writes `<edition>.csv`: every non-empty row of every sheet as printed, as `sheet`, `row` (its row number) and a column per letter (`A`, `B`, ...).
+
+**Clean.** `clean`, given a raw directory with `dapir-top-100/`, writes `dapir-top-100/<edition>.csv`. Each workbook has three lists: fall, spring, and the two terms combined. Every row keeps that grain: `academic_year`, `scope` (`fall`, `spring` or `combined`), `term_code` (blank for combined), `rank`, `subject_code` (the registrar's numeric code, printed to 2018-19), `subject` as printed (a name to 2018-19, then the abbreviation, joined with `; ` for a cross-listed course), `course_number`, `title` and `enrollment`. Before 2012-13 there is no rank column, so rank is the row order. It fails when a list's title names a term outside its year, a year lacks a list or has two, or a list has fewer than 99 or more than 105 rows.
+
+**Tables.** `normalize` writes `dapir_rank/<edition>.csv`: `edition_id`, `period_id` (`term:1262` for a single term's list, `ay:2025-26` for the combined one), `scope`, `rank`, `subject_code`, `subject`, `course_number`, `title` and `enrollment`.

@@ -1,0 +1,11 @@
+code,required_code,kind
+I SY E 520,I SY E 315,one_of
+I SY E 521,COMP SCI 200,one_of
+I SY E 521,COMP SCI 220,one_of
+I SY E 521,I SY E 323,one_of
+I SY E 521,I SY E 524,one_of
+I SY E 521,I SY E 210,one_of
+I SY E 521,STAT 311,one_of
+I SY E 521,STAT 324,one_of
+I SY E 521,STAT 309,one_of
+I SY E 521,STAT 431,one_of

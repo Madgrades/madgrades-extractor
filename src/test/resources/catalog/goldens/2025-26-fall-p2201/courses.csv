@@ -1,5 +1,5 @@
-code,title,credits_min,credits_max,description,requisites,requisite_status,repeatable,last_taught,last_taught_term,sections,page,learning_outcomes
-NURSING/PHARMACY/PHY ASST/PHY THER/PUBLHLTH 758,INTERPROFESSIONAL PUBLIC HEALTH LEADERSHIP,1,1,"Build skills in collaboration, problem solving, and reflection to approach complex community-based public health problems contribute to becoming a public leader. Explore the six levels of public health leadership through the practices of current and past public health leaders, case studies, and personal experience.",Graduate/professional standing,full,No,Spring 2019,1194,NURSING,2201,"1. Describe the roles and responsibilities of their
+code,title,credits_min,credits_max,description,requisites,requisite_status,repeatable,last_taught,last_taught_term,sections,page,column,learning_outcomes
+NURSING/PHARMACY/PHY ASST/PHY THER/PUBLHLTH 758,INTERPROFESSIONAL PUBLIC HEALTH LEADERSHIP,1,1,"Build skills in collaboration, problem solving, and reflection to approach complex community-based public health problems contribute to becoming a public leader. Explore the six levels of public health leadership through the practices of current and past public health leaders, case studies, and personal experience.",Graduate/professional standing,full,No,Spring 2019,1194,NURSING,2201,1,"1. Describe the roles and responsibilities of their
 profession with all participating health professional students, while
 examining the roles and responsibilities of all other health professions.
 Audience: Graduate
@@ -21,7 +21,7 @@ Audience: Graduate
 7. Elucidate the importance of reflection as a life-long learning and
 leadership tool.
 Audience: Graduate"
-NURSING 761,"HEALTH PROGRAM PLANNING, EVALUATION, AND QUALITY IMPROVEMENT",3,3,"Provides content in theory, concepts, and methods of program planning and evaluation in the context of health care and community health organizations. Provides basic concept related to designing and implementing health services quality improvement projects.",Graduate/professional standing,full,No,Spring 2025,1254,NURSING,2201,"1. Examine the critical elements of quality process
+NURSING 761,"HEALTH PROGRAM PLANNING, EVALUATION, AND QUALITY IMPROVEMENT",3,3,"Provides content in theory, concepts, and methods of program planning and evaluation in the context of health care and community health organizations. Provides basic concept related to designing and implementing health services quality improvement projects.",Graduate/professional standing,full,No,Spring 2025,1254,NURSING,2201,2,"1. Examine the critical elements of quality process
 improvement history, methods, and practice.
 Audience: Graduate
 2. Apply basic quality improvement methodologies to a process in a health
