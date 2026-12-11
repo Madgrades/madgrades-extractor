@@ -49,6 +49,11 @@ object SourceTables {
         listOf("code", "category", "value", "designation_code", "section_specific"),
       ),
       Copy(
+        "catalog_requisite",
+        "requisites.csv",
+        listOf("code", "text", "status", "tree", "exclusions"),
+      ),
+      Copy(
         "catalog_requisite_edge",
         "requisite_edges.csv",
         listOf("code", "required_code", "kind"),

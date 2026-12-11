@@ -37,6 +37,11 @@ class SourceTablesTest {
       "COMP SCI 200,Breadth,Physical Sci.,P,false",
     )
     write(
+      "guide-catalog/2025-26.2/requisites.csv",
+      "code,text,status,tree,exclusions",
+      "COMP SCI 200,MATH 96,full,\"{\"\"type\"\":\"\"course\"\"}\",[]",
+    )
+    write(
       "guide-catalog/2025-26.2/requisite_edges.csv",
       "code,required_code,kind",
       "COMP SCI 200,MATH 96,required",
@@ -50,7 +55,7 @@ class SourceTablesTest {
 
     val written = SourceTables.write(temp.resolve("clean"), temp.resolve("tables"))
 
-    assertThat(written).hasSize(5)
+    assertThat(written).hasSize(6)
     assertThat(read("catalog_course/2025-26.2.csv"))
       .containsExactly(
         "edition_id,period_id,code,title,credits_min,credits_max,description,requisites," +
@@ -59,6 +64,10 @@ class SourceTablesTest {
           "full,No,1262,8,1,",
       )
       .inOrder()
+    assertThat(read("catalog_requisite/2025-26.2.csv"))
+      .contains(
+        "guide-catalog:ay:2025-26:2,ay:2025-26,COMP SCI 200,MATH 96,full,\"{\"\"type\"\":\"\"course\"\"}\",[]"
+      )
     assertThat(read("catalog_requisite_edge/2025-26.2.csv"))
       .contains("guide-catalog:ay:2025-26:2,ay:2025-26,COMP SCI 200,MATH 96,required")
     assertThat(read("dapir_rank/2025-26.1.csv"))

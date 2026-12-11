@@ -1,0 +1,6 @@
+code,text,status,tree,exclusions
+C&E SOC/F&W ECOL/SOC 248,None,none,"{""type"":""none""}",[]
+C&E SOC/HISTORY/POLI SCI/SOC 259,Junior or senior standing only,full,"{""type"":""standing"",""levels"":[""junior"",""senior""],""only"":true}",[]
+AFROAMER/ANTHRO/C&E SOC/GEOG/HISTORY/LACIS/POLI SCI/SOC/SPANISH 260,None,none,"{""type"":""none""}",[]
+C&E SOC 289,Consent of instructor,full,"{""type"":""consent"",""of"":""instructor""}",[]
+C&E SOC 299,Consent of instructor,full,"{""type"":""consent"",""of"":""instructor""}",[]

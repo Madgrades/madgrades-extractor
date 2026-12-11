@@ -88,11 +88,12 @@ Two columns are read in order by splitting each page at the empty band near its 
 - `listings.csv`: `code`, `subject`, `number`, one row per listing.
 - `designations.csv`: `code`, `category`, `value`, `designation_code` (`QR-A`, `COMM-B`, `H`, breadth letters such as `H|S` for "either", `FL-2`, `ETHNIC`, a level) and `section_specific`, true for designations that apply only to some sections, such as Honors Optional.
 - `requisites.jsonl`: one object per course with requisites: `code`, `text`, `status`, `tree` (an AND/OR tree of courses, standing, consent, programs, placement, general education, credits and unread text), `exclusions` (courses whose credit bars enrollment) and `edges` (each course the tree needs: `required`, `one_of` or `concurrent`).
+- `requisites.csv`: the same requisites as rows, `tree` and `exclusions` as JSON: `code`, `text`, `status`, `tree`, `exclusions`.
 - `requisite_edges.csv`: the same edges as rows: `code`, `required_code`, `kind`.
 
 It fails when a field has the wrong shape (Last Taught that isn't a term, which is text from the next entry). `guide-catalog/coverage.md` lists, per edition, how many requisites were read, the commonest unread phrases, cross-listed copies that disagree (the fuller copy is kept), and subjects whose entry count moved more than 10% since the edition before.
 
-**Tables.** `normalize`, given a clean directory with `guide-catalog/`, writes one file per edition of `catalog_course` (`courses.csv` without `last_taught` and `sections`), `catalog_listing`, `catalog_designation` and `catalog_requisite_edge`. Each row starts with `edition_id` (`guide-catalog:ay:2025-26:1`) and `period_id` (`ay:2025-26`), as docs/DATA-HISTORY.md in madgrades.com defines them.
+**Tables.** `normalize`, given a clean directory with `guide-catalog/`, writes one file per edition of `catalog_course` (`courses.csv` without `last_taught` and `sections`), `catalog_listing`, `catalog_designation`, `catalog_requisite` and `catalog_requisite_edge`. Each row starts with `edition_id` (`guide-catalog:ay:2025-26:1`) and `period_id` (`ay:2025-26`), as docs/DATA-HISTORY.md in madgrades.com defines them.
 
 ## DAPIR top 100
 

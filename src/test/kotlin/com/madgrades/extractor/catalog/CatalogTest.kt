@@ -145,6 +145,7 @@ class CatalogTest {
         "designations.csv",
         "listings.csv",
         "requisite_edges.csv",
+        "requisites.csv",
         "requisites.jsonl",
       )
     assertThat(String(Files.readAllBytes(clean.resolve("coverage.md")))).contains("2025-26.1")

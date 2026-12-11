@@ -1,0 +1,5 @@
+code,text,status,tree,exclusions
+ED PSYCH 990,Consent of instructor,full,"{""type"":""consent"",""of"":""instructor""}",[]
+COUN PSY/ED PSYCH/PSYCH/RP & SE 995,Consent of instructor,full,"{""type"":""consent"",""of"":""instructor""}",[]
+ED PSYCH 999,Consent of instructor,full,"{""type"":""consent"",""of"":""instructor""}",[]
+E C E 1,Sophomore standing or member of Engineering Guest Students,full,"{""type"":""or"",""args"":[{""type"":""standing"",""levels"":[""sophomore""],""only"":false},{""type"":""program"",""verb"":""member of"",""names"":[""Engineering Guest Students""]}]}",[]

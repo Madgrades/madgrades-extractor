@@ -1,0 +1,7 @@
+code,text,status,tree,exclusions
+AFROAMER/ANTHRO/C&E SOC/GEOG/HISTORY/LACIS/POLI SCI/SOC/SPANISH 260,None,none,"{""type"":""none""}",[]
+AFROAMER 265,Sophomore standing; not open to special students,full,"{""type"":""or"",""args"":[{""type"":""standing"",""levels"":[""sophomore""],""only"":false},{""type"":""audience"",""text"":""not open to special students""}]}",[]
+AFROAMER/GEN&WS 267,None,none,"{""type"":""none""}",[]
+AFROAMER 270,None,none,"{""type"":""none""}",[]
+AFROAMER 271,None,none,"{""type"":""none""}",[]
+AFROAMER 272,None,none,"{""type"":""none""}",[]

@@ -63,6 +63,7 @@ class CatalogGoldenTest {
         "listings.csv",
         "designations.csv",
         "requisites.jsonl",
+        "requisites.csv",
         "requisite_edges.csv",
         "entries.csv",
         "toc.csv",

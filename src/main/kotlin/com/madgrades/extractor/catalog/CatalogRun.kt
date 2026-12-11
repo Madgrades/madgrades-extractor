@@ -93,6 +93,21 @@ object CatalogRun {
           }
         }
     CsvWriter.write(edges, dir.resolve("requisite_edges.csv").toFile())
+    val requisiteRows =
+      listOf(listOf("code", "text", "status", "tree", "exclusions")) +
+        catalog.courses
+          .filter { it.entry.requisites != null }
+          .map { course ->
+            val parsed = course.requisite
+            listOf(
+              course.entry.code,
+              course.entry.requisites,
+              parsed.status.label,
+              parsed.tree?.toJson(),
+              parsed.exclusions.joinToString(",", "[", "]") { JsonText.quote(it) },
+            )
+          }
+    CsvWriter.write(requisiteRows, dir.resolve("requisites.csv").toFile())
     val requisites =
       catalog.courses.joinToString("") { course ->
         val parsed = course.requisite
