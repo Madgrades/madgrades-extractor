@@ -1,0 +1,10 @@
+code,category,value,designation_code,section_specific
+MATH 567,Breadth,Natural Science,N,false
+MATH 567,Level,Advanced,Advanced,false
+MATH 567,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+MATH 567,Grad 50%,Counts toward 50% graduate coursework requirement,,false
+MATH 567,Honors,Honors Optional (%),%,true
+MATH 570,Breadth,Natural Science,N,false
+MATH 570,Level,Advanced,Advanced,false
+MATH 570,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+MATH 570,Grad 50%,Counts toward 50% graduate coursework requirement,,false

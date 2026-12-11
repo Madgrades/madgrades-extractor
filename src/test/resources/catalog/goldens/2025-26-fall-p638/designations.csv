@@ -1,0 +1,11 @@
+code,category,value,designation_code,section_specific
+C&E SOC/F&W ECOL/SOC 248,Breadth,Social Science,S,false
+C&E SOC/F&W ECOL/SOC 248,Level,Elementary,Elementary,false
+C&E SOC/F&W ECOL/SOC 248,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+C&E SOC/HISTORY/POLI SCI/SOC 259,Breadth,Social Science,S,false
+C&E SOC/HISTORY/POLI SCI/SOC 259,Level,Intermediate,Intermediate,false
+C&E SOC/HISTORY/POLI SCI/SOC 259,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+AFROAMER/ANTHRO/C&E SOC/GEOG/HISTORY/LACIS/POLI SCI/SOC/SPANISH 260,Breadth,Social Science,S,false
+AFROAMER/ANTHRO/C&E SOC/GEOG/HISTORY/LACIS/POLI SCI/SOC/SPANISH 260,Level,Elementary,Elementary,false
+AFROAMER/ANTHRO/C&E SOC/GEOG/HISTORY/LACIS/POLI SCI/SOC/SPANISH 260,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+C&E SOC 289,Honors,Honors Only Courses (H),H,false

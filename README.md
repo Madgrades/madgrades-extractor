@@ -1,6 +1,6 @@
 # madgrades-extractor
 
-Extract structured tabular data from UW–Madison academic PDF reports.
+Extract structured tabular data from UW–Madison academic PDF reports and catalog text documents.
 
 This repository owns the extraction and transformation step between source PDFs and downstream datasets. It handles PDF-specific structure, carries contextual information across pages and sections, applies narrowly scoped cleanup rules, and produces flat records suitable for analysis or further processing.
 
@@ -18,7 +18,7 @@ This tool extracts data from the University of Wisconsin–Madison's [Percentage
 
 This project is responsible for:
 
-* reading UW–Madison academic PDFs
+* reading UW–Madison academic PDFs, including the Guide course catalog, whose entries are text rather than tables
 * identifying records and relevant fields
 * handling page boundaries, repeated headers, section transitions, and other PDF layout quirks
 * carrying contextual values into individual records when necessary
@@ -58,6 +58,8 @@ Extracts tabular data from UW-Madison report PDFs.
   -v, --verbose    Print abnormal-row warnings.
   -V, --version    Print version information and exit.
 ```
+
+The `catalog` subcommand reads Guide catalog courses PDFs (`catalog -o out 2025-26-fall/`) into per-edition tables and a coverage report. [docs/output.md](./docs/output.md#catalog) describes them.
 
 > [!WARNING]
 > Due to Tabula not being thread-safe, as you increase the number of threads, memory requirements go up.

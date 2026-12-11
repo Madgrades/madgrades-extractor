@@ -1,0 +1,33 @@
+code,title,credits_min,credits_max,description,requisites,requisite_status,repeatable,last_taught,last_taught_term,sections,page,learning_outcomes
+I SY E 520,QUALITY ASSURANCE SYSTEMS,3,3,"Introduces engineers to applications of total quality concepts and tools to develop, implement, and maintain an effective quality assurance system in a manufacturing or service organization. Emphasis is on documentation development, team-based improvement strategies, and international quality standards.","Junior standing and I SY E 315, or graduate/professional standing, or member of Engineering Guest Students",full,No,Fall 2024,1252,I SY E,1500,"1. Describe and apply the basic elements of quality
+and environmental management systems, including the requirements and
+certification process of international standards such as ISO 9001 and ISO
+14001 and industry-specific applications of these standards
+Audience: Both Grad & Undergrad
+2. Apply concepts and tools in the development, implementation, and
+maintenance of effective quality and environmental management systems
+in manufacturing and service organizations, including various approaches
+for management system documentation structure
+Audience: Both Grad & Undergrad
+3. Describe and explain strategic and competitive considerations in
+management system implementation and maintenance, including risk-
+based thinking and continual improvement
+Audience: Both Grad & Undergrad
+4. Develop and apply auditing techniques and skills
+Audience: Both Grad & Undergrad
+5. Demonstrate ability to synthesize and apply requirements for quality
+and environmental management considering organizational strategy,
+culture and constraints
+Audience: Graduate"
+I SY E 521,MACHINE LEARNING IN ACTION FOR INDUSTRIAL ENGINEERS,3,3,"Principles, algorithms, and industrial engineering applications of machine learning. Predictive analytics, with a focus on combining data and models to improve decision-making. Methods include: statistics, linear regression, logistic regression, regularization, over-fitting, clustering, classification and regression trees, boosting, bagging, deep learning, and neural networks. Applications areas include: healthcare, transportation, and the public sector.","(COMP SCI 200, 220, or place into COMP SCI 300), (I SY E 323 or I SY E/COMP SCI/E C E 524), and (I SY E 210, STAT 311, 324, STAT/MATH 309, or 431), grad/prof standing, member of Engr Guest Stdnts, or declared in Capstone Cert in AI for Engr Data Analytics",partial,No,Spring 2025,1254,I SY E,1500,"1. Identify problems amenable to machine learning
+and the techniques required to solve those problems (regression vs.
+classification, regularization, bagging vs. boosting, etc.)
+Audience: Both Grad & Undergrad
+2. Apply appropriate analytical models to solve problems and improve
+decision-making using Python
+Audience: Both Grad & Undergrad
+3. Effectively communicate findings through both oral and written formats
+Audience: Both Grad & Undergrad
+4. Demonstrate an understanding of how industrial engineering
+techniques (e.g., optimization) are used to train machine learning models
+Audience: Graduate"

@@ -1,0 +1,17 @@
+code,category,value,designation_code,section_specific
+ASIAN 932,Grad 50%,Counts toward 50% graduate coursework requirement,,false
+ASIAN 951,Grad 50%,Counts toward 50% graduate coursework requirement,,false
+ASIAN 990,Grad 50%,Counts toward 50% graduate coursework requirement,,false
+ASIAN 999,Grad 50%,Counts toward 50% graduate coursework requirement,,false
+ASIALANG 101,Frgn Lang,1st semester language course,FL-1,false
+ASIALANG 101,Level,Elementary,Elementary,false
+ASIALANG 101,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ASIALANG 102,Frgn Lang,2nd semester language course,FL-2,false
+ASIALANG 102,Level,Elementary,Elementary,false
+ASIALANG 102,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ASIALANG 103,Frgn Lang,1st semester language course,FL-1,false
+ASIALANG 103,Level,Elementary,Elementary,false
+ASIALANG 103,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ASIALANG 104,Frgn Lang,2nd semester language course,FL-2,false
+ASIALANG 104,Level,Elementary,Elementary,false
+ASIALANG 104,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false

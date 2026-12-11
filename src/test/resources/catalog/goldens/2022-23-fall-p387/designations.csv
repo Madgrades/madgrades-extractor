@@ -1,0 +1,27 @@
+code,category,value,designation_code,section_specific
+ECON 301,Breadth,Social Science,S,false
+ECON 301,Level,Intermediate,Intermediate,false
+ECON 301,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ECON 302,Breadth,Social Science,S,false
+ECON 302,Level,Intermediate,Intermediate,false
+ECON 302,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ECON/HIST SCI 305,Breadth,Social Science,S,false
+ECON/HIST SCI 305,Level,Intermediate,Intermediate,false
+ECON/HIST SCI 305,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+A A E/ECON/REAL EST/URB R PL 306,Breadth,Social Science,S,false
+A A E/ECON/REAL EST/URB R PL 306,Level,Intermediate,Intermediate,false
+A A E/ECON/REAL EST/URB R PL 306,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ECON 309,Breadth,Social Science,S,false
+ECON 309,Level,Intermediate,Intermediate,false
+ECON 309,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ECON 310,Gen Ed,Quantitative Reasoning Part B,QR-B,false
+ECON 310,Level,Intermediate,Intermediate,false
+ECON 310,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ECON 311,Breadth,Social Science,S,false
+ECON 311,Level,Intermediate,Intermediate,false
+ECON 311,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ECON 311,Honors,Accelerated Honors (!),"!",false
+ECON 312,Breadth,Social Science,S,false
+ECON 312,Level,Intermediate,Intermediate,false
+ECON 312,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ECON 312,Honors,Accelerated Honors (!),"!",false

@@ -1,0 +1,55 @@
+code,title,credits_min,credits_max,description,requisites,requisite_status,repeatable,last_taught,last_taught_term,sections,page,learning_outcomes
+MATH 567,MODERN NUMBER THEORY,3,3,"A course in number theory covering fundamentals and modern applications in topics of recent interest: Modular arithmetic, quadratic reciprocity, arithmetic functions, zeta function, Diophantine equations, transcendental numbers, Roth's theorem, continued fractions, and the circle method. Optional material from probability including random matrix theory.",MATH 541 or graduate/professional standing or member of the Pre-Masters Mathematics (Visiting International) Program,full,No,Spring 2025,1254,MATH,1899,"1. Recall and state the formal definitions of the
+mathematical objects and their properties used in the field of Number
+Theory (e.g., congruence, quadratic residue, arithmetic function, elliptic
+curves, etc.).
+Audience: Both Grad & Undergrad
+2. Use such definitions to argue that a mathematical object does or does
+not have the condition of being a particular type or having a particular
+property (e.g., a number is transcendental, a continued fraction is positive,
+etc.).
+Audience: Both Grad & Undergrad
+3. Recall and state the standard theorems of number theory. (e.g.,
+quadratic reciprocity, Roth’s theorem, etc.). Moreover, the student will be
+able to recall the arguments for these theorems and the underlying logic
+of their proofs.
+Audience: Both Grad & Undergrad
+4. Use such theorems in the context of longer arguments by examining
+their premises (e.g., Applying the euclidean algorithm to show that rational
+numbers have a finite continued fraction expansion , etc.)
+Audience: Both Grad & Undergrad
+5. Prove or disprove statements related to the above definitions,
+properties, and theorems using techniques of mathematical argument
+(direct methods, indirect methods, constructing examples and
+counterexamples, induction, etc.).
+Audience: Both Grad & Undergrad
+6. Convey arguments using English with appropriate mathematical
+terminology and notation.
+Audience: Both Grad & Undergrad
+7. Identify applications of course content in areas of modern research.
+Audience: Graduate"
+MATH 570,FUNDAMENTALS OF SET THEORY,3,3,"Introduces the basic concepts of Set Theory including: Set-theoretical paradoxes and means of avoiding them, sets, relations, functions, orders and well-orders, proof by transfinite induction and definitions by transfinite recursion, cardinal and ordinal numbers and their arithmetic, construction of the real numbers, the axiom of choice and its consequences.","(MATH 234 and 467) or (MATH 341, 375, 421 or 521) or graduate/professional standing or member of the Pre-Masters Mathematics (Visiting International) Program",full,No,Fall 2022,1232,MATH,1899,"1. Recall and state the formal definitions of the
+mathematical objects and their properties used in set theory (e.g., sets,
+power sets, cardinality, ordinals, Zermelo-Fraenkel Axiom System etc.).
+Audience: Both Grad & Undergrad
+2. Use such definitions to argue that sets do or do not have the condition
+of a particular property (e.g., that a set is countable, enumerable, well
+ordered, etc.).
+Audience: Both Grad & Undergrad
+3. Describe the role of the axiom system of Zermelo-Fraenkel set theory.
+Audience: Both Grad & Undergrad
+4. Recall and state the standard theorems of set theory (e.g., the Axiom
+of Choice, Zorn’s Lemma, the Well-ordering Theorem, construction of the
+real numbers from the natural numbers, etc.) and recall the arguments for
+these theorems and the underlying logic of their proofs.
+Audience: Both Grad & Undergrad
+5. Prove or disprove statements related to the above definitions,
+properties, and theorems using techniques of mathematical argument
+(direct methods, indirect methods, constructing examples and
+counterexamples, induction, etc.).
+Audience: Both Grad & Undergrad
+6. Convey arguments using English and appropriate mathematical
+terminology, notation and grammar.
+Audience: Both Grad & Undergrad
+7. Identify applications of course content in areas of modern research.
+Audience: Graduate"

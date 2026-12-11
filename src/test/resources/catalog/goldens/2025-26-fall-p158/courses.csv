@@ -1,0 +1,33 @@
+code,title,credits_min,credits_max,description,requisites,requisite_status,repeatable,last_taught,last_taught_term,sections,page,learning_outcomes
+AN SCI 865,DESIGN AND ANALYSIS OF BIOLOGICAL STUDIES,4,4,"Experimental design and proper data analysis are critical processes for scientific research. Planning and performing research studies have statistical implications that influence how results are interpreted. Learn the fundamentals of generalized linear models, experimental design, and data analysis using common examples from biological studies.",Graduate/professional standing,full,No,Spring 2025,1254,AN SCI,158,"1. Use regression models properly
+Audience: Graduate
+2. Select the most appropriate experimental design for a particular
+experiment
+Audience: Graduate
+3. Select the most appropriate method of data analysis
+Audience: Graduate
+4. Determine the most appropriate model that fits the data
+Audience: Graduate
+5. Interpret the results of the data analysis
+Audience: Graduate
+6. Use the statistical software R to analyze data
+Audience: Graduate"
+AN SCI 875,SPECIAL TOPICS,1,4,Specialized subject matter of current interest to graduate students.,Graduate/professional standing,full,"Yes, unlimited number of completions",Spring 2025,1254,AN SCI,158,"1. Analyze and critique research results,
+interpretations and proposals.
+Audience: Graduate
+2. Demonstrate critical thinking and knowledge about the significance
+of current research in the fields of animal and dairy science by presenting
+and/or critiquing scientific presentations
+Audience: Graduate"
+AN SCI/DY SCI 931,SEMINAR IN ANIMAL NUTRITION,1,1,Discussion of literature that has a bearing on animal nutrition. Students are to survey the literature and present a seminar.,Graduate/professional standing,full,"Yes, unlimited number of completions",Spring 2024,1244,AN SCI,158,
+AN SCI/DY SCI/GENETICS 951,SEMINAR IN ANIMAL BREEDING,0,1,,Graduate/professional standing,full,No,Spring 2020,1204,AN SCI,158,
+AN SCI/OBS&GYN/ZOOLOGY 954,SEMINAR IN ENDOCRINOLOGY-REPRODUCTIVE PHYSIOLOGY,0,1,"Promotes scientific and professional development. Presenters develop and deliver research presentations to a scientific audience, field questions, and receive critiques about their presentation style and scientific approach. Additional presentations include professional development, career advancement opportunities, and topics of interest to the endocrinology and reproduction community at large.",Graduate/professional standing,full,"Yes, unlimited number of completions",Spring 2025,1254,AN SCI,158,"1. Demonstrate knowledge of cutting-edge
+research in and related to one's research area through the development
+and delivery of research presentations
+Audience: Graduate
+2. Communicate complex ideas in research presentations and questions in
+a clear and understandable manner
+Audience: Graduate
+3. Evaluate presentations and providing effective feedback
+Audience: Graduate"
+AN SCI 990,RESEARCH,1,12,Independent research in preparation of a graduate thesis under supervision of a faculty member.,Consent of instructor,full,"Yes, unlimited number of completions",Summer 2025,1256,AN SCI,158,

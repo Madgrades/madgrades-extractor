@@ -1,0 +1,2 @@
+{"code":"COM ARTS/ITALIAN 460","text":"Sophomore standing","status":"full","tree":{"type":"standing","levels":["sophomore"],"only":false},"exclusions":[],"edges":[]}
+{"code":"COM ARTS 461","text":"COM ARTS 350 or graduate/professional standing","status":"full","tree":{"type":"or","args":[{"type":"course","code":"COM ARTS 350","printed":"COM ARTS 350"},{"type":"standing","levels":["graduate/professional"],"only":false}]},"exclusions":[],"edges":[{"code":"COM ARTS 350","kind":"one_of"}]}

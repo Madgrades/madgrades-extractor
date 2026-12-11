@@ -1,0 +1,22 @@
+code,category,value,designation_code,section_specific
+NURSING/S&A PHM/SOC WORK/THER SCI 105,Breadth,Social Science,S,false
+NURSING/S&A PHM/SOC WORK/THER SCI 105,Level,Elementary,Elementary,false
+NURSING/S&A PHM/SOC WORK/THER SCI 105,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+GEOG/URB R PL 305,Ethnic St,Counts toward Ethnic Studies requirement,ETHNIC,false
+GEOG/URB R PL 305,Breadth,Social Science,S,false
+GEOG/URB R PL 305,Level,Intermediate,Intermediate,false
+GEOG/URB R PL 305,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+GEOG/URB R PL 305,Honors,Honors Optional (%),%,true
+A A E/ECON/REAL EST/URB R PL 306,Breadth,Social Science,S,false
+A A E/ECON/REAL EST/URB R PL 306,Level,Intermediate,Intermediate,false
+A A E/ECON/REAL EST/URB R PL 306,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+JOURN/POLI SCI/URB R PL 373,Breadth,Social Science,S,false
+JOURN/POLI SCI/URB R PL 373,Level,Intermediate,Intermediate,false
+JOURN/POLI SCI/URB R PL 373,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+JOURN/POLI SCI/URB R PL 373,Grad 50%,Counts toward 50% graduate coursework requirement,,false
+ECON/REAL EST/URB R PL 420,Breadth,Social Science,S,false
+ECON/REAL EST/URB R PL 420,Level,Advanced,Advanced,false
+ECON/REAL EST/URB R PL 420,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ECON/ENVIR ST/POLI SCI/URB R PL 449,Breadth,Social Science,S,false
+ECON/ENVIR ST/POLI SCI/URB R PL 449,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ECON/ENVIR ST/POLI SCI/URB R PL 449,Grad 50%,Counts toward 50% graduate coursework requirement,,false
