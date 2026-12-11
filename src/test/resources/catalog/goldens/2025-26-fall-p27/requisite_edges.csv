@@ -1,0 +1,5 @@
+code,required_code,kind
+ACT SCI 657,ACT SCI 640,one_of
+ACT SCI 657,GEN BUS 656,one_of
+ACT SCI 657,STAT 333,one_of
+ACT SCI 657,STAT 340,one_of

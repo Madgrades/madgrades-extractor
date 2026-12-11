@@ -1,5 +1,5 @@
-code,title,credits_min,credits_max,description,requisites,requisite_status,repeatable,last_taught,last_taught_term,sections,page,learning_outcomes
-ACT SCI 657,RISK ANALYTICS,3,3,"Develop a toolbox for modeling, communicating, and managing risk and uncertainty in business applications. Emphasis on the notation of probabilistic forecasting and introduces a predictive modeling framework that integrate modern machine learning methods with distribution-based regression models. Topics include heavy-tailed regression, count data regression, survival data analysis, feature engineering using neural networks and natural language processing, among others.","(ACT SCI 640, GEN BUS 656, STAT 333, or 340), or declared in undergraduate Business Exchange program",full,No,Spring 2025,1254,ACT SCI,27,"1. Articulate the difference between point
+code,title,credits_min,credits_max,description,requisites,requisite_status,repeatable,last_taught,last_taught_term,sections,page,column,learning_outcomes
+ACT SCI 657,RISK ANALYTICS,3,3,"Develop a toolbox for modeling, communicating, and managing risk and uncertainty in business applications. Emphasis on the notation of probabilistic forecasting and introduces a predictive modeling framework that integrate modern machine learning methods with distribution-based regression models. Topics include heavy-tailed regression, count data regression, survival data analysis, feature engineering using neural networks and natural language processing, among others.","(ACT SCI 640, GEN BUS 656, STAT 333, or 340), or declared in undergraduate Business Exchange program",full,No,Spring 2025,1254,ACT SCI,27,1,"1. Articulate the difference between point
 prediction and probabilistic prediction in a business context.
 Audience: Undergraduate
 2. Build predictive models for the purpose of probabilistic forecasting in
@@ -15,8 +15,8 @@ Audience: Undergraduate
 5. Interpret the prediction outcome and communicate results to non-
 technical business audiences
 Audience: Undergraduate"
-ACT SCI 765,CONTEMPORARY TOPICS,1,3,Exploration of subject areas possibly to be introduced into the business curriculum.,Graduate/professional standing or declared in graduate Business Exchange program,full,"Yes, unlimited number of completions",Spring 2020,1204,ACT SCI,27,
-AFROAMER 101,INTRODUCTION TO AFRICAN AMERICAN STUDIES,3,3,"Delve into the origins of African American Studies as an academic discipline and explore its early forms. Examine how African Americans have contributed to the understanding of the African American experience, both historically and in the present day. Analyze current struggles of the Black community for freedom, justice, and humanity.",None,none,No,Spring 2025,1254,AFROAMER,27,"1. Describe and critically assess seminal texts in
+ACT SCI 765,CONTEMPORARY TOPICS,1,3,Exploration of subject areas possibly to be introduced into the business curriculum.,Graduate/professional standing or declared in graduate Business Exchange program,full,"Yes, unlimited number of completions",Spring 2020,1204,ACT SCI,27,1,
+AFROAMER 101,INTRODUCTION TO AFRICAN AMERICAN STUDIES,3,3,"Delve into the origins of African American Studies as an academic discipline and explore its early forms. Examine how African Americans have contributed to the understanding of the African American experience, both historically and in the present day. Analyze current struggles of the Black community for freedom, justice, and humanity.",None,none,No,Spring 2025,1254,AFROAMER,27,2,"1. Describe and critically assess seminal texts in
 African American thought.
 Audience: Undergraduate
 2. Recognize the significant contributions that African American people

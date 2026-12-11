@@ -8,6 +8,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import picocli.CommandLine
 
@@ -20,19 +21,16 @@ class CatalogTest {
     CourseEntryReader.read(CatalogText.read(fixtures.resolve("$edition-p$page.pdf").toFile(), page))
 
   @Test
-  fun `editions are named from Guide file names and archive folders`() {
-    assertThat(CatalogIssue.fromFileName("2025-2026-fall-courses.pdf"))
-      .isEqualTo(CatalogIssue("2025-26", "fall"))
-    assertThat(CatalogIssue.fromFileName("2026-27-fall-courses.pdf"))
-      .isEqualTo(CatalogIssue("2026-27", "fall"))
-    assertThat(CatalogIssue.fromFileName("2019-2020-Spring-Courses.pdf"))
-      .isEqualTo(CatalogIssue("2019-20", "spring"))
-    assertThat(CatalogIssue.fromFileName("2019-2021-fall-courses.pdf")).isNull()
-    assertThat(CatalogIssue.fromFileName("2025-2026-fall-undergrad.pdf")).isNull()
-    assertThat(CatalogIssue.fromFolderName("2017-18-spring"))
-      .isEqualTo(CatalogIssue("2017-18", "spring"))
-    assertThat(CatalogIssue.fromFolderName(null)).isNull()
-    assertThat(CatalogIssue("2025-26", "fall").name).isEqualTo("2025-26-fall")
+  fun `editions are named for their academic year and number`() {
+    assertThat(CatalogIssue.fromName("2025-26.1")).isEqualTo(CatalogIssue("2025-26", 1))
+    assertThat(CatalogIssue.fromName("2017-18.3")).isEqualTo(CatalogIssue("2017-18", 3))
+    assertThat(CatalogIssue.fromName("2025-27.1")).isNull()
+    assertThat(CatalogIssue.fromName("2025-26-fall")).isNull()
+    val issue = CatalogIssue("2025-26", 2)
+    assertThat(issue.name).isEqualTo("2025-26.2")
+    assertThat(issue.editionId).isEqualTo("guide-catalog:ay:2025-26:2")
+    assertThat(issue.periodId).isEqualTo("ay:2025-26")
+    assertThat(CatalogIssue("2025-26", 2)).isGreaterThan(CatalogIssue("2025-26", 1))
   }
 
   @Test
@@ -82,7 +80,7 @@ class CatalogTest {
         emptyList(),
       )
 
-    val catalog = Catalog.build(CatalogIssue("2025-26", "fall"), entries, known = null)
+    val catalog = Catalog.build(CatalogIssue("2025-26", 1), entries, known = null)
 
     val sufism = catalog.courses.single { it.entry.code == "ASIAN/RELIG ST 444" }
     assertThat(sufism.entry.learningOutcomes).isNotNull()
@@ -93,23 +91,9 @@ class CatalogTest {
 
   @Test
   fun `known courses report unknown subjects and unresolved requisites`() {
-    val tables = temp.resolve("tables")
-    Files.createDirectories(tables.resolve("offerings"))
-    Files.write(
-      tables.resolve("subjects.csv"),
-      "subject_code,abbreviation,name,short_description\n266,COMP SCI,COMPUTER SCIENCES,COMP SCI\n"
-        .toByteArray(),
-    )
-    Files.write(
-      tables.resolve("offerings/1262.csv"),
-      "term_code,subject_code,course_number,offer,title,cross_listing,cross_listing_basis\n1262,266,302,,X,,\n"
-        .toByteArray(),
-    )
-    val known = KnownCoursesReader.read(tables)
-    assertThat(known.subjects).containsExactly("COMP SCI")
-    assertThat(known.courses).containsExactly("COMP SCI 302")
+    val known = KnownCourses(setOf("COMP SCI"), setOf("COMP SCI 302"))
 
-    val catalog = Catalog.build(CatalogIssue("2025-26", "fall"), read("2025-26-fall", 665), known)
+    val catalog = Catalog.build(CatalogIssue("2025-26", 1), read("2025-26-fall", 665), known)
     assertThat(catalog.unknownSubjects).isNotEmpty()
     assertThat(catalog.unknownSubjects).doesNotContain("COMP SCI")
     assertThat(catalog.unresolved.keys).doesNotContain("COMP SCI 302")
@@ -119,10 +103,10 @@ class CatalogTest {
 
   @Test
   fun `count changes between editions are listed for review`() {
-    val one = Catalog.build(CatalogIssue("2025-26", "fall"), read("2025-26-fall", 22), null)
+    val one = Catalog.build(CatalogIssue("2025-26", 1), read("2025-26-fall", 22), null)
     val none =
       Catalog.build(
-        CatalogIssue("2025-26", "spring"),
+        CatalogIssue("2025-26", 2),
         CourseEntries(emptyList(), emptyMap(), 0, 0, emptyList()),
         null,
       )
@@ -130,7 +114,7 @@ class CatalogTest {
     assertThat(Catalog.compareCounts(one, none)).isEmpty()
     val bigger =
       Catalog.build(
-        CatalogIssue("2025-26", "spring"),
+        CatalogIssue("2025-26", 2),
         read("2025-26-fall", 22).let { it.copy(entries = it.entries + it.entries + it.entries) },
         null,
       )
@@ -139,22 +123,39 @@ class CatalogTest {
   }
 
   @Test
-  fun `the catalog command writes each edition and a coverage report`() {
-    val edition = temp.resolve("in/2025-26-fall")
-    Files.createDirectories(edition)
-    Files.copy(fixtures.resolve("2025-26-fall-p665.pdf"), edition.resolve("courses.pdf"))
-    val out = temp.resolve("out")
+  fun `the catalog command writes the raw layer, which clean reads alone`() {
+    val pdf = temp.resolve("in/2025-26.1.pdf")
+    Files.createDirectories(pdf.parent)
+    Files.copy(fixtures.resolve("2025-26-fall-p665.pdf"), pdf)
+    val raw = temp.resolve("raw")
 
-    val code = CommandLine(MadgradesExtractor()).execute("catalog", "-o", "$out", "$edition")
+    val code = CommandLine(MadgradesExtractor()).execute("catalog", "-o", "$raw", "$pdf")
 
     assertThat(code).isEqualTo(0)
-    assertThat(
-        Files.list(out.resolve("2025-26-fall")).use { f ->
-          f.map { it.fileName.toString() }.sorted().toList()
-        }
+    fun names(dir: Path) =
+      Files.list(dir).use { f -> f.map { it.fileName.toString() }.sorted().toList() }
+    assertThat(names(raw.resolve("2025-26.1"))).containsExactly("entries.csv", "toc.csv")
+    Files.delete(pdf)
+    val clean = temp.resolve("clean")
+    val result = CatalogRun.clean(raw, clean)
+    assertThat(result.problems).isEmpty()
+    assertThat(names(clean.resolve("2025-26.1")))
+      .containsExactly(
+        "courses.csv",
+        "designations.csv",
+        "listings.csv",
+        "requisite_edges.csv",
+        "requisites.jsonl",
       )
-      .containsExactly("courses.csv", "designations.csv", "listings.csv", "requisites.jsonl")
-    assertThat(String(Files.readAllBytes(out.resolve("coverage.md")))).contains("2025-26-fall")
+    assertThat(String(Files.readAllBytes(clean.resolve("coverage.md")))).contains("2025-26.1")
+  }
+
+  @Test
+  fun `a raw folder not named for an edition is refused`() {
+    Files.createDirectories(temp.resolve("raw/2025-26-fall"))
+    assertThrows<IllegalArgumentException> {
+      CatalogRun.clean(temp.resolve("raw"), temp.resolve("clean"))
+    }
   }
 
   @Test

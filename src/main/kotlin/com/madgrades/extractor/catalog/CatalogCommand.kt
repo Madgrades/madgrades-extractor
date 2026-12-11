@@ -6,37 +6,30 @@ import picocli.CommandLine.Command
 import picocli.CommandLine.Option
 import picocli.CommandLine.Parameters
 
-/** `madgrades-extractor catalog`: reads Guide catalog courses PDFs into per-edition tables. */
+/**
+ * `madgrades-extractor catalog`: reads Guide catalog courses PDFs into their raw layer, each entry
+ * as printed. `clean` reads that layer into tables.
+ */
 @Command(
   name = "catalog",
   mixinStandardHelpOptions = true,
   description =
     [
-      "Reads Guide catalog courses PDFs (named like 2025-2026-fall-courses.pdf, or courses.pdf in " +
-        "a folder named like 2025-26-fall) into courses, requisites and designations per edition."
+      "Reads Guide catalog courses PDFs, each named for its edition like 2025-26.1.pdf, into " +
+        "<edition>/entries.csv (each entry as printed, with its page and column) and " +
+        "<edition>/toc.csv (the table of contents' subject lines)."
     ],
 )
 class CatalogCommand : Callable<Int> {
-  @Parameters(paramLabel = "PDF", description = ["Courses PDFs, or folders holding courses.pdf."])
+  @Parameters(paramLabel = "PDF", description = ["Courses PDFs named like 2025-26.1.pdf."])
   private lateinit var inputs: List<File>
 
   @Option(
     names = ["-o", "--output-dir"],
-    description = ["Directory to write courses/, requisites/, designations/ and coverage.md to."],
+    description = ["Directory to write each edition's folder to."],
     defaultValue = ".",
   )
   private lateinit var output: File
-
-  @Option(
-    names = ["--tables"],
-    description =
-      [
-        "A normalize output directory (subjects.csv, offerings/). When given, the coverage report " +
-          "lists catalog subjects Madgrades has no sections for and requisite courses neither in " +
-          "their edition nor ever offered."
-      ],
-  )
-  private var tables: File? = null
 
   @Option(
     names = ["--dump-text"],
@@ -45,15 +38,8 @@ class CatalogCommand : Callable<Int> {
   private var dumpText = false
 
   override fun call(): Int {
-    val pdfs = inputs.map { input ->
-      val pdf = if (input.isDirectory) File(input, "courses.pdf") else input
-      val issue =
-        CatalogIssue.fromFileName(pdf.name) ?: CatalogIssue.fromFolderName(pdf.parentFile?.name)
-      requireNotNull(issue) { "can't tell the edition of $pdf from its name" }
-      issue to pdf
-    }
     if (dumpText) {
-      for ((_, pdf) in pdfs) {
+      for (pdf in inputs) {
         for (line in CatalogText.read(pdf)) {
           val mark = if (line.heading) "#" else " "
           println("${line.source.page}:${line.source.column}$mark ${line.text}")
@@ -61,12 +47,23 @@ class CatalogCommand : Callable<Int> {
       }
       return 0
     }
-    val known = tables?.let { KnownCoursesReader.read(it.toPath()) }
-    val result = CatalogRun.run(pdfs.sortedBy { it.first }, known, output.toPath())
-    println(result.summary)
-    if (result.problems.isEmpty()) return 0
-    System.err.println("${result.problems.size} problems:")
-    result.problems.forEach { System.err.println("  $it") }
+    val problems = mutableListOf<String>()
+    for (pdf in inputs) {
+      val name = pdf.name.removeSuffix(".pdf")
+      requireNotNull(CatalogIssue.fromName(name)) {
+        "$pdf: not named for an edition, like 2025-26.1.pdf"
+      }
+      val raw = CourseEntryReader.readRaw(CatalogText.read(pdf))
+      problems += raw.problems.map { "$name: $it" }
+      CatalogRaw.write(raw, output.toPath().resolve(name))
+      println(
+        "$name: ${raw.entries.size} entries; ${raw.unassignedLines} of ${raw.totalLines} lines " +
+          "belong to no entry"
+      )
+    }
+    if (problems.isEmpty()) return 0
+    System.err.println("${problems.size} problems:")
+    problems.forEach { System.err.println("  $it") }
     return 1
   }
 }

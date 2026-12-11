@@ -1,0 +1,6 @@
+code,required_code,kind
+ACT SCI 300,STAT 309,one_of
+ACT SCI 300,MATH 331,one_of
+ACT SCI 300,STAT 333,one_of
+ACT SCI 300,STAT 340,one_of
+ACT SCI 301,ACT SCI 303,one_of

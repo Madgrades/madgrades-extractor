@@ -1,39 +1,35 @@
 package com.madgrades.extractor.catalog
 
 /**
- * One catalog edition: an academic year (`2025-26`) printed in the fall or updated in the spring.
- * Catalog facts belong to an edition, not a term. [name] is the archive's folder name, such as
- * `2025-26-fall`.
+ * One catalog edition: an academic year (`2025-26`) and its edition number in the archive's
+ * manifest, 1 for the fall edition and 2 for the spring update. Catalog facts belong to an edition,
+ * not a term. [name], such as `2025-26.1`, names the edition's raw, clean and tables files.
  */
-data class CatalogIssue(val academicYear: String, val issue: String) : Comparable<CatalogIssue> {
+data class CatalogIssue(val academicYear: String, val n: Int) : Comparable<CatalogIssue> {
   val name: String
-    get() = "$academicYear-$issue"
+    get() = "$academicYear.$n"
+
+  /** The archive's edition id, such as `guide-catalog:ay:2025-26:1`. */
+  val editionId: String
+    get() = "guide-catalog:$periodId:$n"
+
+  /** The academic year's period id, such as `ay:2025-26`. */
+  val periodId: String
+    get() = "ay:$academicYear"
 
   override fun compareTo(other: CatalogIssue): Int =
-    compareValuesBy(this, other, { it.academicYear }, { if (it.issue == "fall") 0 else 1 })
+    compareValuesBy(this, other, { it.academicYear }, { it.n })
 
   companion object {
-    /** Guide's names vary: `2025-2026-fall-courses.pdf`, `2026-27-fall-courses.pdf`. */
-    private val FILE =
-      Regex("""^(\d{4})-(\d{2}|\d{4})[-_](fall|spring)[-_]courses\.pdf$""", RegexOption.IGNORE_CASE)
-    private val FOLDER = Regex("""^(\d{4})-(\d{2})-(fall|spring)$""")
+    private val NAME = Regex("""^(\d{4})-(\d{2})\.(\d+)$""")
 
-    /** Reads the edition from Guide's file name, such as `2025-2026-fall-courses.pdf`. */
-    fun fromFileName(name: String): CatalogIssue? =
-      FILE.find(name)
-        ?.takeIf { it.groupValues[2].toInt() % 100 == (it.groupValues[1].toInt() + 1) % 100 }
-        ?.let {
-          CatalogIssue(
-            "${it.groupValues[1]}-${it.groupValues[2].takeLast(2)}",
-            it.groupValues[3].lowercase(),
-          )
-        }
-
-    /** Reads the edition from the archive's folder name, such as `2025-26-fall`. */
-    fun fromFolderName(name: String?): CatalogIssue? =
-      FOLDER.find(name ?: return null)
+    /** Reads an edition from its name, such as `2025-26.1`. */
+    fun fromName(name: String): CatalogIssue? =
+      NAME.matchEntire(name)
         ?.takeIf { (it.groupValues[1].toInt() + 1) % 100 == it.groupValues[2].toInt() }
-        ?.let { CatalogIssue("${it.groupValues[1]}-${it.groupValues[2]}", it.groupValues[3]) }
+        ?.let {
+          CatalogIssue("${it.groupValues[1]}-${it.groupValues[2]}", it.groupValues[3].toInt())
+        }
   }
 }
 

@@ -1,5 +1,5 @@
-code,title,credits_min,credits_max,description,requisites,requisite_status,repeatable,last_taught,last_taught_term,sections,page,learning_outcomes
-ACT SCI 300,PROBABILITY FOR ACTUARIES,1,1,Develop a knowledge of fundamental mathematical tools for quantitatively assessing risk. Emphasize the applications of these tools to problems encountered in actuarial science.,"(STAT/MATH 309, MATH 331, STAT 333, 340, or concurrent enrollment), or declared in undergraduate Business Exchange program. Not open to graduate/professional students.",full,"Yes, for 2 number of completions",Spring 2025,1254,ACT SCI,22,"1. Mathematically represent common single variable
+code,title,credits_min,credits_max,description,requisites,requisite_status,repeatable,last_taught,last_taught_term,sections,page,column,learning_outcomes
+ACT SCI 300,PROBABILITY FOR ACTUARIES,1,1,Develop a knowledge of fundamental mathematical tools for quantitatively assessing risk. Emphasize the applications of these tools to problems encountered in actuarial science.,"(STAT/MATH 309, MATH 331, STAT 333, 340, or concurrent enrollment), or declared in undergraduate Business Exchange program. Not open to graduate/professional students.",full,"Yes, for 2 number of completions",Spring 2025,1254,ACT SCI,22,1,"1. Mathematically represent common single variable
 discrete and continuous probability functions that are relevant in actuarial
 applications such as Poisson, binomial, negative binomial, and geometric,
 uniform, exponential, and normal.
@@ -12,7 +12,7 @@ Audience: Undergraduate
 from multivariate distributions and calculate covariance and correlation
 coefficients, and interpret them in an actuarial context.
 Audience: Undergraduate"
-ACT SCI 301,ACTUARIAL SCIENCE METHODS II,1,1,Develop a knowledge of mathematical tools for quantitatively assessing financial risk. Emphasize the applications to problems encountered in actuarial science.,"(ACT SCI 303 or concurrent enrollment), declared in Capstone Certificate in Actuarial Science, or declared in undergraduate Business Exchange program. Not open to graduate students.",full,"Yes, for 2 number of completions",Spring 2024,1244,ACT SCI,22,"1. Illustrate the impact of the time value of money
+ACT SCI 301,ACTUARIAL SCIENCE METHODS II,1,1,Develop a knowledge of mathematical tools for quantitatively assessing financial risk. Emphasize the applications to problems encountered in actuarial science.,"(ACT SCI 303 or concurrent enrollment), declared in Capstone Certificate in Actuarial Science, or declared in undergraduate Business Exchange program. Not open to graduate students.",full,"Yes, for 2 number of completions",Spring 2024,1244,ACT SCI,22,2,"1. Illustrate the impact of the time value of money
 on decisions both in their professional and personal life.
 Audience: Undergraduate
 2. Compare and contrast the dynamics of key financial instruments

@@ -26,10 +26,39 @@ data class CourseEntry(
   val section: String,
   val firstPage: Int,
   val lastPage: Int,
+  /** The column its header is in: 1 left, 2 right, 0 full width. */
+  val column: Int = 0,
 ) {
   val code: String
     get() = "${listings.sorted().joinToString("/")} $number"
 }
+
+/**
+ * One entry as printed, before anything is read from it: the page and column of its header, the
+ * header with any wrapped title lines, the credits line, the description, and each labelled field
+ * with its label. Lines are separated by newlines.
+ */
+data class RawEntry(
+  val page: Int,
+  val column: Int,
+  val lastPage: Int,
+  val header: String,
+  val credits: String,
+  val description: String,
+  val fields: Map<Field, String>,
+)
+
+/** A table of contents line naming a subject, as printed. */
+data class TocLine(val page: Int, val text: String)
+
+/** A courses PDF's entries and subject lines as printed, and the lines that belong to no entry. */
+data class RawCatalog(
+  val entries: List<RawEntry>,
+  val toc: List<TocLine>,
+  val unassignedLines: Int,
+  val totalLines: Int,
+  val problems: List<String>,
+)
 
 /** The labelled fields of an entry, in the order CourseLeaf prints them. */
 enum class Field(val label: String) {
@@ -111,21 +140,25 @@ object CourseEntryReader {
     return out
   }
 
-  fun read(catalogLines: List<CatalogLine>): CourseEntries {
+  /** Reads [catalogLines] into entries: [readRaw], then [parse]. */
+  fun read(catalogLines: List<CatalogLine>): CourseEntries = parse(readRaw(catalogLines))
+
+  /**
+   * Splits a courses PDF's lines into entries as printed, interpreting nothing: each entry's
+   * header, credits line, description and labelled fields keep their lines, and the table of
+   * contents keeps its subject lines.
+   */
+  fun readRaw(catalogLines: List<CatalogLine>): RawCatalog {
     val lines = joinSplitHeaders(catalogLines)
-    val subjects = linkedMapOf<String, String>()
-    for (line in lines) {
-      TOC_SUBJECT.find(line.text)?.let { subjects[it.groupValues[1].trim()] = it.groupValues[2] }
-    }
+    val toc =
+      lines.filter { TOC_SUBJECT.containsMatchIn(it.text) }.map { TocLine(it.source.page, it.text) }
     val problems = mutableListOf<String>()
-    val entries = mutableListOf<CourseEntry>()
+    val entries = mutableListOf<RawEntry>()
     var unassigned = 0
     var current: Builder? = null
 
     fun finish() {
-      current?.let { builder ->
-        builder.build(problems)?.let { entries += it }
-      }
+      current?.let { builder -> builder.build(problems)?.let { entries += it } }
       current = null
     }
 
@@ -135,25 +168,9 @@ object CourseEntryReader {
         unassigned++
         continue
       }
-      val header = HEADER.find(line.text)
-      if (header != null) {
+      if (HEADER.find(line.text) != null) {
         finish()
-        // Older editions number some listings in the header: `ANTHRO/DS 264/HISTORY 264`.
-        val printed = header.groupValues[1].split("/").map { it.trim() }
-        // A stray period (`CIV ENGR./E M A/M E 508.`) is a typo in the source.
-        val listings = printed.map { it.replace(Regex(""" \d{1,3}$"""), "").removeSuffix(".") }
-        val numbers = printed.mapNotNull { Regex(""" (\d{1,3})$""").find(it)?.groupValues?.get(1) }
-        if (numbers.any { it != header.groupValues[2] }) {
-          problems += "${line.text} (page ${line.source.page}): listings carry different numbers"
-        }
-        current =
-          Builder(
-            listings,
-            header.groupValues[2].toInt(),
-            header.groupValues[3],
-            listings.first(),
-            line,
-          )
+        current = Builder(line)
         continue
       }
       if (HEADER_LIKE.containsMatchIn(line.text)) {
@@ -168,38 +185,93 @@ object CourseEntryReader {
       }
     }
     finish()
-    return CourseEntries(entries, subjects, unassigned, lines.size, problems)
+    return RawCatalog(entries, toc, unassigned, lines.size, problems)
   }
 
-  private class Builder(
-    val listings: List<String>,
-    val number: Int,
-    title: String,
-    val section: String,
-    val header: CatalogLine,
-  ) {
-    val titleLines = mutableListOf(title)
-    var credits: CreditRange? = null
-    val description = StringBuilder()
+  /** Reads raw entries' printed text into fields, checking what each must look like. */
+  fun parse(raw: RawCatalog): CourseEntries {
+    val subjects = linkedMapOf<String, String>()
+    for (line in raw.toc) {
+      TOC_SUBJECT.find(line.text)?.let { subjects[it.groupValues[1].trim()] = it.groupValues[2] }
+    }
+    val problems = raw.problems.toMutableList()
+    val entries = raw.entries.mapNotNull { parseEntry(it, problems) }
+    return CourseEntries(entries, subjects, raw.unassignedLines, raw.totalLines, problems)
+  }
+
+  private fun parseEntry(raw: RawEntry, problems: MutableList<String>): CourseEntry? {
+    val headerLines = raw.header.split("\n")
+    val header = HEADER.find(headerLines.first())
+    if (header == null) {
+      problems += "page ${raw.page}: \"${headerLines.first()}\" is not a course header"
+      return null
+    }
+    // Older editions number some listings in the header: `ANTHRO/DS 264/HISTORY 264`.
+    val printed = header.groupValues[1].split("/").map { it.trim() }
+    // A stray period (`CIV ENGR./E M A/M E 508.`) is a typo in the source.
+    val listings = printed.map { it.replace(Regex(""" \d{1,3}$"""), "").removeSuffix(".") }
+    val numbers = printed.mapNotNull { Regex(""" (\d{1,3})$""").find(it)?.groupValues?.get(1) }
+    if (numbers.any { it != header.groupValues[2] }) {
+      problems += "${headerLines.first()} (page ${raw.page}): listings carry different numbers"
+    }
+    val number = header.groupValues[2].toInt()
+    val where = "${listings.joinToString("/")} $number (page ${raw.page})"
+    val credits = CREDITS.find(raw.credits)
+    if (credits == null) {
+      problems += "$where: credits line \"${raw.credits}\" doesn't parse"
+      return null
+    }
+    val min = credits.groupValues[1].toInt()
+    fun lines(field: Field) =
+      raw.fields[field]?.split("\n")?.let {
+        listOf(it.first().removePrefix(field.label).trim()) + it.drop(1)
+      }
+    fun joined(field: Field) = lines(field)?.let { join(it) }
+    // Text from the next entry bleeding into a field shows up as a value of the wrong shape.
+    joined(Field.LAST_TAUGHT)?.let {
+      if (!LAST_TAUGHT.matches(it)) problems += "$where: Last Taught is \"$it\""
+    }
+    joined(Field.REPEATABLE)?.let {
+      if (!REPEATABLE.containsMatchIn(it)) problems += "$where: Repeatable for Credit is \"$it\""
+    }
+    return CourseEntry(
+      listings = listings,
+      number = number,
+      title = join(listOf(header.groupValues[3]) + headerLines.drop(1)),
+      credits = CreditRange(min, credits.groupValues[2].ifEmpty { null }?.toInt() ?: min),
+      description = join(raw.description.split("\n")),
+      requisites = joined(Field.REQUISITES),
+      designations = lines(Field.DESIGNATION)?.let { designationLines(it) } ?: emptyList(),
+      repeatable = joined(Field.REPEATABLE),
+      lastTaught = joined(Field.LAST_TAUGHT),
+      learningOutcomes = lines(Field.LEARNING_OUTCOMES)?.joinToString("\n")?.trim(),
+      section = listings.first(),
+      firstPage = raw.page,
+      lastPage = raw.lastPage,
+      column = raw.column,
+    )
+  }
+
+  /** Collects one entry's printed lines, sorting them into header, credits, description, fields. */
+  private class Builder(val header: CatalogLine) {
+    val headerLines = mutableListOf(header.text)
+    var credits: String? = null
+    val description = mutableListOf<String>()
     val fields = linkedMapOf<Field, MutableList<String>>()
     var field: Field? = null
     var lastPage = header.source.page
-    val where = "${listings.joinToString("/")} $number (page ${header.source.page})"
+    val where = "${header.text} (page ${header.source.page})"
 
     fun add(line: CatalogLine, problems: MutableList<String>) {
       lastPage = line.source.page
       val text = line.text
       if (credits == null) {
-        val match = CREDITS.find(text)
         when {
-          match != null -> {
-            val min = match.groupValues[1].toInt()
-            credits = CreditRange(min, match.groupValues[2].ifEmpty { null }?.toInt() ?: min)
-          }
+          CREDITS.containsMatchIn(text) -> credits = text
           // Titles are capitals except in 2023-24 spring, so a wrapped title is any short run of
           // lines before the credits line that isn't a field.
-          titleLines.size < MAX_TITLE_LINES && Field.values().none { text.startsWith(it.label) } ->
-            titleLines += text
+          headerLines.size < MAX_TITLE_LINES && Field.values().none { text.startsWith(it.label) } ->
+            headerLines += text
           else -> problems += "$where: \"$text\" comes before the credits line"
         }
         return
@@ -208,45 +280,27 @@ object CourseEntryReader {
       if (label != null) {
         if (label in fields) problems += "$where: ${label.label} appears twice"
         field = label
-        fields[label] = mutableListOf(text.removePrefix(label.label).trim())
+        fields[label] = mutableListOf(text)
         return
       }
       val open = field
-      if (open == null) {
-        description.appendLine(text)
-      } else {
-        fields.getValue(open) += text
-      }
+      if (open == null) description += text else fields.getValue(open) += text
     }
 
-    fun build(problems: MutableList<String>): CourseEntry? {
-      val range = credits
-      if (range == null) {
+    fun build(problems: MutableList<String>): RawEntry? {
+      val printedCredits = credits
+      if (printedCredits == null) {
         problems += "$where: no credits line after the header"
         return null
       }
-      fun joined(field: Field) = fields[field]?.let { join(it) }
-      // Text from the next entry bleeding into a field shows up as a value of the wrong shape.
-      joined(Field.LAST_TAUGHT)?.let {
-        if (!LAST_TAUGHT.matches(it)) problems += "$where: Last Taught is \"$it\""
-      }
-      joined(Field.REPEATABLE)?.let {
-        if (!REPEATABLE.containsMatchIn(it)) problems += "$where: Repeatable for Credit is \"$it\""
-      }
-      return CourseEntry(
-        listings = listings,
-        number = number,
-        title = join(titleLines),
-        credits = range,
-        description = join(description.lines()),
-        requisites = joined(Field.REQUISITES),
-        designations = fields[Field.DESIGNATION]?.let { designationLines(it) } ?: emptyList(),
-        repeatable = joined(Field.REPEATABLE),
-        lastTaught = joined(Field.LAST_TAUGHT),
-        learningOutcomes = fields[Field.LEARNING_OUTCOMES]?.joinToString("\n")?.trim(),
-        section = section,
-        firstPage = header.source.page,
+      return RawEntry(
+        page = header.source.page,
+        column = header.source.column,
         lastPage = lastPage,
+        header = headerLines.joinToString("\n"),
+        credits = printedCredits,
+        description = description.joinToString("\n"),
+        fields = fields.mapValues { it.value.joinToString("\n") },
       )
     }
   }

@@ -3,7 +3,6 @@ package com.madgrades.extractor.dapir
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.madgrades.extractor.MadgradesExtractor
-import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -23,22 +22,37 @@ class Top100Test {
   @TempDir lateinit var temp: Path
 
   @Test
-  fun `every fixture year matches its golden`() {
-    val out = temp.resolve("out")
-    val code = CommandLine(MadgradesExtractor()).execute("dapir-top100", "-o", "$out", "$fixtures")
-    assertThat(code).isEqualTo(0)
+  fun `every fixture year matches its golden, through the raw layer`() {
+    val input = temp.resolve("in")
+    Files.createDirectories(input)
     val years = Files.list(fixtures).use { f -> f.map { it.fileName.toString() }.sorted().toList() }
     assertThat(years).hasSize(4)
     for (year in years) {
-      val actual = String(Files.readAllBytes(out.resolve("$year/top100.csv")))
-      if (System.getenv("UPDATE_GOLDENS") == "1") {
-        Files.createDirectories(goldens)
-        Files.write(goldens.resolve("$year.csv"), actual.toByteArray())
-        continue
+      val workbook = Files.list(fixtures.resolve(year)).use { it.findFirst().get() }
+      Files.copy(workbook, input.resolve("$year.1.xlsx"))
+    }
+    val raw = temp.resolve("raw")
+    val workbooks = years.map { "${input.resolve("$it.1.xlsx")}" }.toTypedArray()
+    val code = CommandLine(MadgradesExtractor()).execute("dapir-top100", "-o", "$raw", *workbooks)
+    assertThat(code).isEqualTo(0)
+    val clean = temp.resolve("clean")
+    assertThat(Top100Raw.clean(raw, clean)).isEmpty()
+    for (year in years) {
+      for ((actualFile, golden) in
+        listOf(
+          raw.resolve("$year.1.csv") to "raw/$year.1.csv",
+          clean.resolve("$year.1.csv") to "$year.csv",
+        )) {
+        val actual = String(Files.readAllBytes(actualFile))
+        if (System.getenv("UPDATE_GOLDENS") == "1") {
+          Files.createDirectories(goldens.resolve(golden).parent)
+          Files.write(goldens.resolve(golden), actual.toByteArray())
+          continue
+        }
+        assertWithMessage("$golden (run with UPDATE_GOLDENS=1 after an intended change)")
+          .that(actual)
+          .isEqualTo(String(Files.readAllBytes(goldens.resolve(golden))))
       }
-      assertWithMessage("$year (run with UPDATE_GOLDENS=1 after an intended change)")
-        .that(actual)
-        .isEqualTo(String(Files.readAllBytes(goldens.resolve("$year.csv"))))
     }
   }
 
@@ -78,13 +92,10 @@ class Top100Test {
   }
 
   @Test
-  fun `the academic year comes from the folder or the file name`() {
-    assertThat(Top100Command.academicYear(File("dapir/top-100/2019-20/whatever.xlsx")))
-      .isEqualTo("2019-20")
-    assertThat(Top100Command.academicYear(File("2020_21_100_Largest_Courses.xlsx")))
-      .isEqualTo("2020-21")
-    assertThat(Top100Command.academicYear(File("2020-22_100.xlsx"))).isNull()
-    assertThat(Top100Command.academicYear(File("top.xlsx"))).isNull()
+  fun `the academic year comes from the edition name`() {
+    assertThat(Top100Raw.academicYear("2019-20.1")).isEqualTo("2019-20")
+    assertThat(Top100Raw.academicYear("2020-22.1")).isNull()
+    assertThat(Top100Raw.academicYear("2020_21_100_Largest_Courses")).isNull()
   }
 
   @Test

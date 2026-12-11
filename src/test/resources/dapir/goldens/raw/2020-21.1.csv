@@ -1,0 +1,316 @@
+sheet,row,A,B,C,D,E
+Fall 2020,1,The 100 Largest Courses in Fall 2020,,,,
+Fall 2020,2,Sorted in Descending Order by Total Enrollment,,,,
+Fall 2020,4,Rank,Subject Name,Course Number,Course Title,Enrollment
+Fall 2020,5,1,CHEM,103,General Chemistry I,2497
+Fall 2020,6,2,MUSIC,113,Music in Performance,2093
+Fall 2020,7,3,MATH,221,Calculus and Analytic Geometry 1,1997
+Fall 2020,8,4,PSYCH,202,Introduction to Psychology,1855
+Fall 2020,9,5,ECON,101,Principles of Microeconomics,1569
+Fall 2020,10,6,CHEM,343,Introductory Organic Chemistry,1403
+Fall 2020,11,7,ENGL,100,Introduction to College Composition,1124
+Fall 2020,12,8,MATH,234,Calculus--Functions of Several Variables,1107
+Fall 2020,13,9,ANTHRO,104,Cultural Anthropology and Human Diversity,947
+Fall 2020,14,10,MATH,222,Calculus and Analytic Geometry 2,939
+Fall 2020,15,11,COMP SCI,200,Programming I,867
+Fall 2020,16,12,BIOLOGY; BOTANY; ZOOLOGY,151,Introductory Biology,845
+Fall 2020,17,13,BIOLOGY; ZOOLOGY,101,Animal Biology,812
+Fall 2020,18,14,ECON,102,Principles of Macroeconomics,804
+Fall 2020,19,15,COM ARTS,100,Introduction to Speech Composition,781
+Fall 2020,20,16,COMP SCI,220,Data Science Programming I,774
+Fall 2020,21,17,MARKETNG,300,Marketing Management,771
+Fall 2020,22,18,BIOCHEM,501,Introduction to Biochemistry,738
+Fall 2020,23,19,MATH,211,Calculus,721
+Fall 2020,24,20,COMP SCI,400,Programming III,710
+Fall 2020,25,21,ACCT I S,100,Introductory Financial Accounting,707
+Fall 2020,26,22,PHYSICS,103,General Physics,694
+Fall 2020,27,23,COMP SCI,300,Programming II,639
+Fall 2020,28,24,COMP SCI; E C E,252,Introduction to Computer Engineering,622
+Fall 2020,29,25,CHEM,109,Advanced General Chemistry,619
+Fall 2020,30,25,STAT,371,Introductory Applied Statistics for the Life Sciences,619
+Fall 2020,31,27,AGRONOMY; ENTOM; NUTR SCI,203,Introduction to Global Health,617
+Fall 2020,32,28,GEN BUS,306,Business Analytics I,581
+Fall 2020,33,29,GEN BUS,110,Personal and Professional Foundations in Business,580
+Fall 2020,34,30,ANTHRO,105,Principles of Biological Anthropology,559
+Fall 2020,35,31,COUN PSY,125,The Wisconsin Experience Seminar,556
+Fall 2020,36,32,SOC,134,Sociology of Race & Ethnicity in the United States,553
+Fall 2020,37,33,MATH,340,Elementary Matrix and Linear Algebra,540
+Fall 2020,38,34,ASTRON,103,"The Evolving Universe: Stars, Galaxies, and Cosmology",538
+Fall 2020,39,35,ECON; FINANCE,300,Introduction to Finance,533
+Fall 2020,40,36,CHEM,345,Intermediate Organic Chemistry,513
+Fall 2020,41,37,PHILOS,341,Contemporary Moral Issues,509
+Fall 2020,42,38,CHEM,344,Introductory Organic Chemistry Laboratory,498
+Fall 2020,43,39,PHILOS,101,Introduction to Philosophy,494
+Fall 2020,44,40,NUTR SCI,132,Nutrition Today,491
+Fall 2020,45,41,PHYSICS,202,General Physics,483
+Fall 2020,46,42,SOC,170,Population Problems,481
+Fall 2020,47,43,GEN BUS,120,Personal and Professional Foundations in Business,477
+Fall 2020,48,44,ANAT&PHY,337,Human Anatomy,476
+Fall 2020,49,45,BIOLOGY; BOTANY; ZOOLOGY,152,Introductory Biology,472
+Fall 2020,50,46,ANAT&PHY,335,Physiology,470
+Fall 2020,51,47,MATH,112,Algebra,466
+Fall 2020,52,48,BIOLOGY; ZOOLOGY,102,Animal Biology Laboratory,465
+Fall 2020,53,49,M H R,300,Managing Organizations,464
+Fall 2020,54,50,ART,100,Introduction to Art,463
+Fall 2020,55,51,COMP SCI,540,Introduction to Artificial Intelligence,435
+Fall 2020,56,51,SPANISH,226,Intermediate Language Practice with Emphasis on Writing and Grammar,435
+Fall 2020,57,53,CHEM,104,General Chemistry II,434
+Fall 2020,58,54,MATH,320,Linear Algebra and Differential Equations,428
+Fall 2020,59,55,COMP SCI; E C E,354,Machine Organization and Programming,420
+Fall 2020,60,55,GEN BUS,301,Business Law,420
+Fall 2020,61,57,STAT,324,Introductory Applied Statistics for Engineers,416
+Fall 2020,62,58,STAT,301,Introduction to Statistical Methods,415
+Fall 2020,63,59,OTM,300,Operations Management,413
+Fall 2020,64,60,COMP SCI; MATH,240,Introduction to Discrete Mathematics,396
+Fall 2020,65,61,COMP SCI,577,Introduction to Algorithms,381
+Fall 2020,66,62,POLI SCI,104,Introduction to American Politics and Government,376
+Fall 2020,67,63,ECON,301,Intermediate Microeconomic Theory,375
+Fall 2020,68,64,PSYCH; ZOOLOGY,523,Neurobiology,374
+Fall 2020,69,65,GEN BUS,307,Business Analytics II,367
+Fall 2020,70,66,ENGL; THEATRE,120,Introduction to Theatre and Dramatic Literature,362
+Fall 2020,71,67,ENVIR ST; GEOG; HISTORY,460,American Environmental History,351
+Fall 2020,72,67,PHYSICS,104,General Physics,351
+Fall 2020,73,69,PSYCH,460,Child Development,345
+Fall 2020,74,70,PSYCH,414,Cognitive Psychology,338
+Fall 2020,75,71,COMP SCI,537,Introduction to Operating Systems,337
+Fall 2020,76,71,ECON; FINANCE,320,Investment Theory,337
+Fall 2020,77,73,INTER-LS,106,First-Year Seminar in the Social Sciences,335
+Fall 2020,78,73,MICROBIO,101,General Microbiology,335
+Fall 2020,79,75,GEOSCI,100,Introductory Geology: How the Earth Works,333
+Fall 2020,80,76,ECON,302,Intermediate Macroeconomic Theory,331
+Fall 2020,81,77,MATH,114,Algebra and Trigonometry,330
+Fall 2020,82,78,E M A,201,Statics,329
+Fall 2020,83,79,ENGL; ENVIR ST,153,Literature and the Environment,324
+Fall 2020,84,80,GEN&WS,103,"Gender, Women, Bodies, and Health",322
+Fall 2020,85,81,JOURN,201,Introduction to Mass Communication,315
+Fall 2020,86,82,ED PSYCH,301,How People Learn,312
+Fall 2020,87,83,ACCT I S,211,Introductory Managerial Accounting,309
+Fall 2020,88,84,PHILOS,241,Introductory Ethics,308
+Fall 2020,89,84,PSYCH,210,Basic Statistics for Psychology,308
+Fall 2020,90,86,GEN BUS,360,Workplace Writing and Communication,305
+Fall 2020,91,87,ENVIR ST; F&W ECOL; ZOOLOGY,360,Extinction of Species,301
+Fall 2020,92,87,LINGUIS,101,Human Language,301
+Fall 2020,93,89,LEGAL ST; SOC,131,Criminal Justice in America,298
+Fall 2020,94,90,GEN BUS,311,Fundamentals of Management and Marketing for Non-Business Majors,296
+Fall 2020,95,91,PSYCH,405,Abnormal Psychology,292
+Fall 2020,96,92,ASIAN AM; HISTORY,160,Asian American History: Movement and Dislocation,288
+Fall 2020,97,93,SOC,120,Marriage and Family,285
+Fall 2020,98,94,LSC,100,Science and Storytelling,284
+Fall 2020,99,95,ECON,310,Statistics: Measurement in Economics,282
+Fall 2020,100,96,INTL ST,101,Introduction to International Studies,281
+Fall 2020,101,96,RP & SE,100,Disability and Society,281
+Fall 2020,102,97,PSYCH,456,Social Psychology,279
+Fall 2020,103,98,ENVIR ST,112,Environmental Studies: Social Science Perspective,274
+Fall 2020,104,99,POLI SCI,140,Introduction to International Relations,273
+Fall 2020,105,99,INTEREGR,397,Engineering Communication,273
+Fall 2020,106,100,MICROBIO,303,Biology of Microorganisms,271
+Fall 2020,107,,,,,
+Fall 2020,108,"Note: Enrollments are ""as of"" the 10th day of class each semester, the official university census date.",,,,
+Spring 2021,1,The 100 Largest Courses in Spring 2021,,,,
+Spring 2021,2,Sorted in Descending Order by Total Enrollment,,,,
+Spring 2021,4,Rank,Subject Name,Course Number,Course Title,Enrollment
+Spring 2021,5,1,MUSIC,113,Music in Performance,2117
+Spring 2021,6,2,CHEM,104,General Chemistry II,1628
+Spring 2021,7,3,MATH,222,Calculus and Analytic Geometry 2,1305
+Spring 2021,8,4,ENGL,100,Introduction to College Composition,1191
+Spring 2021,9,5,ECON,101,Principles of Microeconomics,1156
+Spring 2021,10,6,CHEM,345,Intermediate Organic Chemistry,1106
+Spring 2021,11,7,PSYCH,202,Introduction to Psychology,1066
+Spring 2021,12,8,BIOLOGY; BOTANY; ZOOLOGY,152,Introductory Biology,914
+Spring 2021,13,9,ANTHRO,104,Cultural Anthropology and Human Diversity,858
+Spring 2021,14,10,MARKETNG,300,Marketing Management,816
+Spring 2021,15,11,ECON,102,Principles of Macroeconomics,745
+Spring 2021,16,12,MATH,234,Calculus--Functions of Several Variables,734
+Spring 2021,17,13,COMP SCI; E C E,252,Introduction to Computer Engineering,703
+Spring 2021,18,14,COMP SCI,300,Programming II,687
+Spring 2021,19,15,COMP SCI,220,Data Science Programming I,676
+Spring 2021,20,16,PHYSICS,104,General Physics,674
+Spring 2021,21,17,CHEM,344,Introductory Organic Chemistry Laboratory,658
+Spring 2021,22,18,CHEM,343,Introductory Organic Chemistry,655
+Spring 2021,23,19,STAT,371,Introductory Applied Statistics for the Life Sciences,644
+Spring 2021,24,20,ANTHRO,105,Principles of Biological Anthropology,631
+Spring 2021,25,21,ECON; FINANCE,300,Introduction to Finance,628
+Spring 2021,26,22,COMP SCI; E C E,354,Machine Organization and Programming,604
+Spring 2021,27,23,SOC,134,Sociology of Race & Ethnicity in the United States,600
+Spring 2021,28,24,COMP SCI,400,Programming III,579
+Spring 2021,29,25,BIOLOGY; ZOOLOGY,101,Animal Biology,575
+Spring 2021,30,26,NUTR SCI,132,Nutrition Today,574
+Spring 2021,31,27,CHEM,103,General Chemistry I,558
+Spring 2021,32,28,COMP SCI; MATH,240,Introduction to Discrete Mathematics,556
+Spring 2021,33,29,PSYCH,454,Behavioral Neuroscience,535
+Spring 2021,34,30,PHILOS,341,Contemporary Moral Issues,534
+Spring 2021,35,31,GEN BUS,307,Business Analytics II,531
+Spring 2021,36,32,ART,100,Introduction to Art,527
+Spring 2021,37,33,MATH,320,Linear Algebra and Differential Equations,517
+Spring 2021,38,34,MATH,221,Calculus and Analytic Geometry 1,497
+Spring 2021,39,34,SOC,170,Population Problems,497
+Spring 2021,40,36,GEOSCI,100,Introductory Geology: How the Earth Works,487
+Spring 2021,41,37,M H R,300,Managing Organizations,485
+Spring 2021,42,38,BIOCHEM,501,Introduction to Biochemistry,478
+Spring 2021,43,39,PHILOS,101,Introduction to Philosophy,460
+Spring 2021,44,40,COMP SCI,200,Programming I,458
+Spring 2021,45,41,GEN BUS,301,Business Law,457
+Spring 2021,46,42,ANAT&PHY,337,Human Anatomy,451
+Spring 2021,47,43,MATH,211,Calculus,449
+Spring 2021,48,44,OTM,300,Operations Management,444
+Spring 2021,49,45,PHYSICS,103,General Physics,439
+Spring 2021,50,45,BIOLOGY; ZOOLOGY,102,Animal Biology Laboratory,439
+Spring 2021,51,47,COMP SCI,577,Introduction to Algorithms,437
+Spring 2021,52,48,STAT,301,Introduction to Statistical Methods,434
+Spring 2021,53,49,STAT,324,Introductory Applied Statistics for Engineers,431
+Spring 2021,54,50,E M A,201,Statics,424
+Spring 2021,55,51,ACCT I S,211,Introductory Managerial Accounting,423
+Spring 2021,56,51,ANAT&PHY,335,Physiology,423
+Spring 2021,57,53,BIOLOGY; BOTANY; ZOOLOGY,151,Introductory Biology,407
+Spring 2021,58,54,GEN&WS,103,"Gender, Women, Bodies, and Health",398
+Spring 2021,59,55,PSYCH,405,Abnormal Psychology,390
+Spring 2021,60,56,ASTRON,103,"The Evolving Universe: Stars, Galaxies, and Cosmology",387
+Spring 2021,61,57,GEN BUS,360,Workplace Writing and Communication,377
+Spring 2021,62,58,ENGL; THEATRE,120,Introduction to Theatre and Dramatic Literature,376
+Spring 2021,63,59,COMP SCI,540,Introduction to Artificial Intelligence,375
+Spring 2021,64,60,MATH,340,Elementary Matrix and Linear Algebra,365
+Spring 2021,65,60,PSYCH,403,Psychology of Personality,365
+Spring 2021,66,62,COM ARTS,100,Introduction to Speech Composition,356
+Spring 2021,67,63,PHYSICS,201,General Physics,355
+Spring 2021,68,64,ECON,301,Intermediate Microeconomic Theory,353
+Spring 2021,69,64,ED PSYCH,301,How People Learn,353
+Spring 2021,70,66,MED SC-V,675,Special Topics,351
+Spring 2021,71,67,POP HLTH,370,Introduction to Public Health: Local to Global Perspectives,348
+Spring 2021,72,68,ENGL,141,Science Fiction and Fantasy,342
+Spring 2021,73,69,ECON,302,Intermediate Macroeconomic Theory,341
+Spring 2021,74,70,ACCT I S,100,Introductory Financial Accounting,340
+Spring 2021,75,71,PHYSICS,202,General Physics,333
+Spring 2021,76,72,PSYCH,460,Child Development,330
+Spring 2021,77,73,JOURN,201,Introduction to Mass Communication,325
+Spring 2021,78,74,LAW,940,Law and Contemporary Problems,323
+Spring 2021,79,75,GEN BUS,306,Business Analytics I,321
+Spring 2021,80,76,PSYCH,210,Basic Statistics for Psychology,319
+Spring 2021,81,77,ECON,310,Statistics: Measurement in Economics,311
+Spring 2021,82,77,COMP SCI,537,Introduction to Operating Systems,306
+Spring 2021,83,79,ENGL,176,Topics in Literature and Film,306
+Spring 2021,84,80,MICROBIO,101,General Microbiology,301
+Spring 2021,85,81,COMP SCI,320,Data Science Programming II,299
+Spring 2021,86,82,A A E; ECON; REAL EST; URB R PL,306,The Real Estate Process,296
+Spring 2021,87,83,LEGAL ST; SOC,131,Criminal Justice in America,295
+Spring 2021,88,84,LINGUIS,101,Human Language,293
+Spring 2021,89,85,A A E; AGRONOMY; INTER-AG; NUTR SCI,350,World Hunger and Malnutrition,292
+Spring 2021,90,86,L I S,202,Informational Divides and Differences in a Multicultural Society,290
+Spring 2021,91,87,POLI SCI,140,Introduction to International Relations,289
+Spring 2021,92,88,LSC,100,Science and Storytelling,285
+Spring 2021,93,89,GEN BUS,311,Fundamentals of Management and Marketing for Non-Business Majors,284
+Spring 2021,94,90,ATM OCN,100,Weather and Climate,282
+Spring 2021,95,91,ENTOM; ENVIR ST,201,Insects and Human Culture-a Survey Course in Entomology,280
+Spring 2021,96,91,NURSING; S&A PHM; SOC WORK,105,Health Care Systems: Interdisciplinary Approach,280
+Spring 2021,97,93,GENETICS,466,Principles of Genetics,268
+Spring 2021,98,93,LEGAL ST,400,Topics in Legal Studies and the Social Sciences,268
+Spring 2021,99,95,PSYCH,225,Research Methods,264
+Spring 2021,100,96,INTEREGR,397,Engineering Communication,263
+Spring 2021,101,97,HDFS,362,Development of the Young Child,256
+Spring 2021,102,98,CHEM,964,Seminar: Molecular Dynamics,253
+Spring 2021,103,99,PSYCH,601,Current Topics in Psychology,252
+Spring 2021,104,100,KINES,100,"Exercise, Nutrition, and Health",251
+Spring 2021,106,"Note: Enrollments are ""as of"" the 10th day of class each semester, the official university census date.",,,,
+Fall 2020 & Spring 2021,1,The 100 Largest Courses in Fall 2020 and Spring 2021 Combined,,,,
+Fall 2020 & Spring 2021,2,Sorted in Descending Order by Total Enrollment,,,,
+Fall 2020 & Spring 2021,4,Rank,Subject Name,Course Number,Course Title,Enrollment
+Fall 2020 & Spring 2021,5,1,MUSIC,113,Music in Performance,4210
+Fall 2020 & Spring 2021,6,2,CHEM,103,General Chemistry I,3055
+Fall 2020 & Spring 2021,7,3,PSYCH,202,Introduction to Psychology,2921
+Fall 2020 & Spring 2021,8,4,ECON,101,Principles of Microeconomics,2725
+Fall 2020 & Spring 2021,9,5,MATH,221,Calculus and Analytic Geometry 1,2494
+Fall 2020 & Spring 2021,10,6,ENGL,100,Introduction to College Composition,2315
+Fall 2020 & Spring 2021,11,7,MATH,222,Calculus and Analytic Geometry 2,2244
+Fall 2020 & Spring 2021,12,8,CHEM,104,General Chemistry II,2062
+Fall 2020 & Spring 2021,13,9,CHEM,343,Introductory Organic Chemistry,2058
+Fall 2020 & Spring 2021,14,10,MATH,234,Calculus--Functions of Several Variables,1841
+Fall 2020 & Spring 2021,15,11,ANTHRO,104,Cultural Anthropology and Human Diversity,1805
+Fall 2020 & Spring 2021,16,12,CHEM,345,Intermediate Organic Chemistry,1619
+Fall 2020 & Spring 2021,17,13,MARKETNG,300,Marketing Management,1587
+Fall 2020 & Spring 2021,18,14,ECON,102,Principles of Macroeconomics,1549
+Fall 2020 & Spring 2021,19,15,COMP SCI,220,Data Science Programming I,1450
+Fall 2020 & Spring 2021,20,16,BIOLOGY; ZOOLOGY,101,Animal Biology,1387
+Fall 2020 & Spring 2021,21,17,BIOLOGY; BOTANY; ZOOLOGY,152,Introductory Biology,1386
+Fall 2020 & Spring 2021,22,18,COMP SCI,300,Programming II,1326
+Fall 2020 & Spring 2021,23,19,COMP SCI,200,Programming I,1325
+Fall 2020 & Spring 2021,24,19,COMP SCI; E C E,252,Introduction to Computer Engineering,1325
+Fall 2020 & Spring 2021,25,21,COMP SCI,400,Programming III,1289
+Fall 2020 & Spring 2021,26,22,STAT,371,Introductory Applied Statistics for the Life Sciences,1263
+Fall 2020 & Spring 2021,27,23,BIOLOGY; BOTANY; ZOOLOGY,151,Introductory Biology,1252
+Fall 2020 & Spring 2021,28,24,BIOCHEM,501,Introduction to Biochemistry,1216
+Fall 2020 & Spring 2021,29,25,ANTHRO,105,Principles of Biological Anthropology,1190
+Fall 2020 & Spring 2021,30,26,MATH,211,Calculus,1170
+Fall 2020 & Spring 2021,31,27,ECON; FINANCE,300,Introduction to Finance,1161
+Fall 2020 & Spring 2021,32,28,CHEM,344,Introductory Organic Chemistry Laboratory,1156
+Fall 2020 & Spring 2021,33,29,SOC,134,Sociology of Race & Ethnicity in the United States,1153
+Fall 2020 & Spring 2021,34,30,COM ARTS,100,Introduction to Speech Composition,1137
+Fall 2020 & Spring 2021,35,31,PHYSICS,103,General Physics,1133
+Fall 2020 & Spring 2021,36,32,NUTR SCI,132,Nutrition Today,1065
+Fall 2020 & Spring 2021,37,33,ACCT I S,100,Introductory Financial Accounting,1047
+Fall 2020 & Spring 2021,38,34,PHILOS,341,Contemporary Moral Issues,1043
+Fall 2020 & Spring 2021,39,35,PHYSICS,104,General Physics,1025
+Fall 2020 & Spring 2021,40,36,COMP SCI; E C E,354,Machine Organization and Programming,1024
+Fall 2020 & Spring 2021,41,37,ART,100,Introduction to Art,990
+Fall 2020 & Spring 2021,42,38,SOC,170,Population Problems,978
+Fall 2020 & Spring 2021,43,39,PHILOS,101,Introduction to Philosophy,954
+Fall 2020 & Spring 2021,44,40,COMP SCI; MATH,240,Introduction to Discrete Mathematics,952
+Fall 2020 & Spring 2021,45,41,M H R,300,Managing Organizations,949
+Fall 2020 & Spring 2021,46,42,MATH,320,Linear Algebra and Differential Equations,945
+Fall 2020 & Spring 2021,47,43,ANAT&PHY,337,Human Anatomy,927
+Fall 2020 & Spring 2021,48,44,ASTRON,103,"The Evolving Universe: Stars, Galaxies, and Cosmology",925
+Fall 2020 & Spring 2021,49,45,MATH,340,Elementary Matrix and Linear Algebra,905
+Fall 2020 & Spring 2021,50,46,BIOLOGY; ZOOLOGY,102,Animal Biology Laboratory,904
+Fall 2020 & Spring 2021,51,47,GEN BUS,306,Business Analytics I,902
+Fall 2020 & Spring 2021,52,48,GEN BUS,307,Business Analytics II,898
+Fall 2020 & Spring 2021,53,49,ANAT&PHY,335,Physiology,893
+Fall 2020 & Spring 2021,54,50,GEN BUS,301,Business Law,877
+Fall 2020 & Spring 2021,55,51,OTM,300,Operations Management,857
+Fall 2020 & Spring 2021,56,52,STAT,301,Introduction to Statistical Methods,849
+Fall 2020 & Spring 2021,57,53,STAT,324,Introductory Applied Statistics for Engineers,847
+Fall 2020 & Spring 2021,58,54,GEOSCI,100,Introductory Geology: How the Earth Works,820
+Fall 2020 & Spring 2021,59,55,COMP SCI,577,Introduction to Algorithms,818
+Fall 2020 & Spring 2021,60,56,PHYSICS,202,General Physics,816
+Fall 2020 & Spring 2021,61,57,COMP SCI,540,Introduction to Artificial Intelligence,810
+Fall 2020 & Spring 2021,62,58,E M A,201,Statics,753
+Fall 2020 & Spring 2021,63,59,ENGL; THEATRE,120,Introduction to Theatre and Dramatic Literature,738
+Fall 2020 & Spring 2021,64,60,ACCT I S,211,Introductory Managerial Accounting,732
+Fall 2020 & Spring 2021,65,61,ECON,301,Intermediate Microeconomic Theory,728
+Fall 2020 & Spring 2021,66,62,GEN&WS,103,"Gender, Women, Bodies, and Health",720
+Fall 2020 & Spring 2021,67,63,GEN BUS,360,Workplace Writing and Communication,682
+Fall 2020 & Spring 2021,68,63,PSYCH,405,Abnormal Psychology,682
+Fall 2020 & Spring 2021,69,65,SPANISH,226,Intermediate Language Practice with Emphasis on Writing and Grammar,680
+Fall 2020 & Spring 2021,70,66,PSYCH,460,Child Development,675
+Fall 2020 & Spring 2021,71,67,ECON,302,Intermediate Macroeconomic Theory,672
+Fall 2020 & Spring 2021,72,68,ED PSYCH,301,How People Learn,665
+Fall 2020 & Spring 2021,73,69,COMP SCI,537,Introduction to Operating Systems,643
+Fall 2020 & Spring 2021,74,70,JOURN,201,Introduction to Mass Communication,640
+Fall 2020 & Spring 2021,75,71,MICROBIO,101,General Microbiology,636
+Fall 2020 & Spring 2021,76,72,PSYCH,210,Basic Statistics for Psychology,627
+Fall 2020 & Spring 2021,77,73,POLI SCI,104,Introduction to American Politics and Government,625
+Fall 2020 & Spring 2021,78,74,CHEM,109,Advanced General Chemistry,619
+Fall 2020 & Spring 2021,79,75,AGRONOMY; ENTOM; NUTR SCI,203,Introduction to Global Health,617
+Fall 2020 & Spring 2021,80,76,LINGUIS,101,Human Language,594
+Fall 2020 & Spring 2021,81,77,ECON,310,Statistics: Measurement in Economics,593
+Fall 2020 & Spring 2021,82,77,LEGAL ST; SOC,131,Criminal Justice in America,593
+Fall 2020 & Spring 2021,83,79,MATH,112,Algebra,583
+Fall 2020 & Spring 2021,84,80,GEN BUS,311,Fundamentals of Management and Marketing for Non-Business Majors,580
+Fall 2020 & Spring 2021,85,80,GEN BUS,110,Personal and Professional Foundations in Business,580
+Fall 2020 & Spring 2021,86,82,COUN PSY,125,The Wisconsin Experience Seminar,574
+Fall 2020 & Spring 2021,87,83,ENGL; ENVIR ST,153,Literature and the Environment,572
+Fall 2020 & Spring 2021,88,84,LSC,100,Science and Storytelling,569
+Fall 2020 & Spring 2021,89,85,POLI SCI,140,Introduction to International Relations,562
+Fall 2020 & Spring 2021,90,86,A A E; ECON; REAL EST; URB R PL,306,The Real Estate Process,558
+Fall 2020 & Spring 2021,91,87,LAW,940,Law and Contemporary Problems,554
+Fall 2020 & Spring 2021,92,88,PHILOS,241,Introductory Ethics,547
+Fall 2020 & Spring 2021,93,89,ECON; FINANCE,320,Investment Theory,538
+Fall 2020 & Spring 2021,94,90,INTEREGR,397,Engineering Communication,536
+Fall 2020 & Spring 2021,95,91,PSYCH,454,Behavioral Neuroscience,535
+Fall 2020 & Spring 2021,96,92,PSYCH,225,Research Methods,513
+Fall 2020 & Spring 2021,97,93,ENGL,176,Topics in Literature and Film,511
+Fall 2020 & Spring 2021,98,94,ATM OCN,100,Weather and Climate,510
+Fall 2020 & Spring 2021,99,95,PHYSICS,201,General Physics,506
+Fall 2020 & Spring 2021,100,96,GENETICS,466,Principles of Genetics,504
+Fall 2020 & Spring 2021,101,97,NURSING; S&A PHM; SOC WORK,105,Health Care Systems: Interdisciplinary Approach,503
+Fall 2020 & Spring 2021,102,98,GEOG,170,Our Digital Globe: An Overview of GIScience and its Technology,500
+Fall 2020 & Spring 2021,103,98,KINES,100,"Exercise, Nutrition, and Health",500
+Fall 2020 & Spring 2021,104,100,ACCT I S,301,Financial Reporting I,499
+Fall 2020 & Spring 2021,106,"Note: Enrollments are ""as of"" the 10th day of class each semester, the official university census date.",,,,

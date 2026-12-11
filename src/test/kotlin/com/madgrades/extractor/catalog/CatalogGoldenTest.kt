@@ -42,10 +42,14 @@ class CatalogGoldenTest {
     val match = Regex("""^(\d{4}-\d{2}-(?:fall|spring))-p(\d+)$""").find(stem)
     assertWithMessage("fixture name $stem").that(match).isNotNull()
     val output = temp.resolve(stem)
-    val issue = CatalogIssue.fromFolderName(match!!.groupValues[1])!!
+    val folder = match!!.groupValues[1]
+    val issue = CatalogIssue(folder.take(7), if (folder.endsWith("fall")) 1 else 2)
     val lines =
       CatalogText.read(fixtures.resolve("$stem.pdf").toFile(), match.groupValues[2].toInt())
-    val catalog = Catalog.build(issue, CourseEntryReader.read(lines), known = null)
+    // Through the raw layer and back, as `catalog` and then `clean` would.
+    CatalogRaw.write(CourseEntryReader.readRaw(lines), output)
+    val catalog =
+      Catalog.build(issue, CourseEntryReader.parse(CatalogRaw.read(output)), known = null)
     CatalogRun.write(catalog, output)
     Files.write(
       output.resolve("problems.txt"),
@@ -59,6 +63,9 @@ class CatalogGoldenTest {
         "listings.csv",
         "designations.csv",
         "requisites.jsonl",
+        "requisite_edges.csv",
+        "entries.csv",
+        "toc.csv",
         "problems.txt",
       )) {
       val actual = String(Files.readAllBytes(output.resolve(name)))

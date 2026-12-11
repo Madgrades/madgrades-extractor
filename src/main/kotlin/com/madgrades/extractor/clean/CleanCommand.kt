@@ -1,8 +1,10 @@
 package com.madgrades.extractor.clean
 
+import com.madgrades.extractor.catalog.CatalogRun
 import com.madgrades.extractor.corrections.BuiltInCorrections
 import com.madgrades.extractor.corrections.CorrectionReport
 import com.madgrades.extractor.corrections.Corrections
+import com.madgrades.extractor.dapir.Top100Raw
 import com.madgrades.extractor.extract.report.ReportCategory
 import java.io.File
 import java.nio.file.Files
@@ -85,10 +87,17 @@ private fun writeCsv(path: Path, header: List<String>, rows: List<Map<String, St
   description =
     [
       "Turns raw CSVs from this extractor into grades/<term>.csv and dir/<term>.csv with " +
-        "consistent columns and types, applying the extractor's suggested corrections."
+        "consistent columns and types, applying the extractor's suggested corrections, and the " +
+        "raw guide-catalog/ and dapir-top-100/ folders, when present, into clean tables of the " +
+        "same names. It reads nothing but RAW_DIR."
     ],
 )
 class CleanCommand : Callable<Int> {
+  private companion object {
+    const val CATALOG = "guide-catalog"
+    const val DAPIR = "dapir-top-100"
+  }
+
   @Parameters(
     paramLabel = "RAW_DIR",
     description = ["Directory of raw CSVs (<term>-PDGR.csv, <term>-DIR.csv)."],
@@ -117,6 +126,17 @@ class CleanCommand : Callable<Int> {
   override fun call(): Int {
     val corrections = if (noCorrections) Corrections(emptyList()) else BuiltInCorrections.all
     val result = clean(input.toPath(), output.toPath(), corrections)
+    // The newer sources' raw layers, when present, clean into folders of the same names.
+    val sourceProblems = mutableListOf<String>()
+    val catalog = input.toPath().resolve(CATALOG)
+    if (Files.isDirectory(catalog)) {
+      val run = CatalogRun.clean(catalog, output.toPath().resolve(CATALOG))
+      println(run.summary)
+      sourceProblems += run.problems
+    }
+    val dapir = input.toPath().resolve(DAPIR)
+    if (Files.isDirectory(dapir))
+      sourceProblems += Top100Raw.clean(dapir, output.toPath().resolve(DAPIR))
 
     println("Wrote ${result.written.size} files to $output")
     if (result.report.changes.isNotEmpty()) {
@@ -124,7 +144,7 @@ class CleanCommand : Callable<Int> {
       for ((id, n) in result.report.changes) println("  $id: $n")
     }
     result.warnings.forEach { System.err.println("warning: $it") }
-    val failures = result.errors + if (strict) result.warnings else emptyList()
+    val failures = result.errors + sourceProblems + if (strict) result.warnings else emptyList()
     if (failures.isEmpty()) return 0
     System.err.println("${failures.size} problems:")
     failures.forEach { System.err.println("  $it") }

@@ -1,0 +1,13 @@
+code,required_code,kind
+ACCT I S 302,ACCT I S 301,one_of
+ACCT I S 310,ACCT I S 211,one_of
+ACCT I S/LAW 329,ACCT I S 100,one_of
+ACCT I S/LAW 329,ACCT I S 300,one_of
+ACCT I S/LAW 329,LAW 811,one_of
+ACCT I S 340,ACCT I S 211,one_of
+ACCT I S 340,ACCT I S 301,one_of
+ACCT I S 406,ACCT I S 302,one_of
+ACCT I S 406,ACCT I S 702,one_of
+ACCT I S 603,ACCT I S 302,one_of
+ACCT I S 603,ACCT I S 702,one_of
+ACCT I S 620,ACCT I S 301,one_of

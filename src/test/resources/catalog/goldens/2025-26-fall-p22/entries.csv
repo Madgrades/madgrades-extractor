@@ -1,0 +1,40 @@
+page,column,last_page,header,credits,description,requisites,course_designation,repeatable_for_credit,last_taught,learning_outcomes
+22,1,22,ACT SCI 300 — PROBABILITY FOR ACTUARIES,1 credit.,"Develop a knowledge of fundamental mathematical tools for quantitatively
+assessing risk. Emphasize the applications of these tools to problems
+encountered in actuarial science.","Requisites: (STAT/MATH 309, MATH 331, STAT 333, 340, or concurrent
+enrollment), or declared in undergraduate Business Exchange program.
+Not open to graduate/professional students.",,"Repeatable for Credit: Yes, for 2 number of completions",Last Taught: Spring 2025,"Learning Outcomes: 1. Mathematically represent common single variable
+discrete and continuous probability functions that are relevant in actuarial
+applications such as Poisson, binomial, negative binomial, and geometric,
+uniform, exponential, and normal.
+Audience: Undergraduate
+2. Calculate measures related to the characteristics of single variable
+probability functions such as moments, mean, variance, median, mode,
+percentiles, etc., and interpret them in an actuarial context.
+Audience: Undergraduate
+3. Derive joint, marginal and conditional probabilities and densities
+from multivariate distributions and calculate covariance and correlation
+coefficients, and interpret them in an actuarial context.
+Audience: Undergraduate"
+22,2,22,ACT SCI 301 — ACTUARIAL SCIENCE METHODS II,1 credit.,"Develop a knowledge of mathematical tools for quantitatively assessing
+financial risk. Emphasize the applications to problems encountered in
+actuarial science.","Requisites: (ACT SCI 303 or concurrent enrollment), declared in
+Capstone Certificate in Actuarial Science, or declared in undergraduate
+Business Exchange program. Not open to graduate students.",,"Repeatable for Credit: Yes, for 2 number of completions",Last Taught: Spring 2024,"Learning Outcomes: 1. Illustrate the impact of the time value of money
+on decisions both in their professional and personal life.
+Audience: Undergraduate
+2. Compare and contrast the dynamics of key financial instruments
+including annuities, bonds and loans as well as calculate the price and
+other significant values of these instruments.
+Audience: Undergraduate
+3. Demonstrate the importance of immunizing asset and liability portfolios
+against changes in interest rates and describe methods of immunization.
+Audience: Undergraduate
+4. Explain the determinants of interest rates.
+Audience: Undergraduate
+5. Differentiate between the different types of measures of rate of return
+and return on investment and calculate those rates given a set of cash flow
+assumptions.
+Audience: Undergraduate
+6. Calculate the value of interest rate swaps.
+Audience: Undergraduate"
