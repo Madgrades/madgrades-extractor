@@ -35,11 +35,19 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
    * them, read as `A A E 215` and `E M A 201`.
    */
   private val compactSubjects: Map<String, String> =
-    subjects.groupBy { compact(it) }.filterValues { it.size == 1 }.mapValues { it.value.single() }
+    subjects
+      .filter { it.isNotBlank() }
+      .groupBy { compact(it) }
+      .filterValues { it.size == 1 }
+      .mapValues { it.value.single() }
   private val numberPattern = Regex("""(\d{3})(?!\d)""")
 
   init {
-    val known = subjects.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }
+    val known =
+      subjects
+        .filter { it.isNotBlank() }
+        .sortedByDescending { it.length }
+        .joinToString("|") { Regex.escape(it) }
     val subject = if (known.isEmpty()) GENERIC_SUBJECT else "(?:$known|$GENERIC_SUBJECT)"
     refPattern = Regex("""($subject(?:\s*/\s*$subject)*)\s+(\d{1,3})(?!\d)""")
   }
@@ -49,7 +57,9 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     aliases[key]?.let {
       return it
     }
-    val known = compactSubjects[compact(subject)] ?: return key
+    val letters = compact(subject)
+    if (letters.isEmpty()) return key
+    val known = compactSubjects[letters] ?: return key
     val respaced = "$known ${number.toInt()}"
     return aliases[respaced] ?: respaced
   }
