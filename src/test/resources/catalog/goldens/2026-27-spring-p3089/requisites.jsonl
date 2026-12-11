@@ -1,5 +1,5 @@
-{"code":"PORTUG 899","text":"Consent of instructor","status":"full","tree":{"type":"consent","of":"instructor"},"exclusions":[],"edges":[]}
-{"code":"A A E/ANTHRO/CE SOC/GEOG/HISTORY/LACIS/POLI SCI/PORTUG/SOC/SPANISH 982","text":"Graduate/professional standing","status":"full","tree":{"type":"standing","levels":["graduate/professional"],"only":false},"exclusions":[],"edges":[]}
-{"code":"PORTUG 990","text":"Consent of instructor","status":"full","tree":{"type":"consent","of":"instructor"},"exclusions":[],"edges":[]}
-{"code":"PSYCHIAT 699","text":"Consent of instructor","status":"full","tree":{"type":"consent","of":"instructor"},"exclusions":[],"edges":[]}
-{"code":"PSYCHIAT 712","text":"Declared in Infant, Early Childhood, and Family Mental Health Capstone Certificate","status":"full","tree":{"type":"program","verb":"declared in","names":["Infant","Early Childhood","Family Mental Health Capstone Certificate"]},"exclusions":[],"edges":[]}
+{"code":"PORTUG 899","text":"Consent of instructor","status":"full","tree":{"type":"consent","of":"instructor","id":"consent:instructor"},"exclusions":[],"edges":[]}
+{"code":"A A E/ANTHRO/CE SOC/GEOG/HISTORY/LACIS/POLI SCI/PORTUG/SOC/SPANISH 982","text":"Graduate/professional standing","status":"full","tree":{"type":"standing","levels":["graduate/professional"],"only":false,"ids":["standing:graduate-professional"]},"exclusions":[],"edges":[]}
+{"code":"PORTUG 990","text":"Consent of instructor","status":"full","tree":{"type":"consent","of":"instructor","id":"consent:instructor"},"exclusions":[],"edges":[]}
+{"code":"PSYCHIAT 699","text":"Consent of instructor","status":"full","tree":{"type":"consent","of":"instructor","id":"consent:instructor"},"exclusions":[],"edges":[]}
+{"code":"PSYCHIAT 712","text":"Declared in Infant, Early Childhood, and Family Mental Health Capstone Certificate","status":"full","tree":{"type":"program","verb":"declared in","names":["Infant","Early Childhood","Family Mental Health Capstone Certificate"],"ids":["program:infant","program:early-childhood","program:family-mental-health-capstone-certificate"]},"exclusions":[],"edges":[]}

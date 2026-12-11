@@ -46,7 +46,7 @@ class RequisiteParserTest {
       `MATH 113, 114 or 217 or placement into 221` | `(MATH 113 OR MATH 114 OR MATH 217 OR PLACEMENT:MATH 221)`
       `ECON 301 and 6 credits in ECON` | `(ECON 301 AND CREDITS:6 ECON)`
       `COMP SCI 400 or graduate/ professional standing` | `(COMP SCI 400 OR STANDING:graduate/professional)`
-      `A A E 101 (215 prior to Fall 2024), ECON 101, or 111` | `(A A E 101 OR A A E 215 OR ECON 101 OR ECON 111)`
+      `A A E 101 (215 prior to Fall 2024), ECON 101, or 111` | `(A A E 101 OR A A E 215[<Fall 2024] OR ECON 101 OR ECON 111)`
       `Declared in Music: Education BM, Music: Performance BM, or Music BA` | `PROGRAM:Music: Education BM|Music: Performance BM|Music BA`
       `MATH 320 or member of the Pre-Masters Mathematics (Visiting International) Program` | `(MATH 320 OR PROGRAM:Pre-Masters Mathematics (Visiting International) Program)`
       `Senior standing and (declared in Agricultural & Applied Economics, B.S. or Agricultural Business Management, B.S.)` | `(STANDING:senior AND PROGRAM:Agricultural & Applied Economics, B.S.|Agricultural Business Management, B.S.)`
@@ -57,6 +57,10 @@ class RequisiteParserTest {
       `MATH 221, or concurrent enrollment in MATH 221` | `(MATH 221 OR CONC[MATH 221])`
       `MATH 221 or 275 or concurrent enrollment. Concurrent enrollment in PHYSICS 249` | `((MATH 221~ OR MATH 275~) AND CONC[PHYSICS 249])`
       `A grade of BC or better in MATH 221` | `MATH 221[>=BC]`
+      `Satisfied Communications A, grade of C in PSYCH 202, and grade of C in (PSYCH 210, STAT 324, STAT 340, or STAT 371)` | `(GENED:COMM-A AND PSYCH 202[>=C] AND (PSYCH 210[>=C] OR STAT 324[>=C] OR STAT 340[>=C] OR STAT 371[>=C]))`
+      `Junior standing, grade of C in ANATPHY 335 and grade of C in NUTR SCI 332` | `(STANDING:junior AND ANATPHY 335[>=C] AND NUTR SCI 332[>=C])`
+      `Grad/prof standing` | `STANDING:graduate/professional`
+      `MATH 221 taken prior to Fall 2024 or MATH 222` | `(MATH 221[<Fall 2024] OR MATH 222)`
 """,
   )
   fun `reads the tree`(text: String, tree: String) {
@@ -173,5 +177,35 @@ class RequisiteParserTest {
       parser.parse("A grade of BC or better in MATH 221 or concurrent enrollment").tree!!.toJson()
     assertThat(json).contains("\"type\":\"course\"")
     assertThat(json).contains("\"min_grade\":\"BC\"")
+  }
+
+  @Test
+  fun `parts other than courses carry stable ids`() {
+    val json =
+      parser
+        .parse(
+          "Grad/professional standing, consent of instructor, placement into MATH 221, or declared in the Data Science BS"
+        )
+        .tree!!
+        .toJson()
+    assertThat(json).contains("\"ids\":[\"standing:graduate-professional\"]")
+    assertThat(json).contains("\"id\":\"consent:instructor\"")
+    assertThat(json).contains("\"ids\":[\"placement:math-221\"]")
+    assertThat(json).contains("\"ids\":[\"program:data-science-bs\"]")
+  }
+
+  @Test
+  fun `an abbreviated program name takes the id of its longest spelling`() {
+    val spellings =
+      RequisiteIds.longestSpellings(
+        listOf(
+          "Capstone Cert in Computer Science for Prof",
+          "Capstone Certificate in Computer Sciences for Professionals",
+          "Law JD",
+        )
+      )
+    assertThat(spellings["Capstone Cert in Computer Science for Prof"])
+      .isEqualTo("Capstone Certificate in Computer Sciences for Professionals")
+    assertThat(spellings["Law JD"]).isEqualTo("Law JD")
   }
 }

@@ -1,3 +1,3 @@
 {"code":"AFRICAN/AFROAMER/ANTHRO/GEOG/HISTORY/POLI SCI/SOC 277","text":"None","status":"none","tree":{"type":"none"},"exclusions":[],"edges":[]}
 {"code":"AFRICAN/AFROAMER/HISTORY/POLI SCI 297","text":"None","status":"none","tree":{"type":"none"},"exclusions":[],"edges":[]}
-{"code":"AFROAMER 302","text":"Sophomore standing","status":"full","tree":{"type":"standing","levels":["sophomore"],"only":false},"exclusions":[],"edges":[]}
+{"code":"AFROAMER 302","text":"Sophomore standing","status":"full","tree":{"type":"standing","levels":["sophomore"],"only":false,"ids":["standing:sophomore"]},"exclusions":[],"edges":[]}

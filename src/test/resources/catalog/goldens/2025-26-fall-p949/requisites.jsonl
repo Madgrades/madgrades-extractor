@@ -1,4 +1,4 @@
-{"code":"ED PSYCH 990","text":"Consent of instructor","status":"full","tree":{"type":"consent","of":"instructor"},"exclusions":[],"edges":[]}
-{"code":"COUN PSY/ED PSYCH/PSYCH/RP & SE 995","text":"Consent of instructor","status":"full","tree":{"type":"consent","of":"instructor"},"exclusions":[],"edges":[]}
-{"code":"ED PSYCH 999","text":"Consent of instructor","status":"full","tree":{"type":"consent","of":"instructor"},"exclusions":[],"edges":[]}
-{"code":"E C E 1","text":"Sophomore standing or member of Engineering Guest Students","status":"full","tree":{"type":"or","args":[{"type":"standing","levels":["sophomore"],"only":false},{"type":"program","verb":"member of","names":["Engineering Guest Students"]}]},"exclusions":[],"edges":[]}
+{"code":"ED PSYCH 990","text":"Consent of instructor","status":"full","tree":{"type":"consent","of":"instructor","id":"consent:instructor"},"exclusions":[],"edges":[]}
+{"code":"COUN PSY/ED PSYCH/PSYCH/RP & SE 995","text":"Consent of instructor","status":"full","tree":{"type":"consent","of":"instructor","id":"consent:instructor"},"exclusions":[],"edges":[]}
+{"code":"ED PSYCH 999","text":"Consent of instructor","status":"full","tree":{"type":"consent","of":"instructor","id":"consent:instructor"},"exclusions":[],"edges":[]}
+{"code":"E C E 1","text":"Sophomore standing or member of Engineering Guest Students","status":"full","tree":{"type":"or","args":[{"type":"standing","levels":["sophomore"],"only":false,"ids":["standing:sophomore"]},{"type":"program","verb":"member of","names":["Engineering Guest Students"],"ids":["program:engineering-guest-students"]}]},"exclusions":[],"edges":[]}

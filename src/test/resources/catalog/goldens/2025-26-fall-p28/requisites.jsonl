@@ -3,4 +3,4 @@
 {"code":"AFROAMER 154","text":"None","status":"none","tree":{"type":"none"},"exclusions":[],"edges":[]}
 {"code":"AFROAMER 155","text":"None","status":"none","tree":{"type":"none"},"exclusions":[],"edges":[]}
 {"code":"AFROAMER 156","text":"None","status":"none","tree":{"type":"none"},"exclusions":[],"edges":[]}
-{"code":"AFROAMER 199","text":"Consent of instructor","status":"full","tree":{"type":"consent","of":"instructor"},"exclusions":[],"edges":[]}
+{"code":"AFROAMER 199","text":"Consent of instructor","status":"full","tree":{"type":"consent","of":"instructor","id":"consent:instructor"},"exclusions":[],"edges":[]}

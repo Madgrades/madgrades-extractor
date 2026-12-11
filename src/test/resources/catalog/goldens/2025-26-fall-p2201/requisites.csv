@@ -1,3 +1,3 @@
 code,text,status,tree,exclusions
-NURSING/PHARMACY/PHY ASST/PHY THER/PUBLHLTH 758,Graduate/professional standing,full,"{""type"":""standing"",""levels"":[""graduate/professional""],""only"":false}",[]
-NURSING 761,Graduate/professional standing,full,"{""type"":""standing"",""levels"":[""graduate/professional""],""only"":false}",[]
+NURSING/PHARMACY/PHY ASST/PHY THER/PUBLHLTH 758,Graduate/professional standing,full,"{""type"":""standing"",""levels"":[""graduate/professional""],""only"":false,""ids"":[""standing:graduate-professional""]}",[]
+NURSING 761,Graduate/professional standing,full,"{""type"":""standing"",""levels"":[""graduate/professional""],""only"":false,""ids"":[""standing:graduate-professional""]}",[]

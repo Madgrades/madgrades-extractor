@@ -1,5 +1,5 @@
 code,text,status,tree,exclusions
-CBE 990,Consent of instructor,full,"{""type"":""consent"",""of"":""instructor""}",[]
-CBE 999,Consent of instructor,full,"{""type"":""consent"",""of"":""instructor""}",[]
-CHEM 101,Consent of instructor,full,"{""type"":""consent"",""of"":""instructor""}",[]
-CHEM 102,Consent of instructor,full,"{""type"":""consent"",""of"":""instructor""}",[]
+CBE 990,Consent of instructor,full,"{""type"":""consent"",""of"":""instructor"",""id"":""consent:instructor""}",[]
+CBE 999,Consent of instructor,full,"{""type"":""consent"",""of"":""instructor"",""id"":""consent:instructor""}",[]
+CHEM 101,Consent of instructor,full,"{""type"":""consent"",""of"":""instructor"",""id"":""consent:instructor""}",[]
+CHEM 102,Consent of instructor,full,"{""type"":""consent"",""of"":""instructor"",""id"":""consent:instructor""}",[]

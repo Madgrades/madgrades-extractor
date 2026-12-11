@@ -98,8 +98,9 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     var text = raw.replace(WHITESPACE, " ").trim().trimEnd('.')
     text = text.replace(Regex("""/\s+(?=\w)"""), "/")
     text = text.replace('[', '(').replace(']', ')')
-    // "A A E 101 (215 prior to Fall 2024)": the old number is an alternative.
-    text = PRIOR_ALTERNATIVE.replace(text) { " or ${it.groupValues[1]}" }
+    // "A A E 101 (215 prior to Fall 2024)": the old number is an alternative, taken before then.
+    text =
+      PRIOR_ALTERNATIVE.replace(text) { " or ${it.groupValues[1]} prior to ${it.groupValues[2]}" }
     // "X does not fulfill the requisite" is a note, not a requirement.
     text = DOES_NOT_FULFILL.replace(text, "").trim()
     var exclusions = emptyList<String>()
@@ -150,6 +151,7 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     CONC,
     PLACE,
     GRADE,
+    TERM,
     LP,
     RP,
     COMMA,
@@ -261,7 +263,9 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     }
     STANDING.matchAt(text, pos)?.let { match ->
       val levels =
-        STANDING_LEVEL.findAll(match.groupValues[1]).map { it.value.lowercase() }.toList()
+        STANDING_LEVEL.findAll(match.groupValues[1])
+          .map { canonicalLevel(it.value.lowercase()) }
+          .toList()
       val atom = Requisite.Standing(levels, match.groupValues[2].isNotEmpty())
       return Token(Kind.ATOM, match.value, atom) to match.range.last + 1
     }
@@ -308,9 +312,10 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     EQUIVALENT.matchAt(text, pos)?.let {
       return Token(Kind.ATOM, it.value, Requisite.Equivalent) to it.range.last + 1
     }
-    // A term qualifier on the course before it, with no effect on the tree.
+    // A term qualifier on the course before it.
     PRIOR.matchAt(text, pos)?.let {
-      return null to it.range.last + 1
+      val term = it.groupValues[1].replaceFirstChar { c -> c.uppercase() } + " " + it.groupValues[2]
+      return Token(Kind.TERM, term) to it.range.last + 1
     }
     return null
   }
@@ -378,6 +383,11 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
       while (true) {
         var token = peek() ?: break
         if (token.kind == Kind.RP) break
+        if (token.kind == Kind.TERM) {
+          index++
+          operands[operands.size - 1] = beforeTerm(operands.last(), token.text)
+          continue
+        }
         var comma = false
         if (token.kind == Kind.COMMA) {
           comma = true
@@ -414,13 +424,13 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         Kind.PLACE -> placement()
         Kind.GRADE -> {
           val next = operand()
-          if (next is Requisite.Course) next.copy(minGrade = token.text)
-          else
-            juxtapose(
+          withMinGrade(next, token.text)
+            ?: juxtapose(
               Requisite.Unparsed("a grade of ${token.text} or better in", emptyList()),
               next,
             )
         }
+        Kind.TERM -> Requisite.Unparsed("prior to ${token.text}", emptyList())
         Kind.AND,
         Kind.OR,
         Kind.COMMA -> operand()
@@ -429,6 +439,39 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         Kind.NUM -> Requisite.Unparsed(token.text, emptyList())
       }
     }
+
+    /**
+     * [node] with [grade] as each course's minimum, for a course or a group of only courses, such
+     * as "grade of C in (PSYCH 210, STAT 324, or STAT 340)", or null for anything else.
+     */
+    private fun withMinGrade(node: Requisite, grade: String): Requisite? =
+      when (node) {
+        is Requisite.Course -> node.copy(minGrade = grade)
+        is Requisite.AnyOf ->
+          node.args
+            .map { withMinGrade(it, grade) }
+            .takeIf { null !in it }
+            ?.let { args ->
+              Requisite.AnyOf(args.filterNotNull())
+            }
+        is Requisite.All ->
+          node.args
+            .map { withMinGrade(it, grade) }
+            .takeIf { null !in it }
+            ?.let { args ->
+              Requisite.All(args.filterNotNull())
+            }
+        else -> null
+      }
+
+    /** [node] counted only before [term]: a course, or each course of the last AND under it. */
+    private fun beforeTerm(node: Requisite, term: String): Requisite =
+      when (node) {
+        is Requisite.Course -> node.copy(beforeTerm = term)
+        is Requisite.AnyOf ->
+          Requisite.AnyOf(node.args.dropLast(1) + beforeTerm(node.args.last(), term))
+        else -> juxtapose(node, Requisite.Unparsed("prior to $term", emptyList()))
+      }
 
     private fun course(token: Token): Requisite.Course =
       Requisite.Course(
@@ -660,11 +703,11 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     val CREDITS = Regex("""(\d+)\s+(?i:credits)\s+in\s+($GENERIC_SUBJECT)(?![\w/])""")
     val GRADE =
       Regex(
-        """(?:a\s+)?(?:minimum\s+)?grade of\s+([A-F]{1,2})\s+or\s+(?:better|higher|above)\s+in""",
+        """(?:a\s+)?(?:minimum\s+)?grade of\s+([A-F]{1,2})(?:\s+or\s+(?:better|higher|above))?\s+in""",
         I,
       )
     val EQUIVALENT = Regex("""equivalent\b""", I)
-    val PRIOR = Regex("""(?:taken\s+)?prior to\s+(?:fall|spring|summer)\s+\d{4}""", I)
+    val PRIOR = Regex("""(?:taken\s+)?(?:prior to|before)\s+(fall|spring|summer)\s+(\d{4})""", I)
     val CLAUSE_PHRASES =
       listOf(
         GENED,
@@ -694,6 +737,15 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         "placement",
         "concurrent",
       )
+
+    /** Standing levels by their abbreviations, as some requisites print them. */
+    fun canonicalLevel(level: String): String =
+      when (level) {
+        "grad/prof",
+        "grad/professional" -> "graduate/professional"
+        else -> level
+      }
+
     val LEADING_ARTICLE = Regex("""^(the|an|a)\s+""", I)
     val PROGRAM_SPLIT = Regex(""",?\s+or\s+|,\s*(?:or\s+|and\s+)?""")
     val PROGRAM_SEPARATOR = Regex(""",?\s+(and|or)\s+|,\s*""")
@@ -705,7 +757,7 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     val PRIOR_ALTERNATIVE =
       Regex(
         """\s*\(\s*(?:or\s+)?((?:[A-Z][A-Z&\-]*(?: [A-Z&\-]+)*\s+)?\d{1,3})\s+(?:taken\s+)?""" +
-          """(?:prior to|before)\s+(?:fall|spring|summer)\s+\d{4}\s*\)""",
+          """(?:prior to|before)\s+((?:fall|spring|summer)\s+\d{4})\s*\)""",
         I,
       )
     val DOES_NOT_FULFILL =
