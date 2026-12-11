@@ -1,0 +1,90 @@
+program,group,item,alternative,courses,title,credits_min,credits_max,page,column
+1,1,1,1,AN SCI 135,Grand Challenges and Career Opportunities in Animal and Dairy Sciences,1,1,54,1
+1,1,2,1,BIOCHEM 100,Biochemistry First-Year Seminar,1,1,54,1
+1,1,3,1,COUN PSY 125,The Wisconsin Experience Seminar,1,1,54,1
+1,1,4,1,FW ECOL 101,Orientation to Wildlife Ecology,1,1,54,1
+1,1,5,1,FW ECOL 105,"Environment, Pollutants, and You",3,3,54,1
+1,1,6,1,GENETICS 155,Freshman Seminar in Genetics,1,1,54,1
+1,1,7,1,INTEGSCI 100,Exploring Biology,2,2,54,1
+1,1,8,1,INTEGSCI 140,Exploring Service in STEM,1,1,54,1
+1,1,9,1,INTER-AG 155,"Issues in Agriculture, Environment, and Life Sciences",1,1,54,1
+1,1,10,1,LSC 155,First-Year Seminar in Science Communication,1,1,54,1
+1,1,11,1,MICROBIO 150,Microbiomes and Microbiology - First-Year Seminar,1,1,54,1
+1,1,12,1,PLANTSCI/AGROECOL 100,First-Year Seminar in Agroecology and Plant Science,1,1,54,1
+1,1,13,1,PL PATH 155,"Food Frontlines: Security, Sustainability, and Survival",1,1,54,1
+1,1,14,1,SOIL SCI 155,First-year Seminar in Soil and Environmental Sciences,1,1,54,1
+1,3,1,1,COUN PSY 117,PEOPLE First Year Seminar,1,1,54,1
+1,3,2,1,INTEGSCI 110,BioHouse Seminar: Biology for the 21st Century,1,1,54,1
+1,3,3,1,INTER-AG 117,GreenHouse Roots Seminar,1,1,54,1
+1,3,4,1,INTER-AG 140,CALS QuickStart: Foundations,1,1,54,1
+1,3,5,1,INTER-AG 175,WISE Seminar,1,1,54,1
+1,4,1,1,A A E/ENVIR ST 244,The Environment and the Global Economy,4,4,54,1
+1,4,2,1,A A E 319,The International Agricultural Economy,3,3,54,1
+1,4,3,1,A A E/NUTR SCI 350,World Hunger and Malnutrition,3,3,54,1
+1,4,4,1,A A E 352,"Global Health: Economics, Natural Systems, and Policy (approved for enrollments Summer 2021 and later)",4,4,54,2
+1,4,5,1,A A E/INTL ST 373,"Globalization, Poverty and Development",3,3,54,2
+1,4,6,1,A A E/INTL ST 374,The Growth and Development of Nations in the Global Economy,3,3,54,2
+1,4,7,1,A A E/ECON 473,Economic Growth and Development in Southeast Asia,3,3,54,2
+1,4,8,1,A A E/ECON 474,Economic Problems of Developing Areas,3,3,54,2
+1,4,9,1,A A E/ECON/INTL BUS 462,Latin American Economic Development,3,3,54,2
+1,4,10,1,A A E/ECON 477,Agricultural and Economic Development in Africa,3,3,54,2
+1,4,11,1,AGROECOL 377,Global Food Production and Health,3,3,54,2
+1,4,12,1,AN SCI/DY SCI 370,Livestock Production and Health in Agricultural Development,3,3,54,2
+1,4,13,1,ASIAN/HISTORY/POLI SCI 255,Introduction to East Asian Civilizations (approved for enrollments Summer 2021 and later),3,4,54,2
+1,4,14,1,CE SOC/SOC 341,Labor in Global Food Systems (approved for enrollments Summer 2020 and later),3,3,54,2
+1,4,15,1,CE SOC/ENVIR ST/SOC 540,"Sociology of International Development, Environment, and Sustainability",3,3,54,2
+1,4,16,1,CSCS 500,Global Health and Communities: From Research to Praxis,3,3,54,2
+1,4,17,1,DY SCI 471,Food Production Systems and Sustainability,3,3,54,2
+1,4,18,1,ENTOM/ENVIR ST 201,Insects and Human Culture-a Survey Course in Entomology,3,3,54,2
+1,4,19,1,ENTOM/ENVIR ST 205,"Our Planet, Our Health (approved for enrollments Fall 2026 and later)",3,3,54,2
+1,4,20,1,ENTOM/ZOOLOGY 371,Medical Entomology: Biology of Vector and Vector-borne Diseases,3,3,54,2
+1,4,21,1,FW ECOL/ENVIR ST 100,Forests of the World (approved for enrollments Summer 2020 and later),3,3,54,2
+1,4,22,1,FW ECOL/ENVIR ST/ZOOLOGY 360,Extinction of Species,3,3,54,2
+1,4,23,1,LSC 251,"Science, Media and Society (approved for enrollments Summer 2020 and later)",3,3,54,2
+1,4,24,1,PL PATH/BOTANY 123,"Plants, Parasites, and People",3,3,54,2
+1,4,25,1,PL PATH 311,Global Food Security,3,3,54,2
+1,4,26,1,PLANTSCI 370,World Vegetable Crops,3,3,54,2
+1,5,1,1,BIOCHEM 307,Study Abroad: Introduction to Biological Sciences Research in Japan (approved for enrollments Fall 2026 and later),3,3,55,1
+1,5,2,1,NUTR SCI/INTER-AG 421,Global Health Field Experience (UW Mobile Clinics and Health Care in Uganda),3,3,55,1
+1,5,3,1,INTER-AG 321 & INTER-AG/NUTR SCI 421,Study Abroad Pre-Departure Seminar and Global Health Field Experience (UW Global Health Community Health and Asset-Based Community Development in Sri Lanka),3,3,55,1
+1,5,4,1,INTER-AG 321 & INTER-AG/NUTR SCI 421,"Study Abroad Pre-Departure Seminar and Global Health Field Experience (UW Agriculture, Health and Nutrition in Uganda)",3,3,55,1
+1,5,5,1,INTER-AG/NUTR SCI 421,"Global Health Field Experience (UW Health, Education and Tanzanian Culture)",3,3,55,1
+1,7,1,1,MATH 221,Calculus and Analytic Geometry 1,,,55,1
+1,7,2,1,MATH 211 & MATH 213,Survey of Calculus 1 and Survey of Calculus 2,,,55,1
+1,7,3,1,MATH 211 & ECON 205,Survey of Calculus 1 and Quantitative Tools for Economics,,,55,1
+1,8,1,1,ECON 310,Statistics: Measurement in Economics,,,55,1
+1,8,2,1,STAT 301,Introduction to Statistical Methods,,,55,1
+1,8,3,1,STAT 324,Introduction to Statistics for Science and Engineering,,,55,1
+1,8,4,1,STAT 371,Introductory Applied Statistics for the Life Sciences,,,55,1
+1,8,5,1,PSYCH 210,Basic Statistics for Psychology,,,55,1
+1,8,6,1,SOC/C&E SOC 360,Statistics for Sociologists I,,,55,1
+1,8,7,1,GEN BUS 306 & GEN BUS 307,Business Analytics I and Business Analytics II,,,55,1
+1,9,1,1,A A E 101,Introduction to Agricultural and Applied Economics,4,4,55,1
+1,9,1,2,ECON 101,Principles of Microeconomics,,,55,1
+1,9,2,1,ECON 102,Principles of Macroeconomics,3,4,55,1
+1,9,3,1,ECON 301,Intermediate Microeconomic Theory,4,4,55,1
+1,9,3,2,ECON 311,Intermediate Microeconomic Theory - Advanced Treatment,,,55,1
+1,9,4,1,ECON 302,Intermediate Macroeconomic Theory,4,4,55,1
+1,9,4,2,ECON 312,Intermediate Macroeconomic Theory - Advanced Treatment,,,55,2
+1,16,1,1,A A E 500,Senior Capstone Experience,3,3,55,2
+1,17,1,1,A A E 319,The International Agricultural Economy,3,3,55,2
+1,17,2,1,A A E/NUTR SCI 350,World Hunger and Malnutrition,3,3,55,2
+1,17,3,1,A A E/INTL ST 373,"Globalization, Poverty and Development",3,3,55,2
+1,17,4,1,A A E/INTL ST 374,The Growth and Development of Nations in the Global Economy,3,3,55,2
+1,17,5,1,A A E/ECON/INTL BUS 462,Latin American Economic Development,3,3,55,2
+1,17,6,1,A A E/ECON 473,Economic Growth and Development in Southeast Asia,3,3,55,2
+1,17,7,1,A A E/ECON 474,Economic Problems of Developing Areas,3,3,55,2
+1,17,8,1,A A E/ECON 477,Agricultural and Economic Development in Africa,3,3,55,2
+1,18,1,1,A A E/ENVIR ST 244,The Environment and the Global Economy,4,4,55,2
+1,18,2,1,A A E 246,Climate Change Economics and Policy,3,3,55,2
+1,18,3,1,A A E/ECON/ENVIR ST 343,Environmental Economics,4,4,55,2
+1,18,4,1,A A E 352,"Global Health: Economics, Natural Systems, and Policy",4,4,55,2
+1,18,5,1,A A E/ECON 371,"Energy, Resources and Economics",3,3,55,2
+1,18,6,1,A A E/ECON/F&W ECOL 531,Natural Resource Economics,3,3,55,2
+1,18,7,1,A A E/ECON/ENVIR ST/URB R PL 671,Energy Economics,3,3,56,1
+1,19,1,1,A A E 320,Agricultural Systems Management,3,3,56,1
+1,19,2,1,A A E 322,Commodity Markets,4,4,56,1
+1,19,3,1,A A E 323,Cooperatives and Alternative Forms of Enterprise Ownership,3,3,56,1
+1,19,4,1,A A E 335,Introduction to Data Analysis using Spreadsheets,2,2,56,1
+1,19,5,1,A A E 419,Agricultural Finance,3,3,56,1
+1,19,6,1,A A E/ECON 421,Economic Decision Analysis,4,4,56,1

@@ -95,6 +95,37 @@ It fails when a field has the wrong shape (Last Taught that isn't a term, which 
 
 **Tables.** `normalize`, given a clean directory with `guide-catalog/`, writes one file per edition of `catalog_course` (`courses.csv` without `last_taught` and `sections`), `catalog_listing`, `catalog_designation`, `catalog_requisite` and `catalog_requisite_edge`. Each row starts with `edition_id` (`guide-catalog:ay:2025-26:1`) and `period_id` (`ay:2025-26`), as docs/DATA-HISTORY.md in madgrades.com defines them.
 
+## Programs
+
+The undergraduate Guide (each catalog edition's `undergrad.pdf`) has the same layers and edition names as the catalog's courses.
+
+**Raw.** `programs` reads each undergraduate PDF and writes only `<edition>/`, as printed:
+
+- `toc.csv`: the table of contents lines, with their `page` and `indent` (points from the column's left edge). The contents are the first run of pages mostly of dotted leaders; the index at the back is not read.
+- `headings.csv`: every heading line (text set at least a quarter larger than the page's body), with `line` (its number in the PDF's reading order), `page`, `column` and `text`.
+- `table_lines.csv`: every line of every requirement table, a table starting at a `Code Title Credits` or `Code Title` header and running across columns and pages to its `Total Credits` line, the next heading, or a paragraph's line (text that runs on into the credits column at a word's spacing). Columns: `line`, `table` (numbered from 1 in the edition), `row` (the table's lines from 1), `page`, `column`, and the line's words in the cell under whose header each starts: `code`, `title` and `credits`.
+
+**Clean.** `clean`, given a raw directory with `guide-programs/`, reads only those files and writes `guide-programs/<edition>/`:
+
+- `programs.csv`: every contents entry naming a major, certificate or minor (`Name, BS`, `Name, Certificate`, `Name, Minor`, with any words after the degree as `qualifier`, such as `(CALS)`), or a named option (`Parent: Option`, whose parent is the longest part before a colon naming a major listed before it). Columns: `program` (numbered from 1), `name` as printed, `kind` (`major`, `certificate`, `minor` or `option`; a colon-named entry with its own degree and no such parent, like `Business: Accounting, BBA`, is a major), `degree` (letters only: `B.S.` is `BS`), `qualifier`, `parent` and `option`, an option's degree and qualifier being its parent's unless it prints its own, `page`, and `found`, whether a heading spelling its name was found on its page or the two after (its requirements are read only then).
+- `requirement_groups.csv`: a program's tables run from its heading to the next contents entry's. Each label row (a code cell that isn't a course, such as "Complete one of the following:", joined with its wrapped lines) starts a group: `program`, `group`, `section` (the heading above the table), `label`, `credits_min`, `credits_max`, `page`, `column`. Courses listed before any label form a group with an empty label.
+- `requirement_items.csv`: each course row of a group: `program`, `group`, `item`, `alternative` (a row starting "or" is the next alternative of the item above), `courses` (codes taken together, joined by ` & ` as rows starting "&" are; a code wrapped after a slash or hyphen is joined back), `title`, `credits_min`, `credits_max`, `page`, `column`.
+- `requirement_ranges.csv`: courses a group's label names by number, such as "A A E courses numbered 200 or above": `program`, `group`, `subject`, `from` and `to` (empty for "or above").
+
+**Tables.** `normalize` writes one file per edition of `program`, `program_requirement_group`, `program_requirement_item` and `program_requirement_range`, each row starting with the catalog edition's `edition_id` and `period_id`.
+
+Given both `guide-programs/` and `cdr-major-codes/`, `normalize` also writes `program_cip/<edition>.csv`, linking majors to CIP codes by rules alone, and prints each edition's share of majors linked. Names compare case-folded, with `&` read as "and" and dashes and other punctuation as spaces; a major `Name, BS` links to the UW-Madison (`MSN`) majors named `Name` that grant a `BS` at the bachelors level when they share one CIP code; an option takes its parent major's link; each edition uses the CDR list of its academic year, or else the nearest year's. Columns: `edition_id`, `period_id`, `program`, `name`, `kind` (majors and options only), `degree`, `cdr_edition_id`, `cip_code`, `major_code`, `status` (`linked`, `inherited` or `unlinked`) and `reason`, why an unlinked row isn't.
+
+## CDR major codes
+
+The Universities of Wisconsin's Institutional List of CDR Major Codes has the same layers, an edition per list named like the catalog's (`2025-26.1.pdf`).
+
+**Raw.** `cdr-major-codes` writes `<edition>.csv`: every row of the list as printed, read across the whole page: `page`, `unit` (`MSN` is UW-Madison), `cip_code` (six digits), `major_code`, `major_name`, `abbreviation`, and the degree letters under each level's header: `associate`, `bachelors`, `masters`, `education_specialist`, `doctorate_practice` (the clinical or professional doctorate), `doctorate` and `professional`.
+
+**Clean.** `clean`, given a raw directory with `cdr-major-codes/`, writes `cdr-major-codes/<edition>.csv`: one row per major and degree: `academic_year`, `unit`, `cip_code` dotted (`05.0201`), `major_code`, `major_name`, `abbreviation`, `level` (one of the level columns), `degree` and `page`. It fails when a file isn't named for an edition or a CIP code isn't six digits.
+
+**Tables.** `normalize` writes `cdr_major/<edition>.csv`: `edition_id` (`cdr-major-codes:ay:2025-26:1`), `period_id` (`ay:2025-26`) and the clean columns after `academic_year`.
+
 ## DAPIR top 100
 
 DAPIR's yearly "100 Largest Courses" workbooks have the same layers, an edition per workbook named like the catalog's (`2025-26.1.xlsx`).

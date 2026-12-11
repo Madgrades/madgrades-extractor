@@ -13,11 +13,20 @@ import org.apache.pdfbox.text.TextPosition
  */
 data class LineSource(val page: Int, val column: Int)
 
+/** A word of a line and where it starts and ends across the page, in points. */
+data class Word(val text: String, val x: Float, val end: Float)
+
 /**
  * One line of a catalog PDF in reading order. [heading] marks text set larger than the page's body
- * text, such as a subject's name where its courses start.
+ * text, such as a subject's name where its courses start. [words] places the line's words, for
+ * reading tables by column.
  */
-data class CatalogLine(val text: String, val source: LineSource, val heading: Boolean = false)
+data class CatalogLine(
+  val text: String,
+  val source: LineSource,
+  val heading: Boolean = false,
+  val words: List<Word> = emptyList(),
+)
 
 /** Reads a CourseLeaf catalog PDF as lines in reading order, a column at a time. */
 object CatalogText {
@@ -32,12 +41,13 @@ object CatalogText {
 
   /**
    * Reads [pdf]. [firstPage] is the printed number of its first page, for a few pages cut from an
-   * edition: the running header is found by its page number.
+   * edition: the running header is found by its page number. Without [columns], each page is read
+   * as one column, as for a table across the page.
    */
   @Throws(IOException::class)
-  fun read(pdf: File, firstPage: Int = 1): List<CatalogLine> =
+  fun read(pdf: File, firstPage: Int = 1, columns: Boolean = true): List<CatalogLine> =
     PDDocument.load(pdf).use { document ->
-      val stripper = ColumnStripper(firstPage - 1)
+      val stripper = ColumnStripper(firstPage - 1, columns)
       stripper.getText(document)
       stripper.lines
     }
@@ -57,19 +67,24 @@ object CatalogText {
    * splits the rest at the widest empty vertical band near the middle, if there is one, then reads
    * the left column and then the right.
    */
-  internal fun layOut(page: Int, glyphs: List<Glyph>, pageWidth: Float): List<CatalogLine> {
+  internal fun layOut(
+    page: Int,
+    glyphs: List<Glyph>,
+    pageWidth: Float,
+    split: Boolean = true,
+  ): List<CatalogLine> {
     val visible = glyphs.filter { it.text.isNotBlank() }
     if (visible.isEmpty()) return emptyList()
     val body = dropRunningHeader(page, visible)
     if (body.isEmpty()) return emptyList()
     val bodySize = body.map { it.size }.sorted()[body.size / 2]
-    val split = columnSplit(body, pageWidth)
+    val at = if (split) columnSplit(body, pageWidth) else null
     val columns =
-      if (split == null) listOf(0 to body)
+      if (at == null) listOf(0 to body)
       else
         listOf(
-          1 to body.filter { it.x + it.width / 2 < split },
-          2 to body.filter { it.x + it.width / 2 >= split },
+          1 to body.filter { it.x + it.width / 2 < at },
+          2 to body.filter { it.x + it.width / 2 >= at },
         )
     return columns.flatMap { (column, columnGlyphs) ->
       lines(columnGlyphs).map { line ->
@@ -77,6 +92,7 @@ object CatalogText {
           text = lineText(line),
           source = LineSource(page, column),
           heading = line.maxOf { it.size } >= bodySize * HEADING_SCALE,
+          words = words(line),
         )
       }
     }
@@ -140,6 +156,29 @@ object CatalogText {
     return lines.map { line -> line.sortedBy { it.x } }
   }
 
+  /** Splits a line's glyphs into words where [lineText] would put a space. */
+  private fun words(line: List<Glyph>): List<Word> {
+    val words = mutableListOf<Word>()
+    var text = StringBuilder()
+    var start = Float.NaN
+    var end = Float.NaN
+    for (glyph in line) {
+      val gap = glyph.x - end
+      if (!end.isNaN() && (gap > glyph.spaceWidth / 3 || glyph.text.isBlank())) {
+        if (text.isNotBlank()) words += Word(text.toString().trim(), start, end)
+        text = StringBuilder()
+        start = Float.NaN
+      }
+      if (glyph.text.isNotBlank()) {
+        if (start.isNaN()) start = glyph.x
+        text.append(glyph.text)
+      }
+      end = glyph.x + glyph.width
+    }
+    if (text.isNotBlank()) words += Word(text.toString().trim(), start, end)
+    return words
+  }
+
   /** Joins a line's glyphs, adding a space wherever the gap is wider than a third of a space. */
   private fun lineText(line: List<Glyph>): String {
     val text = StringBuilder()
@@ -153,7 +192,8 @@ object CatalogText {
     return text.toString().replace(Regex("\\s+"), " ").trim()
   }
 
-  private class ColumnStripper(private val pageOffset: Int) : PDFTextStripper() {
+  private class ColumnStripper(private val pageOffset: Int, private val split: Boolean) :
+    PDFTextStripper() {
     val lines = mutableListOf<CatalogLine>()
 
     init {
@@ -172,7 +212,7 @@ object CatalogText {
             spaceWidth = position.widthOfSpace.takeIf { it > 0 && !it.isNaN() } ?: 2f,
           )
         }
-      lines += layOut(currentPageNo + pageOffset, glyphs, currentPage.mediaBox.width)
+      lines += layOut(currentPageNo + pageOffset, glyphs, currentPage.mediaBox.width, split)
     }
 
     override fun getText(doc: PDDocument): String {

@@ -1,11 +1,13 @@
 package com.madgrades.extractor
 
 import com.madgrades.extractor.catalog.CatalogCommand
+import com.madgrades.extractor.cdr.MajorCodesCommand
 import com.madgrades.extractor.clean.CleanCommand
 import com.madgrades.extractor.dapir.Top100Command
 import com.madgrades.extractor.export.ExportCommand
 import com.madgrades.extractor.extract.ExtractCommand
 import com.madgrades.extractor.normalize.NormalizeCommand
+import com.madgrades.extractor.programs.ProgramsCommand
 import java.util.concurrent.Callable
 import kotlin.system.exitProcess
 import picocli.CommandLine
@@ -29,6 +31,8 @@ import picocli.CommandLine.Unmatched
       ExportCommand::class,
       CatalogCommand::class,
       Top100Command::class,
+      ProgramsCommand::class,
+      MajorCodesCommand::class,
     ],
 )
 class MadgradesExtractor : Callable<Int> {

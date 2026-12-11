@@ -80,6 +80,46 @@ class SourceTablesTest {
   }
 
   @Test
+  fun `writes the programs' tables under the Guide's editions`() {
+    write(
+      "guide-programs/2026-27.2/programs.csv",
+      "program,name,kind,degree,qualifier,parent,option,page,found",
+      "1,\"Biology, BS\",major,BS,,,,96,true",
+    )
+    write(
+      "guide-programs/2026-27.2/requirement_groups.csv",
+      "program,group,section,label,credits_min,credits_max,page,column",
+      "1,1,REQUIREMENTS,Complete one of the following:,5,10,97,1",
+    )
+    write(
+      "guide-programs/2026-27.2/requirement_items.csv",
+      "program,group,item,alternative,courses,title,credits_min,credits_max,page,column",
+      "1,1,1,1,MATH 211 & MATH 213,Survey of Calculus,,,97,1",
+    )
+    write(
+      "guide-programs/2026-27.2/requirement_ranges.csv",
+      "program,group,subject,from,to",
+      "1,1,ZOOLOGY,300,699",
+    )
+
+    val written = SourceTables.write(temp.resolve("clean"), temp.resolve("tables"))
+
+    assertThat(written).hasSize(4)
+    assertThat(read("program/2026-27.2.csv"))
+      .containsExactly(
+        "edition_id,period_id,program,name,kind,degree,qualifier,parent,option,page,found",
+        "guide-catalog:ay:2026-27:2,ay:2026-27,1,\"Biology, BS\",major,BS,,,,96,true",
+      )
+      .inOrder()
+    assertThat(read("program_requirement_item/2026-27.2.csv"))
+      .contains(
+        "guide-catalog:ay:2026-27:2,ay:2026-27,1,1,1,1,MATH 211 & MATH 213,Survey of Calculus,,,97,1"
+      )
+    assertThat(read("program_requirement_range/2026-27.2.csv"))
+      .contains("guide-catalog:ay:2026-27:2,ay:2026-27,1,1,ZOOLOGY,300,699")
+  }
+
+  @Test
   fun `an edition not named for its year and number fails`() {
     write("dapir-top-100/2025-26.csv", "academic_year")
     assertThrows<IllegalArgumentException> {

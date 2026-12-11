@@ -59,7 +59,7 @@ Extracts tabular data from UW-Madison report PDFs.
   -V, --version    Print version information and exit.
 ```
 
-The `catalog` and `dapir-top100` subcommands read Guide catalog courses PDFs and DAPIR's top-100 workbooks, each named for its edition (`catalog -o raw/guide-catalog 2025-26.1.pdf`), into their raw layer only. `clean` and `normalize` then derive their clean files and tables, as they do the grade reports'. [docs/output.md](./docs/output.md#catalog) describes them.
+The `catalog`, `programs`, `cdr-major-codes` and `dapir-top100` subcommands read Guide catalog courses PDFs, its undergraduate PDFs, the CDR major codes lists and DAPIR's top-100 workbooks, each named for its edition (`catalog -o raw/guide-catalog 2025-26.1.pdf`), into their raw layer only. `clean` and `normalize` then derive their clean files and tables, as they do the grade reports'. [docs/output.md](./docs/output.md#catalog) describes them.
 
 > [!WARNING]
 > Due to Tabula not being thread-safe, as you increase the number of threads, memory requirements go up.
