@@ -1,0 +1,9 @@
+code,category,value,designation_code,section_specific
+CBE 990,Grad 50%,Counts toward 50% graduate coursework requirement,,false
+CBE 999,Grad 50%,Counts toward 50% graduate coursework requirement,,false
+CHEM 101,Breadth,Physical Sci. Counts toward the Natural Sci req,P,false
+CHEM 101,Level,Elementary,Elementary,false
+CHEM 101,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+CHEM 102,Breadth,Physical Sci. Counts toward the Natural Sci req,P,false
+CHEM 102,Level,Elementary,Elementary,false
+CHEM 102,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false

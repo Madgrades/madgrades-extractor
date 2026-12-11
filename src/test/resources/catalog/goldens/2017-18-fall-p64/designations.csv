@@ -1,0 +1,26 @@
+code,category,value,designation_code,section_specific
+AFROAMER/ANTHRO/C&E SOC/GEOG/HISTORY/LACIS/POLI SCI/SOC/SPANISH 260,Breadth,Social Science,S,false
+AFROAMER/ANTHRO/C&E SOC/GEOG/HISTORY/LACIS/POLI SCI/SOC/SPANISH 260,Level,Elementary,Elementary,false
+AFROAMER/ANTHRO/C&E SOC/GEOG/HISTORY/LACIS/POLI SCI/SOC/SPANISH 260,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ANTHRO/ART HIST/DS/HISTORY/LAND ARC 264,Breadth,Humanities,H,false
+ANTHRO/ART HIST/DS/HISTORY/LAND ARC 264,Level,Elementary,Elementary,false
+ANTHRO/ART HIST/DS/HISTORY/LAND ARC 264,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+AFRICAN/AFROAMER/ANTHRO/GEOG/HISTORY/POLI SCI/SOC 277,Breadth,Either Humanities or Social Science,H|S,false
+AFRICAN/AFROAMER/ANTHRO/GEOG/HISTORY/POLI SCI/SOC 277,Level,Intermediate,Intermediate,false
+AFRICAN/AFROAMER/ANTHRO/GEOG/HISTORY/POLI SCI/SOC 277,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ANTHRO 300,Breadth,Social Science,S,false
+ANTHRO 300,Level,Intermediate,Intermediate,false
+ANTHRO 300,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ANTHRO 300,Grad 50%,Counts toward 50% graduate coursework requirement,,false
+ANTHRO/LINGUIS 301,Breadth,Humanities,H,false
+ANTHRO/LINGUIS 301,Level,Elementary,Elementary,false
+ANTHRO/LINGUIS 301,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ANTHRO/LINGUIS 301,Grad 50%,Counts toward 50% graduate coursework requirement,,false
+ANTHRO 302,Breadth,Either Biological Science or Social Science,S|B,false
+ANTHRO 302,Level,Intermediate,Intermediate,false
+ANTHRO 302,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ANTHRO 302,Grad 50%,Counts toward 50% graduate coursework requirement,,false
+ANTHRO 303,Breadth,Biological Sci. Counts toward the Natural Sci req,B,false
+ANTHRO 303,Level,Intermediate,Intermediate,false
+ANTHRO 303,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ANTHRO 303,Grad 50%,Counts toward 50% graduate coursework requirement,,false

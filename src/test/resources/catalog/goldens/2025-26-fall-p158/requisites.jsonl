@@ -1,0 +1,6 @@
+{"code":"AN SCI 865","text":"Graduate/professional standing","status":"full","tree":{"type":"standing","levels":["graduate/professional"],"only":false},"exclusions":[],"edges":[]}
+{"code":"AN SCI 875","text":"Graduate/professional standing","status":"full","tree":{"type":"standing","levels":["graduate/professional"],"only":false},"exclusions":[],"edges":[]}
+{"code":"AN SCI/DY SCI 931","text":"Graduate/professional standing","status":"full","tree":{"type":"standing","levels":["graduate/professional"],"only":false},"exclusions":[],"edges":[]}
+{"code":"AN SCI/DY SCI/GENETICS 951","text":"Graduate/professional standing","status":"full","tree":{"type":"standing","levels":["graduate/professional"],"only":false},"exclusions":[],"edges":[]}
+{"code":"AN SCI/OBS&GYN/ZOOLOGY 954","text":"Graduate/professional standing","status":"full","tree":{"type":"standing","levels":["graduate/professional"],"only":false},"exclusions":[],"edges":[]}
+{"code":"AN SCI 990","text":"Consent of instructor","status":"full","tree":{"type":"consent","of":"instructor"},"exclusions":[],"edges":[]}

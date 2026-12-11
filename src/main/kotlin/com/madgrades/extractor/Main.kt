@@ -1,5 +1,6 @@
 package com.madgrades.extractor
 
+import com.madgrades.extractor.catalog.CatalogCommand
 import com.madgrades.extractor.clean.CleanCommand
 import com.madgrades.extractor.export.ExportCommand
 import com.madgrades.extractor.extract.ExtractCommand
@@ -20,7 +21,13 @@ import picocli.CommandLine.Unmatched
   description = ["Extracts tabular data from UW-Madison report PDFs."],
   version = ["1.0.0"],
   subcommands =
-    [ExtractCommand::class, CleanCommand::class, NormalizeCommand::class, ExportCommand::class],
+    [
+      ExtractCommand::class,
+      CleanCommand::class,
+      NormalizeCommand::class,
+      ExportCommand::class,
+      CatalogCommand::class,
+    ],
 )
 class MadgradesExtractor : Callable<Int> {
 

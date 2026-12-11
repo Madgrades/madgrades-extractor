@@ -1,0 +1,7 @@
+{"code":"NURSING/S&A PHM/SOC WORK/THER SCI 105","text":"Open to all undergrads","status":"unparsed","tree":{"type":"unparsed","text":"Open to all undergrads","mentions":[]},"exclusions":[],"edges":[]}
+{"code":"UNIV FOR 500","text":"Open to Freshmen","status":"unparsed","tree":{"type":"unparsed","text":"Open to Freshmen","mentions":[]},"exclusions":[],"edges":[]}
+{"code":"GEOG/URB R PL 305","text":"Sophomore standing","status":"full","tree":{"type":"standing","levels":["sophomore"],"only":false},"exclusions":[],"edges":[]}
+{"code":"A A E/ECON/REAL EST/URB R PL 306","text":"So, Jr, or Sr st; ECON 101","status":"partial","tree":{"type":"or","args":[{"type":"unparsed","text":"So","mentions":[]},{"type":"unparsed","text":"Jr","mentions":[]},{"type":"unparsed","text":"Sr st","mentions":[]},{"type":"course","code":"ECON 101","printed":"ECON 101"}]},"exclusions":[],"edges":[{"code":"ECON 101","kind":"one_of"}]}
+{"code":"JOURN/POLI SCI/URB R PL 373","text":"Sophomore standing","status":"full","tree":{"type":"standing","levels":["sophomore"],"only":false},"exclusions":[],"edges":[]}
+{"code":"ECON/REAL EST/URB R PL 420","text":"ECON 101","status":"full","tree":{"type":"course","code":"ECON 101","printed":"ECON 101"},"exclusions":[],"edges":[{"code":"ECON 101","kind":"required"}]}
+{"code":"ECON/ENVIR ST/POLI SCI/URB R PL 449","text":"Jr st","status":"unparsed","tree":{"type":"unparsed","text":"Jr st","mentions":[]},"exclusions":[],"edges":[]}

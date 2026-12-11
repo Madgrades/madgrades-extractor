@@ -1,0 +1,11 @@
+code,category,value,designation_code,section_specific
+COMP SCI/MATH 514,Breadth,Natural Science,N,false
+COMP SCI/MATH 514,Level,Advanced,Advanced,false
+COMP SCI/MATH 514,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+COMP SCI/MATH 514,Grad 50%,Counts toward 50% graduate coursework requirement,,false
+COMP SCI/DS/I SY E 518,Level,Intermediate,Intermediate,false
+COMP SCI/DS/I SY E 518,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+COMP SCI/DS/I SY E 518,Grad 50%,Counts toward 50% graduate coursework requirement,,false
+COMP SCI 520,Breadth,Natural Science,N,false
+COMP SCI 520,Level,Advanced,Advanced,false
+COMP SCI 520,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false

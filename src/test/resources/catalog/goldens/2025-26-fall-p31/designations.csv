@@ -1,0 +1,23 @@
+code,category,value,designation_code,section_specific
+AFROAMER/ANTHRO/C&E SOC/GEOG/HISTORY/LACIS/POLI SCI/SOC/SPANISH 260,Breadth,Social Science,S,false
+AFROAMER/ANTHRO/C&E SOC/GEOG/HISTORY/LACIS/POLI SCI/SOC/SPANISH 260,Level,Elementary,Elementary,false
+AFROAMER/ANTHRO/C&E SOC/GEOG/HISTORY/LACIS/POLI SCI/SOC/SPANISH 260,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+AFROAMER 265,Ethnic St,Counts toward Ethnic Studies requirement,ETHNIC,false
+AFROAMER 265,Breadth,Literature. Counts toward the Humanities req,L,false
+AFROAMER 265,Level,Intermediate,Intermediate,false
+AFROAMER 265,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+AFROAMER/GEN&WS 267,Ethnic St,Counts toward Ethnic Studies requirement,ETHNIC,false
+AFROAMER/GEN&WS 267,Breadth,Humanities,H,false
+AFROAMER/GEN&WS 267,Level,Elementary,Elementary,false
+AFROAMER/GEN&WS 267,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+AFROAMER 270,Breadth,Either Humanities or Social Science,H|S,false
+AFROAMER 270,Level,Elementary,Elementary,false
+AFROAMER 270,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+AFROAMER 271,Ethnic St,Counts toward Ethnic Studies requirement,ETHNIC,false
+AFROAMER 271,Breadth,Humanities,H,false
+AFROAMER 271,Level,Elementary,Elementary,false
+AFROAMER 271,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+AFROAMER 272,Ethnic St,Counts toward Ethnic Studies requirement,ETHNIC,false
+AFROAMER 272,Breadth,Social Science,S,false
+AFROAMER 272,Level,Elementary,Elementary,false
+AFROAMER 272,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false

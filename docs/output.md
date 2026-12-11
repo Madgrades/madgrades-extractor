@@ -70,3 +70,14 @@ One row per grade distribution in a grade report, keyed by `term_code`, `subject
 - `datapackage.json`, a [Data Package](https://datapackage.org) descriptor with every file's description and every column's type and meaning.
 
 Column types and descriptions come from [`normalize/Tables.kt`](../src/main/kotlin/com/madgrades/extractor/normalize/Tables.kt), so the database and descriptor always match the tables.
+
+## Catalog
+
+`catalog` reads Guide course catalog PDFs, one per edition (a fall edition and its spring update each academic year), and writes a folder per edition, such as `2025-26-fall/`:
+
+- `courses.csv`: one row per course. A cross-listed course prints under each of its subjects and is kept once, keyed by `code`, its listings sorted and joined with `/` plus its number (`COMP SCI/E C E 354`). Columns: `title`, `credits_min`, `credits_max`, `description`, `requisites` (the text as printed), `requisite_status` (`full`, `partial`, `unparsed` or `none`), `repeatable`, `last_taught`, `last_taught_term` (its term code), `sections` (the subjects it printed under), `page` and `learning_outcomes`.
+- `listings.csv`: `code`, `subject`, `number`, one row per listing.
+- `designations.csv`: `code`, `category`, `value`, `designation_code` (`QR-A`, `COMM-B`, `H`, breadth letters such as `H|S` for "either", `FL-2`, `ETHNIC`, a level) and `section_specific`, true for designations that apply only to some sections, such as Honors Optional.
+- `requisites.jsonl`: one object per course with requisites: `code`, `text`, `status`, `tree` (an AND/OR tree of courses, standing, consent, programs, placement, general education, credits and unread text), `exclusions` (courses whose credit bars enrollment) and `edges` (each course the tree needs: `required`, `one_of` or `concurrent`).
+
+Two columns are read in order by splitting each page at the empty band near its middle, after dropping the running header. A run fails when a line looks like a course header but doesn't parse, a labelled field appears twice in an entry, or a field has the wrong shape (Last Taught that isn't a term, which is text from the next entry). `coverage.md` lists, per edition, how many requisites were read, the commonest unread phrases, cross-listed copies that disagree (the fuller copy is kept), subjects whose entry count moved more than 10% since the edition before, and, with `--tables`, subjects Madgrades has no sections for and requisite courses neither in the edition nor ever offered.

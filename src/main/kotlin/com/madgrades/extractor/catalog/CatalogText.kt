@@ -1,0 +1,183 @@
+package com.madgrades.extractor.catalog
+
+import java.io.File
+import java.io.IOException
+import java.io.StringWriter
+import kotlin.math.abs
+import org.apache.pdfbox.pdmodel.PDDocument
+import org.apache.pdfbox.text.PDFTextStripper
+import org.apache.pdfbox.text.TextPosition
+
+/**
+ * Where a line sits in the PDF: its 1-based page and column (0 for full width, 1 left, 2 right).
+ */
+data class LineSource(val page: Int, val column: Int)
+
+/**
+ * One line of a catalog PDF in reading order. [heading] marks text set larger than the page's body
+ * text, such as a subject's name where its courses start.
+ */
+data class CatalogLine(val text: String, val source: LineSource, val heading: Boolean = false)
+
+/** Reads a CourseLeaf catalog PDF as lines in reading order, a column at a time. */
+object CatalogText {
+  /** Below this, two runs of text on a line are separate words, not separate columns. */
+  private const val MIN_COLUMN_GAP = 6f
+
+  /** Glyphs whose baselines differ by at most this share a line. */
+  private const val LINE_Y_TOLERANCE = 1.5f
+
+  /** A line set at least this much larger than the page's body text is a heading. */
+  private const val HEADING_SCALE = 1.25f
+
+  /**
+   * Reads [pdf]. [firstPage] is the printed number of its first page, for a few pages cut from an
+   * edition: the running header is found by its page number.
+   */
+  @Throws(IOException::class)
+  fun read(pdf: File, firstPage: Int = 1): List<CatalogLine> =
+    PDDocument.load(pdf).use { document ->
+      val stripper = ColumnStripper(firstPage - 1)
+      stripper.getText(document)
+      stripper.lines
+    }
+
+  /** A glyph reduced to what the layout needs. */
+  internal data class Glyph(
+    val text: String,
+    val x: Float,
+    val width: Float,
+    val y: Float,
+    val size: Float,
+    val spaceWidth: Float,
+  )
+
+  /**
+   * Lays one page out: drops the running header (the top line, which carries the page number),
+   * splits the rest at the widest empty vertical band near the middle, if there is one, then reads
+   * the left column and then the right.
+   */
+  internal fun layOut(page: Int, glyphs: List<Glyph>, pageWidth: Float): List<CatalogLine> {
+    val visible = glyphs.filter { it.text.isNotBlank() }
+    if (visible.isEmpty()) return emptyList()
+    val body = dropRunningHeader(page, visible)
+    if (body.isEmpty()) return emptyList()
+    val bodySize = body.map { it.size }.sorted()[body.size / 2]
+    val split = columnSplit(body, pageWidth)
+    val columns =
+      if (split == null) listOf(0 to body)
+      else
+        listOf(
+          1 to body.filter { it.x + it.width / 2 < split },
+          2 to body.filter { it.x + it.width / 2 >= split },
+        )
+    return columns.flatMap { (column, columnGlyphs) ->
+      lines(columnGlyphs).map { line ->
+        CatalogLine(
+          text = lineText(line),
+          source = LineSource(page, column),
+          heading = line.maxOf { it.size } >= bodySize * HEADING_SCALE,
+        )
+      }
+    }
+  }
+
+  /** The running header is the page's top line when it starts or ends with the page number. */
+  private fun dropRunningHeader(page: Int, glyphs: List<Glyph>): List<Glyph> {
+    val top = lines(glyphs).first()
+    val words = lineText(top).split(' ')
+    return if (words.first() == page.toString() || words.last() == page.toString()) {
+      glyphs - top.toSet()
+    } else {
+      glyphs
+    }
+  }
+
+  /**
+   * Finds the x of the widest band in the middle half of the page that no glyph touches, as long as
+   * it is at least [MIN_COLUMN_GAP] wide. A page with one column has none.
+   */
+  internal fun columnSplit(glyphs: List<Glyph>, pageWidth: Float): Float? {
+    val width = pageWidth.toInt() + 1
+    val covered = BooleanArray(width)
+    for (glyph in glyphs) {
+      val from = glyph.x.toInt().coerceIn(0, width - 1)
+      val to = (glyph.x + glyph.width).toInt().coerceIn(0, width - 1)
+      for (x in from..to) covered[x] = true
+    }
+    val low = (pageWidth * 0.25f).toInt()
+    val high = (pageWidth * 0.75f).toInt()
+    var best: IntRange? = null
+    var start = -1
+    for (x in low..high) {
+      if (!covered[x] && start < 0) start = x
+      if ((covered[x] || x == high) && start >= 0) {
+        val end = if (covered[x]) x - 1 else x
+        if (best == null || end - start > best.last - best.first) best = start..end
+        start = -1
+      }
+    }
+    // Text must sit on both sides, or the band is just the right margin of a short page.
+    return best
+      ?.takeIf { it.last - it.first + 1 >= MIN_COLUMN_GAP }
+      ?.let { (it.first + it.last) / 2f }
+      ?.takeIf { split -> glyphs.any { it.x > split } && glyphs.any { it.x + it.width < split } }
+  }
+
+  /** Groups glyphs into lines by baseline, top to bottom, each sorted left to right. */
+  private fun lines(glyphs: List<Glyph>): List<List<Glyph>> {
+    val lines = mutableListOf<MutableList<Glyph>>()
+    val baselines = mutableListOf<Float>()
+    for (glyph in glyphs.sortedWith(compareBy({ it.y }, { it.x }))) {
+      val index = baselines.indexOfFirst { abs(it - glyph.y) <= LINE_Y_TOLERANCE }
+      if (index < 0) {
+        lines.add(mutableListOf(glyph))
+        baselines.add(glyph.y)
+      } else {
+        lines[index].add(glyph)
+      }
+    }
+    return lines.map { line -> line.sortedBy { it.x } }
+  }
+
+  /** Joins a line's glyphs, adding a space wherever the gap is wider than a third of a space. */
+  private fun lineText(line: List<Glyph>): String {
+    val text = StringBuilder()
+    var end = Float.NaN
+    for (glyph in line) {
+      val gap = glyph.x - end
+      if (!end.isNaN() && gap > glyph.spaceWidth / 3 && !text.endsWith(' ')) text.append(' ')
+      text.append(glyph.text)
+      end = glyph.x + glyph.width
+    }
+    return text.toString().replace(Regex("\\s+"), " ").trim()
+  }
+
+  private class ColumnStripper(private val pageOffset: Int) : PDFTextStripper() {
+    val lines = mutableListOf<CatalogLine>()
+
+    init {
+      sortByPosition = false
+    }
+
+    override fun writePage() {
+      val glyphs =
+        charactersByArticle.flatten().map { position: TextPosition ->
+          Glyph(
+            text = position.unicode ?: "",
+            x = position.xDirAdj,
+            width = position.widthDirAdj,
+            y = position.yDirAdj,
+            size = position.fontSizeInPt,
+            spaceWidth = position.widthOfSpace.takeIf { it > 0 && !it.isNaN() } ?: 2f,
+          )
+        }
+      lines += layOut(currentPageNo + pageOffset, glyphs, currentPage.mediaBox.width)
+    }
+
+    override fun getText(doc: PDDocument): String {
+      writeText(doc, StringWriter())
+      return ""
+    }
+  }
+}

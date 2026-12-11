@@ -1,0 +1,8 @@
+code,category,value,designation_code,section_specific
+ACT SCI 657,Level,Advanced,Advanced,false
+ACT SCI 657,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ACT SCI 765,Grad 50%,Counts toward 50% graduate coursework requirement,,false
+AFROAMER 101,Ethnic St,Counts toward Ethnic Studies requirement,ETHNIC,false
+AFROAMER 101,Breadth,Either Humanities or Social Science,H|S,false
+AFROAMER 101,Level,Elementary,Elementary,false
+AFROAMER 101,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false

@@ -1,0 +1,5 @@
+{"code":"C&E SOC/F&W ECOL/SOC 248","text":"None","status":"none","tree":{"type":"none"},"exclusions":[],"edges":[]}
+{"code":"C&E SOC/HISTORY/POLI SCI/SOC 259","text":"Junior or senior standing only","status":"full","tree":{"type":"standing","levels":["junior","senior"],"only":true},"exclusions":[],"edges":[]}
+{"code":"AFROAMER/ANTHRO/C&E SOC/GEOG/HISTORY/LACIS/POLI SCI/SOC/SPANISH 260","text":"None","status":"none","tree":{"type":"none"},"exclusions":[],"edges":[]}
+{"code":"C&E SOC 289","text":"Consent of instructor","status":"full","tree":{"type":"consent","of":"instructor"},"exclusions":[],"edges":[]}
+{"code":"C&E SOC 299","text":"Consent of instructor","status":"full","tree":{"type":"consent","of":"instructor"},"exclusions":[],"edges":[]}

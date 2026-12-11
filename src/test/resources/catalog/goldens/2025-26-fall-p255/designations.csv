@@ -1,0 +1,17 @@
+code,category,value,designation_code,section_specific
+ASIAN/COM ARTS 443,Ethnic St,Counts toward Ethnic Studies requirement,ETHNIC,false
+ASIAN/COM ARTS 443,Breadth,Humanities,H,false
+ASIAN/COM ARTS 443,Level,Intermediate,Intermediate,false
+ASIAN/COM ARTS 443,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ASIAN/COM ARTS 443,Grad 50%,Counts toward 50% graduate coursework requirement,,false
+ASIAN/RELIG ST 444,Breadth,Humanities,H,false
+ASIAN/RELIG ST 444,Level,Intermediate,Intermediate,false
+ASIAN/RELIG ST 444,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ASIAN/HISTORY 454,Breadth,Either Humanities or Social Science,H|S,false
+ASIAN/HISTORY 454,Level,Intermediate,Intermediate,false
+ASIAN/HISTORY 454,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ASIAN/HISTORY 454,Grad 50%,Counts toward 50% graduate coursework requirement,,false
+ASIAN/HISTORY 456,Breadth,Either Humanities or Social Science,H|S,false
+ASIAN/HISTORY 456,Level,Intermediate,Intermediate,false
+ASIAN/HISTORY 456,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
+ASIAN/HISTORY 456,Grad 50%,Counts toward 50% graduate coursework requirement,,false
