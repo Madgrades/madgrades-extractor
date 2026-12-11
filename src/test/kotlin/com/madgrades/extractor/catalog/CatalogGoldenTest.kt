@@ -15,11 +15,12 @@ import org.junit.jupiter.params.provider.MethodSource
  * with the goldens.
  *
  * The pages cover a subject heading mid-page and in the right column, headers that wrap before the
- * dash and after a slash or hyphen, a nine-way cross-listing, listings numbered inside the header,
- * a typo in a header, one-digit course numbers, entries with no description, long requisites,
- * exclusions, section-specific designations, and the two copies of a cross-listed course that
- * disagree. CourseLeaf never breaks an entry across columns or pages in any edition read so far, so
- * no fixture can show one; the reader would carry it on, as it reads the columns as one stream.
+ * dash, after a slash or hyphen and at a space, a nine-way cross-listing, listings numbered inside
+ * the header, a typo in a header, one-digit course numbers, entries with no description, long
+ * requisites, exclusions, section-specific designations, and the two copies of a cross-listed
+ * course that disagree. CourseLeaf never breaks an entry across columns or pages in any edition
+ * read so far, so no fixture can show one; the reader would carry it on, as it reads the columns as
+ * one stream.
  *
  * Run with `UPDATE_GOLDENS=1` to rewrite the goldens, then review the diff.
  */

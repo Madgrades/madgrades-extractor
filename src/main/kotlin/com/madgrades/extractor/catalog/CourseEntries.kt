@@ -63,6 +63,8 @@ object CourseEntryReader {
     )
   /** A course number before a dash anywhere in a line: a header the header pattern missed. */
   private val HEADER_LIKE = Regex("""\b\d{1,3}\.? — [A-Z]""")
+  /** A title wraps to at most this many lines; more means the credits line is missing. */
+  private const val MAX_TITLE_LINES = 3
   private val LAST_TAUGHT = Regex("""^(Fall|Spring|Summer) \d{4}$""")
   private val REPEATABLE = Regex("""^(Yes|No)\b""")
   private val CREDITS = Regex("""^(\d+)(?:-(\d+))? credits?\.$""")
@@ -74,6 +76,11 @@ object CourseEntryReader {
   private val SPLIT_HEADER =
     Regex("""^[A-Z][A-Z&\- ]*(?: \d{1,3})?(?:/[A-Z][A-Z&\- ]*(?: \d{1,3})?)* \d{1,3}$""")
 
+  /**
+   * Two or more listings and nothing else: the first line of a header wrapped before its number.
+   */
+  private val LISTINGS = Regex("""^[A-Z][A-Z&\- ]*(?:/[A-Z][A-Z&\- ]*)+(?<=[A-Z])$""")
+
   /** Joins headers that wrap before their dash or inside their listings, so each is one line. */
   private fun joinSplitHeaders(lines: List<CatalogLine>): List<CatalogLine> {
     val out = mutableListOf<CatalogLine>()
@@ -81,6 +88,13 @@ object CourseEntryReader {
       val previous = out.lastOrNull()
       val joined = previous?.text + line.text
       if (previous != null && line.text.startsWith("— ") && SPLIT_HEADER.matches(previous.text)) {
+        out[out.size - 1] = previous.copy(text = previous.text + " " + line.text)
+      } else if (
+        previous != null &&
+          LISTINGS.matches(previous.text) &&
+          HEADER.matches(previous.text + " " + line.text)
+      ) {
+        // Or at a space: `A/B/C` then `277 — TITLE`, or `A/LACIS/POLI` then `SCI/SOC 982 — TITLE`.
         out[out.size - 1] = previous.copy(text = previous.text + " " + line.text)
       } else if (
         previous != null &&
@@ -182,7 +196,10 @@ object CourseEntryReader {
             val min = match.groupValues[1].toInt()
             credits = CreditRange(min, match.groupValues[2].ifEmpty { null }?.toInt() ?: min)
           }
-          text == text.uppercase() -> titleLines += text
+          // Titles are capitals except in 2023-24 spring, so a wrapped title is any short run of
+          // lines before the credits line that isn't a field.
+          titleLines.size < MAX_TITLE_LINES && Field.values().none { text.startsWith(it.label) } ->
+            titleLines += text
           else -> problems += "$where: \"$text\" comes before the credits line"
         }
         return
