@@ -166,13 +166,15 @@ fun Requisite.toJson(): String {
     is Requisite.Standing ->
       """{"type":"standing","levels":${list(levels)},"only":$only,""" +
         """"ids":${list(levels.map { RequisiteIds.standing(it) })}}"""
-    is Requisite.Consent -> """{"type":"consent","of":${str(of)},"id":${str(RequisiteIds.consent(of))}}"""
+    is Requisite.Consent ->
+      """{"type":"consent","of":${str(of)},"id":${str(RequisiteIds.consent(of))}}"""
     is Requisite.Program ->
       """{"type":"program","verb":${str(verb)},"names":${list(names)},"ids":${list(ids)}}"""
     is Requisite.Placement ->
       """{"type":"placement","targets":${list(targets)},""" +
         """"ids":${list(targets.map { RequisiteIds.placement(it) })}}"""
-    is Requisite.GenEd -> """{"type":"gened","code":${str(code)},"id":${str(RequisiteIds.genEd(code))}}"""
+    is Requisite.GenEd ->
+      """{"type":"gened","code":${str(code)},"id":${str(RequisiteIds.genEd(code))}}"""
     is Requisite.Audience -> """{"type":"audience","text":${str(text)}}"""
     is Requisite.Credits -> """{"type":"credits","count":$count,"subject":${str(subject)}}"""
     Requisite.Equivalent -> """{"type":"equivalent"}"""

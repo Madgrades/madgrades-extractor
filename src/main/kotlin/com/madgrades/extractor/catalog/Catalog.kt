@@ -126,7 +126,9 @@ object Catalog {
             tree =
               tree.map {
                 if (it is Requisite.Program)
-                  it.copy(ids = it.names.map { name -> RequisiteIds.program(spellings.getValue(name)) })
+                  it.copy(
+                    ids = it.names.map { name -> RequisiteIds.program(spellings.getValue(name)) }
+                  )
                 else it
               }
           )
