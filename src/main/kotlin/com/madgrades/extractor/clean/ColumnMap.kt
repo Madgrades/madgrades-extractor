@@ -12,8 +12,7 @@ class ColumnMap(private val fieldByHeader: Map<ReportCategory, Map<String, Strin
   fun apply(table: RawTable): List<Row> {
     val fields = fieldsFor(table.kind, table.headers, table.file)
 
-    return table.rows.mapIndexed { i, cells ->
-      val line = i + 2 // 1-based, after the header row
+    return table.rows.zip(table.lines) { cells, line ->
       require(cells.size == fields.size) {
         "${table.file} line $line has ${cells.size} cells, expected ${fields.size}"
       }

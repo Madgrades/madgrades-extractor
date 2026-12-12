@@ -14,7 +14,7 @@ Each stage reads the previous stage's output.
 - The registrar redacts sections with 5 or fewer grades: the GPA prints as `***` and the grades are blank. These rows have `redacted = true`, and their grades are blank, meaning unknown, rather than zero.
 - Grade counts are `round(num_grades * pct / 100)`, with the printed percentages kept alongside.
 - A DIR lists a section once per meeting time and instructor, so a section can have several rows.
-- Every row's `source` column points to its raw CSV line and PDF page.
+- Every row's `source` column points to its raw CSV line and PDF page. The line is the file line the row starts on, so it links straight to the row even after a cell that wraps onto a second line, such as a long course or instructor name.
 - `clean` fails when a section with 5 or fewer grades isn't redacted, or when more than 3% of a term's sections (Law aside) print a GPA their grade counts don't give, beyond rounding. Every term is under 2.5%; a misread column is far over.
 
 [`clean/Schema.kt`](../src/main/kotlin/com/madgrades/extractor/clean/Schema.kt) defines every field, and which raw headers hold it.
