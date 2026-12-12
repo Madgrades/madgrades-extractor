@@ -8,6 +8,10 @@ import org.apache.commons.csv.CSVFormat
 /**
  * One raw CSV written by the extractor, exactly as written: its headers and rows, plus the term and
  * report kind from its file name (`1264-PDGR.csv`).
+ *
+ * @property lines the 1-based file line each row starts on. A cell can hold a quoted newline (a
+ *   wrapped course or instructor name), so a row's line can be later than its record number. The
+ *   default numbers one line per row, after the header.
  */
 data class RawTable(
   val file: String,
@@ -15,7 +19,12 @@ data class RawTable(
   val kind: ReportCategory,
   val headers: List<String>,
   val rows: List<List<String>>,
+  val lines: List<Int> = List(rows.size) { it + 2 },
 ) {
+  init {
+    require(lines.size == rows.size) { "$file: ${lines.size} line numbers for ${rows.size} rows" }
+  }
+
   companion object {
     private val NAME = Regex("""(\d{3,4})-(PDGR|DIR)\.csv""")
 
@@ -25,10 +34,20 @@ data class RawTable(
     fun read(path: Path): RawTable {
       val file = path.fileName.toString()
       val match = requireNotNull(NAME.matchEntire(file)) { "not an extractor result file: $file" }
-      val records =
-        Files.newBufferedReader(path).use { reader ->
-          CSVFormat.DEFAULT.parse(reader).records.map { it.toList() }
+      val records = mutableListOf<List<String>>()
+      val starts = mutableListOf<Int>()
+      Files.newBufferedReader(path).use { reader ->
+        val parser = CSVFormat.DEFAULT.parse(reader)
+        val iterator = parser.iterator()
+        while (true) {
+          // The parser has read every line break of the records before, so the next record starts
+          // on the line after them. Read it before hasNext(), which parses the next record.
+          val start = parser.currentLineNumber.toInt() + 1
+          if (!iterator.hasNext()) break
+          records.add(iterator.next().toList())
+          starts.add(start)
         }
+      }
       require(records.isNotEmpty()) { "$file has no header row" }
       return RawTable(
         file = file,
@@ -36,6 +55,7 @@ data class RawTable(
         kind = ReportCategory.valueOf(match.groupValues[2]),
         headers = records.first(),
         rows = records.drop(1),
+        lines = starts.drop(1),
       )
     }
   }
@@ -46,7 +66,8 @@ data class RawTable(
  * normalization never depend on a report format's header spelling.
  *
  * @property fields canonical field name to raw cell value, in the report's column order
- * @property source the CSV file and line, for tracing a value back to its PDF line
+ * @property source the CSV file and the file line its row starts on, for tracing a value back to
+ *   its PDF line
  */
 data class Row(
   val term: Int,
