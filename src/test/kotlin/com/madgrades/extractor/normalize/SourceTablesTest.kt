@@ -83,8 +83,8 @@ class SourceTablesTest {
   fun `writes the programs' tables under the Guide's editions`() {
     write(
       "guide-programs/2026-27.2/programs.csv",
-      "program,name,kind,degree,qualifier,parent,option,page,found",
-      "1,\"Biology, BS\",major,BS,,,,96,true",
+      "program,name,kind,degree,qualifier,parent,option,school,page,found",
+      "1,\"Biology, BS\",major,BS,,,,College of Agricultural and Life Sciences,96,true",
     )
     write(
       "guide-programs/2026-27.2/requirement_groups.csv",
@@ -107,8 +107,9 @@ class SourceTablesTest {
     assertThat(written).hasSize(4)
     assertThat(read("program/2026-27.2.csv"))
       .containsExactly(
-        "edition_id,period_id,program,name,kind,degree,qualifier,parent,option,page,found",
-        "guide-catalog:ay:2026-27:2,ay:2026-27,1,\"Biology, BS\",major,BS,,,,96,true",
+        "edition_id,period_id,program,name,kind,degree,qualifier,parent,option,school,page,found",
+        "guide-catalog:ay:2026-27:2,ay:2026-27,1,\"Biology, BS\",major,BS,,,," +
+          "College of Agricultural and Life Sciences,96,true",
       )
       .inOrder()
     assertThat(read("program_requirement_group/2026-27.2.csv"))

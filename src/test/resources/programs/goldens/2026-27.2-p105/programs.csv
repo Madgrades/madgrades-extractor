@@ -1,4 +1,4 @@
-program,name,kind,degree,qualifier,parent,option,page,found
-1,"Biology, BS (CALS)",major,BS,(CALS),,,96,false
-2,Biology: Evolutionary Biology,option,BS,(CALS),Biology,Evolutionary Biology,105,true
-3,"Microbiology, BS (CALS)",major,BS,(CALS),,,110,false
+program,name,kind,degree,qualifier,parent,option,school,page,found
+1,"Biology, BS (CALS)",major,BS,(CALS),,,,96,false
+2,Biology: Evolutionary Biology,option,BS,(CALS),Biology,Evolutionary Biology,,105,true
+3,"Microbiology, BS (CALS)",major,BS,(CALS),,,,110,false

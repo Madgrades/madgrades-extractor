@@ -41,6 +41,7 @@ object ProgramRun {
           "qualifier",
           "parent",
           "option",
+          "school",
           "page",
           "found",
         )
@@ -54,6 +55,7 @@ object ProgramRun {
             it.qualifier,
             it.parent,
             it.option,
+            it.school,
             it.page.toString(),
             (it.line > 0).toString(),
           )

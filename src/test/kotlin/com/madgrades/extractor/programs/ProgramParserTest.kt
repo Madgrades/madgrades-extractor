@@ -76,4 +76,32 @@ class ProgramParserTest {
           "data science major" to GroupRule.Courses(1)
       )
   }
+
+  @Test
+  fun `names the school each program is listed under`() {
+    val toc =
+      listOf(
+        "College of Agricultural and Life Sciences .......... 43",
+        "Individual Major, BS .......... 66",
+        "College of Letters & Science .......... 431",
+        "School of Journalism and Mass Communication .......... 1454",
+        "Journalism, BA .......... 1460",
+        "College of Letters & Science Honors in the Liberal Arts .......... 1217",
+        "Individual Major, BS .......... 1221",
+        "School of Human Ecology .......... 2007",
+        "Individual Major, BS .......... 2064",
+      )
+    val programs =
+      ProgramParser.parse(
+        RawPrograms(toc.map { ProgramTocLine(1, 0, it) }, emptyList(), emptyList())
+      )
+    assertThat(programs.programs.map { it.name to it.school })
+      .containsExactly(
+        "Individual Major, BS" to "College of Agricultural and Life Sciences",
+        "Journalism, BA" to "College of Letters & Science",
+        "Individual Major, BS" to "College of Letters & Science",
+        "Individual Major, BS" to "School of Human Ecology",
+      )
+      .inOrder()
+  }
 }
