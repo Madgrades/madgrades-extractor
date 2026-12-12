@@ -19,7 +19,9 @@ import org.junit.jupiter.params.provider.MethodSource
  * `2026-27.2-p52` is Agricultural and Applied Economics, BS: a major's requirements with "Complete
  * one of the following" groups, "&" and "or" rows, codes wrapped after a slash, a label that wraps
  * and names a course range, and the CALS tables printed in it. `2026-27.2-p105` is the named option
- * Biology: Evolutionary Biology, whose degree comes from its parent.
+ * Biology: Evolutionary Biology, whose degree comes from its parent. `2026-27.2-p757` is Computer
+ * Sciences, BS: unlabeled groups that are all required, "Complete one:" and "Complete two:" groups,
+ * and an "or" row printed with no space between the course number and its title (COMP SCI 538).
  *
  * Run with `UPDATE_GOLDENS=1` to rewrite the goldens, then review the diff.
  */

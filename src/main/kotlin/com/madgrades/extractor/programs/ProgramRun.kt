@@ -19,9 +19,12 @@ object ProgramRun {
       val programs = ProgramParser.parse(ProgramRaw.read(dir))
       write(programs, output.resolve(dir.name))
       val located = programs.programs.count { it.line > 0 }
+      val ruled = programs.groups.count { it.rule != null }
+      val share = 100.0 * ruled / programs.groups.size.coerceAtLeast(1)
       println(
         "${dir.name}: ${programs.programs.size} programs, $located found in the text, " +
-          "${programs.groups.size} requirement groups, ${programs.items.size} items"
+          "${programs.groups.size} requirement groups (${"%.1f".format(share)}% with a rule), " +
+          "${programs.items.size} items"
       )
     }
   }

@@ -1,0 +1,3 @@
+program,name,kind,degree,qualifier,parent,option,page,found
+1,"Computer Sciences, BS",major,BS,,,,757,true
+2,"Computer Sciences, Certificate",certificate,Certificate,,,,763,false
