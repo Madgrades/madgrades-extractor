@@ -22,6 +22,9 @@ class GroupRuleTest {
     assertThat(GroupRule.read("Complete the following:")).isEqualTo(GroupRule.All)
     assertThat(GroupRule.read("Complete ALL of the following:")).isEqualTo(GroupRule.All)
     assertThat(GroupRule.read("Complete all of the following options:")).isEqualTo(GroupRule.All)
+    assertThat(GroupRule.read("Data Modeling: complete both")).isEqualTo(GroupRule.All)
+    assertThat(GroupRule.read("Complete both courses:")).isEqualTo(GroupRule.All)
+    assertThat(GroupRule.read("Complete both of the following options")).isNull()
   }
 
   @Test
@@ -31,6 +34,9 @@ class GroupRuleTest {
     assertThat(GroupRule.read("Microeconomic Theory (complete one):"))
       .isEqualTo(GroupRule.Courses(1))
     assertThat(GroupRule.read("One of the following:")).isEqualTo(GroupRule.Courses(1))
+    assertThat(GroupRule.read("Complete at least one from the following:"))
+      .isEqualTo(GroupRule.Courses(1))
+    assertThat(GroupRule.read("Complete up to two courses from the list below")).isNull()
     assertThat(GroupRule.read("Two Core ECON courses:")).isEqualTo(GroupRule.Courses(2))
     assertThat(GroupRule.read("Intermediate Courses (complete 3 courses from the options below):"))
       .isEqualTo(GroupRule.Courses(3))

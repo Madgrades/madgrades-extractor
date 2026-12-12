@@ -1,20 +1,15 @@
 program,group,section,label,rule,rule_count,credits_min,credits_max,page,column
-1,1,CALS First-Year Seminars,,all,,,,54,1
-1,2,CALS First-Year Seminars,Learning Community/Student Group Courses,,,,,54,1
-1,3,CALS First-Year Seminars,The following learning community/student group courses are approved as CALS First-Year Seminars.,,,,,54,1
-1,4,CALS International Comparisons,The 3 credit requirement may be fulfilled as either a stand- alone 3 credit course or as a set of courses as listed below.,,,,,54,1
-1,5,CALS International Comparisons,"The following study abroad courses fulfill the CALS International Comparisons requirement. Only the specific course numbers and titles listed, including Topics titles (in parentheses), are approved to meet the CALS International Comparisons requirement.",,,,,54,2
-1,6,MAJOR REQUIREMENTS,Mathematics and Statistics,,,,,55,1
-1,7,MAJOR REQUIREMENTS,Complete one of the following:,courses,1,5,10,55,1
-1,8,MAJOR REQUIREMENTS,Complete one of the following:,courses,1,3,6,55,1
-1,9,MAJOR REQUIREMENTS,Core,,,,,55,1
-1,10,MAJOR REQUIREMENTS,Focus Areas within the Major,,,,,55,2
-1,11,MAJOR REQUIREMENTS,Students must complete 15 credits of A A E courses numbered 200 or above. Students may choose to focus their studies on one of the following four areas (see course lists below). A A E 299 and A A E 500 may not count toward this requirement. Up to 3 credits of A A E 399 can count toward this requirement.,credits,15,15,15,55,2
-1,12,MAJOR REQUIREMENTS,Applied Economics,,,,,55,2
-1,13,MAJOR REQUIREMENTS,Development Economics,,,,,55,2
-1,14,MAJOR REQUIREMENTS,Environmental Economics,,,,,55,2
-1,15,MAJOR REQUIREMENTS,Managerial Economics,,,,,55,2
-1,16,MAJOR REQUIREMENTS,Capstone,,,,,55,2
-1,17,Development Economics,,all,,,,55,2
-1,18,Environmental Economics,,all,,,,55,2
-1,19,Managerial Economics,,all,,,,56,1
+1,1,MAJOR REQUIREMENTS,Mathematics and Statistics,,,,,55,1
+1,2,MAJOR REQUIREMENTS,Complete one of the following:,courses,1,5,10,55,1
+1,3,MAJOR REQUIREMENTS,Complete one of the following:,courses,1,3,6,55,1
+1,4,MAJOR REQUIREMENTS,Core,,,,,55,1
+1,5,MAJOR REQUIREMENTS,Focus Areas within the Major,,,,,55,2
+1,6,MAJOR REQUIREMENTS,Students must complete 15 credits of A A E courses numbered 200 or above. Students may choose to focus their studies on one of the following four areas (see course lists below). A A E 299 and A A E 500 may not count toward this requirement. Up to 3 credits of A A E 399 can count toward this requirement.,credits,15,15,15,55,2
+1,7,MAJOR REQUIREMENTS,Applied Economics,,,,,55,2
+1,8,MAJOR REQUIREMENTS,Development Economics,,,,,55,2
+1,9,MAJOR REQUIREMENTS,Environmental Economics,,,,,55,2
+1,10,MAJOR REQUIREMENTS,Managerial Economics,,,,,55,2
+1,11,MAJOR REQUIREMENTS,Capstone,,,,,55,2
+1,12,Development Economics,,all,,,,55,2
+1,13,Environmental Economics,,all,,,,55,2
+1,14,Managerial Economics,,all,,,,56,1

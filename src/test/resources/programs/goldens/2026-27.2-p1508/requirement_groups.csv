@@ -1,0 +1,10 @@
+program,group,section,label,rule,rule_count,credits_min,credits_max,page,column
+1,1,REQUIREMENTS FOR THE MAJOR FOUNDATIONAL MATH COURSES,,all,,,,1510,1
+1,2,FOUNDATIONAL DATA SCIENCE COURSES,Data Modeling: complete both,all,,,,1510,2
+1,3,FOUNDATIONAL DATA SCIENCE COURSES,Data Programming: complete both,all,,,,1510,2
+1,4,FOUNDATIONAL DATA SCIENCE COURSES,Data Ethics: choose one from the following,courses,1,,,1510,2
+1,5,Linear Algebra,Choose one from the following: Only one linear algebra course may count towards the data science major,courses,1,3,3,1510,2
+1,6,Advanced Computing,Complete at least one from the following:,courses,1,3,3,1510,2
+1,7,Statistical Modeling,Complete at least one from the following:,courses,1,3,3,1511,1
+1,8,Machine Learning,Complete at least one from the following:,courses,1,3,3,1511,2
+1,9,Other electives,"For additional electives, complete up to two courses from the list below or additional courses from the required categories above:",,,6,6,1511,2
