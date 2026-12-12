@@ -1,0 +1,5 @@
+code,text,status,tree,exclusions
+LEGAL ST 699,Consent of instructor,full,"{""type"":""consent"",""of"":""instructor"",""id"":""consent:instructor""}",[]
+COMP SCI/L I S 102,MATH 96 or placement into MATH 141. MATH 118 does not fulfill the prerequisite. Not open to students with credit for COMP SCI 300 or 320,partial,"{""type"":""and"",""args"":[{""type"":""or"",""args"":[{""type"":""course"",""code"":""MATH 96"",""printed"":""MATH 96""},{""type"":""placement"",""targets"":[""MATH 141""],""ids"":[""placement:math-141""]}]},{""type"":""unparsed"",""text"":""MATH 118 does not fulfill the prerequisite"",""mentions"":[""MATH 118""]}]}","[""COMP SCI 300"",""COMP SCI 320""]"
+L I S 201,Satisfied Communications A,full,"{""type"":""gened"",""code"":""COMM-A"",""id"":""gened:comm-a""}",[]
+L I S 202,None,none,"{""type"":""none""}",[]

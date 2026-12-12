@@ -1,0 +1,19 @@
+code,category,value,designation_code,section_specific
+LEGAL ST 699,Level,Advanced,Advanced,false
+LEGAL ST 699,L&S Credit,L&S Liberal Arts and Science,,false
+LEGAL ST 699,Grad 50%,Counts toward 50% graduate coursework requirement,,false
+COMP SCI/L I S 102,Core GenEd,Mathematics & Quantitative Reasoning,,false
+COMP SCI/L I S 102,Comm QR,Quantitative Reasoning A,QR-A,false
+COMP SCI/L I S 102,Breadth,Natural Science,N,false
+COMP SCI/L I S 102,Level,Elementary,Elementary,false
+COMP SCI/L I S 102,L&S Credit,L&S Liberal Arts and Science,,false
+L I S 201,Core GenEd,Communication & Literacy,,false
+L I S 201,Comm QR,Communication B,COMM-B,false
+L I S 201,Breadth,Humanities or Social Science,H|S,false
+L I S 201,Level,Elementary,Elementary,false
+L I S 201,L&S Credit,L&S Liberal Arts and Science,,false
+L I S 202,Core GenEd,Civics & Perspectives,,false
+L I S 202,Ethnic St,Ethnic Studies,ETHNIC,false
+L I S 202,Breadth,Humanities or Social Science,H|S,false
+L I S 202,Level,Elementary,Elementary,false
+L I S 202,L&S Credit,L&S Liberal Arts and Science,,false

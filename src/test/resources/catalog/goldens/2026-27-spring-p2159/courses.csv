@@ -1,0 +1,18 @@
+code,title,credits_min,credits_max,description,requisites,requisite_status,repeatable,last_taught,last_taught_term,sections,page,column,learning_outcomes
+LEGAL ST 699,DIRECTED STUDY,1,4,Directed study in legal studies.,Consent of instructor,full,"Yes, unlimited number of completions",Fall 2026,1272,LEGAL ST,2159,1,
+COMP SCI/L I S 102,INTRODUCTION TO COMPUTING,3,3,"Provides a broad overview of computing at an introductory level, including topics such as security, robotics, and artificial intelligence. Increases understanding of how computers work and how algorithms solve problems. Design and implement creative applications in an introductory coding environment. Provides a broad overview of computing and algorithms without an emphasis on programming.",MATH 96 or placement into MATH 141. MATH 118 does not fulfill the prerequisite. Not open to students with credit for COMP SCI 300 or 320,partial,No,Fall 2026,1272,L I S,2159,1,"1. Develop a fundamental understanding of the key
+concepts of computer science in a variety of contexts.
+Audience: Undergraduate
+2. Create art, music, stories, games and other programs in a visual,
+introductory programming language
+Audience: Undergraduate
+3. Understand how computers use algorithms to solve problems and act in
+intelligent ways.
+Audience: Undergraduate
+4. Understand how computers utilize large sets of data to provide insight
+and knowledge.
+Audience: Undergraduate
+5. Learn how software and hardware make modern computers work
+Audience: Undergraduate"
+L I S 201,THE INFORMATION SOCIETY,4,4,"Examines important social, legal, and historical contexts of information and information technologies, and explores significant social, legal, and moral questions that surround those technologies.",Satisfied Communications A,full,No,Fall 2026,1272,L I S,2159,2,
+L I S 202,INFORMATIONAL DIVIDES AND DIFFERENCES IN A MULTICULTURAL SOCIETY,3,3,Explores the impact of and barriers to access to information on the lives of low-income ethnic/racial minority communities in the United States. Provides introduction to contemporary information society from a sociological perspective.,None,none,No,Fall 2026,1272,L I S,2159,2,

@@ -16,6 +16,8 @@ object Designations {
   /** `Category - value`: the category is a short label before the first spaced hyphen. */
   val CATEGORY = Regex("""^([A-Z][A-Za-z&%0-9.]*(?: [A-Za-z&%0-9.]+){0,3}) - (.+)$""")
 
+  private val COMM_QR = Regex("""(Quantitative Reasoning|Communication)(?: Part)? ([AB])\b""")
+
   private val SOME_SECTIONS =
     Regex("""(?i)\b(?:some|certain|specific|select(?:ed)?|designated) sections?\b""")
 
@@ -31,8 +33,11 @@ object Designations {
 
   private fun code(category: String, value: String): String? =
     when (category) {
-      "Gen Ed" ->
-        Regex("""(Quantitative Reasoning|Communication) Part ([AB])""").find(value)?.let {
+      // The Guide printed `Gen Ed - Communication Part A` through 2025-26 and
+      // `Comm QR - Communication A` from 2026-27.
+      "Gen Ed",
+      "Comm QR" ->
+        COMM_QR.find(value)?.let {
           (if (it.groupValues[1] == "Communication") "COMM-" else "QR-") + it.groupValues[2]
         }
       "Honors" -> Regex("""\(([H!%])\)""").find(value)?.groupValues?.get(1)
@@ -54,8 +59,9 @@ object Designations {
         "Physical Sci" to "P",
         "Natural Science" to "N",
       )
-    if (value.startsWith("Either")) {
-      // "Either Humanities or Social Science" is one choice of two.
+    if (value.startsWith("Either") || value.contains(" or ")) {
+      // "Either Humanities or Social Science" (through 2025-26) and "Humanities or Social Science"
+      // (from 2026-27) are one choice of two.
       val choices = names.filter { (name, _) -> value.contains(name) }.map { it.second }
       return if (choices.size >= 2) choices.joinToString("|") else null
     }
