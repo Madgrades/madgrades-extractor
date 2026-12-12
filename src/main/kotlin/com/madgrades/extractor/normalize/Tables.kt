@@ -138,6 +138,15 @@ object Tables {
               "together); the same total repeats on each.",
           ),
           integer("total_enrollment", "Enrollment in this section."),
+          integer(
+            "pdf_page",
+            "1-based page number in the term's DIR PDF of the section's first line.",
+          ),
+          integer("raw_csv_line", "1-based line number of that line in the term's raw DIR CSV."),
+          integer(
+            "clean_csv_line",
+            "1-based line number of that line in the term's cleaned DIR CSV.",
+          ),
         ),
       partitioned = true,
     )

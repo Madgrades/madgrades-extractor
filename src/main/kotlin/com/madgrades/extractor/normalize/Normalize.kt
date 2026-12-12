@@ -137,13 +137,28 @@ private class Entities {
   }
 }
 
-/** One row per section. Every DIR line of a section must agree on its values. */
+/** Where a section's DIR lines start: the source columns that tables add to the DIR's. */
+private val SECTION_SOURCE = listOf("pdf_page", "raw_csv_line", "clean_csv_line")
+
+/**
+ * One row per section. Every DIR line of a section must agree on its values. Its source is its
+ * first line's: the page and lines a citation points to.
+ */
 private fun sections(dir: List<CleanRow>, errors: MutableList<String>): List<CleanRow> =
   dir
-    .groupBy { row -> Tables.SECTIONS.key.map(row::getValue) }
-    .map { (key, rows) ->
+    .withIndex()
+    .groupBy { (_, row) -> Tables.SECTIONS.key.map(row::getValue) }
+    .map { (key, lines) ->
+      val rows = lines.map { it.value }
+      val first = lines.first()
+      val location = parseSource(first.value["source"])
       Tables.SECTIONS.key.zip(key).toMap() +
-        Tables.SECTIONS.values.associateWith { column ->
+        mapOf(
+          "pdf_page" to (location.pdfPage?.toString() ?: ""),
+          "raw_csv_line" to (location.rawCsvLine?.toString() ?: ""),
+          "clean_csv_line" to (first.index + 2).toString(),
+        ) +
+        (Tables.SECTIONS.values - SECTION_SOURCE).associateWith { column ->
           val values = rows.map { it.getValue(column) }.distinct()
           if (values.size > 1) {
             errors.add(
