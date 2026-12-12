@@ -1,0 +1,108 @@
+program,group,item,alternative,courses,title,credits_min,credits_max,page,column
+1,1,1,1,MATH 221,Calculus and Analytic Geometry 1,5,5,1510,1
+1,1,2,1,MATH 222,Calculus and Analytic Geometry 2,4,4,1510,1
+1,2,1,1,STAT 240,Data Science Modeling I,4,4,1510,2
+1,2,2,1,STAT 340,Data Science Modeling II,4,4,1510,2
+1,3,1,1,COMP SCI 220,Data Science Programming I,4,4,1510,2
+1,3,1,2,COMP SCI 300,Programming II,,,1510,2
+1,3,2,1,COMP SCI 320,Data Science Programming II,4,4,1510,2
+1,4,1,1,L I S 461,Data and Algorithms: Ethics and Policy,3,4,1510,2
+1,4,1,2,E C E/I SY E 570,Ethics of Data for Engineers,,,1510,2
+1,4,1,3,L I S 462,Data and Algorithms: Ethics and Policy (Communications Intensive),,,1510,2
+1,5,1,1,MATH 320,Linear Algebra and Differential Equations,,,1510,2
+1,5,2,1,MATH 340,Elementary Matrix and Linear Algebra,,,1510,2
+1,5,3,1,MATH 341,Linear Algebra,,,1510,2
+1,5,4,1,MATH 345,Linear Algebra and Optimization,,,1510,2
+1,5,5,1,MATH 375,Topics in Multi-Variable Calculus and Linear Algebra,,,1510,2
+1,6,1,1,COMP SCI 400,Programming III,,,1510,2
+1,6,2,1,COMP SCI 412,Introduction to Numerical Methods,,,1510,2
+1,6,3,1,COMP SCI/MATH 513,Numerical Linear Algebra,,,1511,1
+1,6,4,1,COMP SCI/MATH 514,Numerical Analysis,,,1511,1
+1,6,5,1,COMP SCI/E C E/I SY E 524,Introduction to Optimization,,,1511,1
+1,6,6,1,COMP SCI 544,Introduction to Big Data Systems,,,1511,1
+1,6,7,1,COMP SCI 557,Parallel & Throughput- Optimized Programming,,,1511,1
+1,6,8,1,COMP SCI 564,Database Management Systems: Design and Implementation,,,1511,1
+1,6,9,1,COMP SCI 565,Introduction to Data Visualization,,,1511,1
+1,6,10,1,COMP SCI 574,Data Management for Data Science,,,1511,1
+1,6,11,1,COMP SCI/B M I 576,Introduction to Bioinformatics,,,1511,1
+1,6,12,1,GEOG 573,Advanced Geocomputing and Geospatial Big Data Analytics,,,1511,1
+1,6,13,1,GEOG 574,Geospatial Database Design and Development,,,1511,1
+1,6,14,1,MATH 444,Graphs and Networks in Data Science,,,1511,1
+1,6,15,1,STAT/COMP SCI 471,Introduction to Computational Statistics,,,1511,1
+1,7,1,1,ACT SCI 657,Risk Analytics,,,1511,1
+1,7,2,1,BOTANY/PL PATH 563,Phylogenetic Analysis of Molecular Data,,,1511,1
+1,7,3,1,CIV ENGR 516,Hydrologic Data Analysis,,,1511,1
+1,7,4,1,ECON 400,Introduction to Applied Econometrics,,,1511,1
+1,7,5,1,ECON 410,Introductory Econometrics,,,1511,1
+1,7,6,1,ECON 460,Economic Forecasting,,,1511,1
+1,7,7,1,GEOG 560,Advanced Quantitative Methods,,,1511,1
+1,7,8,1,GEOG 579,GIS and Spatial Analysis,,,1511,1
+1,7,9,1,I SY E 575,Introduction to Quality Engineering,,,1511,1
+1,7,10,1,MATH 531,Probability Theory,,,1511,1
+1,7,11,1,MATH/I SY E/OTM/STAT 632,Introduction to Stochastic Processes,,,1511,1
+1,7,12,1,MATH 635,An Introduction to Brownian Motion and Stochastic Calculus,,,1511,1
+1,7,13,1,SOC/C&E SOC 361,Statistics for Sociologists II,,,1511,1
+1,7,14,1,SOC 362,Statistics for Sociologists III,,,1511,1
+1,7,15,1,STAT/MATH 309,Introduction to Probability and Mathematical Statistics I,,,1511,1
+1,7,15,2,STAT 311,Introduction to Theory and Methods of Mathematical Statistics I,,,1511,1
+1,7,15,3,MATH/STAT 431,Introduction to the Theory of Probability,,,1511,1
+1,7,16,1,STAT/MATH 310,Introduction to Probability and Mathematical Statistics II,,,1511,1
+1,7,16,2,STAT 312,Introduction to Theory and Methods of Mathematical Statistics II,,,1511,2
+1,7,17,1,STAT 349,Introduction to Time Series,,,1511,2
+1,7,18,1,STAT 351,Introductory Nonparametric Statistics,,,1511,2
+1,7,19,1,STAT 421,Applied Categorical Data Analysis,,,1511,2
+1,7,20,1,STAT 424,Statistical Experimental Design,,,1511,2
+1,7,21,1,STAT 436,Statistical Data Visualization,,,1511,2
+1,7,22,1,STAT 443,Classification and Regression Trees,,,1511,2
+1,7,23,1,STAT 456,Applied Multivariate Analysis,,,1511,2
+1,7,24,1,STAT 461,Financial Statistics,,,1511,2
+1,7,25,1,STAT 575,Statistical Methods for Spatial Data,,,1511,2
+1,7,26,1,STAT/B M I 620,Statistics in Human Genetics,,,1511,2
+1,8,1,1,BSE 405,Artificial Intelligence in Agriculture,,,1511,2
+1,8,2,1,CHEM 361,Machine Learning in Chemistry,,,1511,2
+1,8,3,1,COMP SCI/E C E/M E 532,Matrix Methods in Machine Learning,,,1511,2
+1,8,4,1,COMP SCI/E C E/M E 539,Introduction to Artificial Neural Networks,,,1511,2
+1,8,5,1,COMP SCI 540,Introduction to Artificial Intelligence,,,1511,2
+1,8,6,1,I SY E 521,Machine Learning in Action for Industrial Engineers,,,1511,2
+1,8,7,1,MATH 535,Mathematical Methods in Data Science,,,1511,2
+1,8,8,1,MATH 616,"Data-Driven Dynamical Systems, Stochastic Modeling and Prediction",,,1511,2
+1,8,9,1,PHYSICS 361,Machine Learning in Physics,,,1511,2
+1,8,10,1,STAT 451,Introduction to Machine Learning and Statistical Pattern Classification,,,1511,2
+1,8,11,1,STAT 453,Introduction to Deep Learning and Generative Models,,,1511,2
+1,9,1,1,ACT SCI 655,Health Analytics,,,1511,2
+1,9,2,1,COMP SCI/I SY E/MATH 425,Introduction to Combinatorial Optimization,,,1511,2
+1,9,3,1,COMP SCI/I SY E/MATH/STAT 525,Linear Optimization,,,1511,2
+1,9,4,1,COMP SCI/E C E 533,Image Processing,,,1511,2
+1,9,5,1,COMP SCI 541,Theory & Algorithms for Data Science,,,1511,2
+1,9,6,1,COMP SCI 559,Computer Graphics,,,1511,2
+1,9,7,1,COMP SCI/B M I 567,Biomedical Image Analysis,,,1511,2
+1,9,8,1,COMP SCI 577,Introduction to Algorithms,,,1512,1
+1,9,9,1,E C E 203,"Signals, Information, and Computation",,,1512,1
+1,9,10,1,ECON 315,Data Visualization for Economists,,,1512,1
+1,9,11,1,ECON 570,Fundamentals of Data Analytics for Economists,,,1512,1
+1,9,12,1,ECON 695,Topics in Economic Data Analysis,,,1512,1
+1,9,13,1,F&W ECOL 395,Data and GIS Tools for Ecology,,,1512,1
+1,9,14,1,F&W ECOL 458,Environmental Data Science,,,1512,1
+1,9,15,1,GEN BUS 317,Mathematical Foundations of Business Analytics,,,1512,1
+1,9,16,1,GEOG 378,Introduction to Geocomputing,,,1512,1
+1,9,17,1,GEOG 572,Graphic Design in Cartography,,,1512,1
+1,9,18,1,GEOG 575,Interactive Cartography & Geovisualization,,,1512,1
+1,9,19,1,INFO SYS 423,Digital Platform Analytics,,,1512,1
+1,9,20,1,I SY E 323,Operations Research-Deterministic Modeling,,,1512,1
+1,9,21,1,I SY E 412,Fundamentals of Industrial Data Analytics,,,1512,1
+1,9,22,1,I SY E/M E 512,"Inspection, Quality Control and Reliability",,,1512,1
+1,9,23,1,I SY E 612,Information Sensing and Analysis for Manufacturing Processes,,,1512,1
+1,9,24,1,L I S 407,Data Storytelling with Visualization,,,1512,1
+1,9,25,1,L I S 440,Navigating the Data Revolution: Concepts of Data & Information Science,,,1512,1
+1,9,26,1,L I S 464,Applied Database Design,,,1512,1
+1,9,27,1,L I S 501,Introduction to Text Mining,,,1512,1
+1,9,28,1,LSC 460,Social Media Analytics,,,1512,1
+1,9,29,1,LSC 660,Data Analysis in Communications Research,,,1512,1
+1,9,30,1,MATH 331,Introductory Probability,,,1512,1
+1,9,31,1,SOC 351,Introduction to Survey Methods for Social Research,,,1512,1
+1,9,32,1,SOC/C&E SOC 618,Social Network Analysis,,,1512,1
+1,9,33,1,SOC/C&E SOC 693,Practicum in Analysis and Research,,,1512,1
+1,9,34,1,SOIL SCI 585,Using R for Soil and Environmental Sciences,,,1512,1
+1,9,35,1,STAT 405,Data Science Computing Project,,,1512,1
+1,9,36,1,STAT 433,Data Science with R,,,1512,1
+1,9,37,1,STAT 441,Advanced Sports Analytics,,,1512,1

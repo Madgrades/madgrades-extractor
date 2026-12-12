@@ -54,21 +54,25 @@ sealed interface GroupRule {
           "(?:\\s+additional)?\\s+credits?\\b"
       )
 
-    /** "Complete all of the following:", "Complete the following courses:". */
+    /**
+     * "Complete all of the following:", "Complete the following courses:", "Data Modeling: complete
+     * both".
+     */
     private val ALL =
       Regex(
         "^(?:$VERB\\s+)?(?:all|each)\\s+(?:of\\s+)?the following\\b|" +
-          "\\b$VERB\\s+the following(?!\\s+(?:options|sequences))\\b"
+          "\\b$VERB\\s+the following(?!\\s+(?:options|sequences))\\b|" +
+          "\\b$VERB\\s+(?:both|all)\\s*(?:courses?\\s*)?(?:[:.]|$)"
       )
 
     /**
-     * "Complete one of the following:", "Complete two:", "(complete one)", "One of the following:",
-     * "Two Core ECON courses:". A label starting with a bare digit is a footnote mark or a course
-     * number, so only a word starts one.
+     * "Complete one of the following:", "Complete at least one from the following:", "Complete
+     * two:", "(complete one)", "One of the following:", "Two Core ECON courses:". A label starting
+     * with a bare digit is a footnote mark or a course number, so only a word starts one.
      */
     private val COURSES =
       listOf(
-        Regex("\\b$VERB\\s+$NUMBER\\b"),
+        Regex("\\b$VERB\\s+(?:at least\\s+)?$NUMBER\\b"),
         Regex("^$WORD\\s+(?:of the following|(?:[a-z&/ ]+\\s)?courses?\\b)"),
       )
 

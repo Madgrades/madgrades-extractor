@@ -112,6 +112,18 @@ object ProgramParser {
       """($SUBJECT) courses? numbered (\d{3})(?:\s*[-–]\s*(\d{3})| (?:or|and) (?:above|higher))"""
     )
 
+  /**
+   * Headings of tables printed with a program that aren't what its own major asks for: advice such
+   * as "Preparation for PhD programs in Economics" or "Recommended Electives", honors in the major,
+   * which is optional, and the CALS-wide requirements every CALS program repeats.
+   */
+  private val NOT_THE_MAJOR =
+    Regex(
+      """^(?:\d+ )?(?:PREPARATION FOR|PREPARATORY|RECOMMENDED|ADVISING|CALS |COLLEGE REQUIREMENTS)|""" +
+        """\bHONORS\b""",
+      RegexOption.IGNORE_CASE,
+    )
+
   fun parse(raw: RawPrograms): Programs {
     val programs = programs(raw)
     val groups = mutableListOf<RequirementGroup>()
@@ -128,6 +140,7 @@ object ProgramParser {
         val start = lines.first().line
         if (start < program.line || start >= end) continue
         val section = blocks.lastOrNull { it.line < start }?.text.orEmpty()
+        if (NOT_THE_MAJOR.containsMatchIn(section)) continue
         group = readTable(program.number, group, section, lines, groups, items, ranges)
       }
     }
@@ -351,7 +364,11 @@ object ProgramParser {
         continue
       }
       val course = COURSE.matchEntire(code)
-      if (course == null && CODE_START.matches(code) && !code.contains(Regex("[a-z]"))) {
+      if (
+        course == null &&
+          CODE_START.matches(code) &&
+          !code.removePrefix("or ").removePrefix("& ").contains(Regex("[a-z]"))
+      ) {
         // The code wraps onto the next line.
         pendingCode = code
         pendingTitle = title
@@ -372,7 +389,17 @@ object ProgramParser {
             (text.first().isLowerCase() ||
               text.first().isDigit() ||
               (previous.length > LONG_LABEL && !previous.endsWith(".") && group?.credits == null))
-        if (continues) {
+        // A note under a label that states a rule, before any course, such as "Only one linear
+        // algebra course may count towards the major", belongs to that label.
+        val note =
+          row == null &&
+            item == 0 &&
+            parsed == null &&
+            text.length > LONG_LABEL &&
+            GroupRule.read(previous, section) != null &&
+            previous.isNotEmpty() &&
+            GroupRule.read(text) == null
+        if (continues || note) {
           label?.append(' ')?.append(text)
         } else {
           newGroup(text, parsed, line)
