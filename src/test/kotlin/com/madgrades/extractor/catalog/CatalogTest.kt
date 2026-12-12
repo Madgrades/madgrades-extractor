@@ -67,6 +67,38 @@ class CatalogTest {
   }
 
   @Test
+  fun `2026-27 comm and qr lines get the same codes as the older gen ed lines`() {
+    assertThat(Designations.parse("Comm QR - Communication A").code).isEqualTo("COMM-A")
+    assertThat(Designations.parse("Comm QR - Communication B").code).isEqualTo("COMM-B")
+    assertThat(Designations.parse("Comm QR - Quantitative Reasoning A").code).isEqualTo("QR-A")
+    assertThat(Designations.parse("Comm QR - Quantitative Reasoning B").code).isEqualTo("QR-B")
+  }
+
+  @Test
+  fun `a two-choice breadth gets both codes with or without either`() {
+    for ((either, plain) in
+      listOf(
+        "Either Humanities or Social Science" to "Humanities or Social Science",
+        "Either Biological Science or Social Science" to "Biological Science or Social Science",
+        "Either Humanities or Natural Science" to "Humanities or Natural Science",
+        "Either Social Science or Natural Science" to "Social Science or Natural Science",
+      )) {
+      assertThat(Designations.parse("Breadth - $plain").code)
+        .isEqualTo(Designations.parse("Breadth - $either").code)
+    }
+    assertThat(Designations.parse("Breadth - Humanities or Social Science").code).isEqualTo("H|S")
+    assertThat(Designations.parse("Breadth - Biological Science or Social Science").code)
+      .isEqualTo("S|B")
+  }
+
+  @Test
+  fun `core gened lines have no code`() {
+    assertThat(Designations.parse("Core GenEd - Communication & Literacy").code).isNull()
+    assertThat(Designations.parse("Core GenEd - Mathematics & Quantitative Reasoning").code)
+      .isNull()
+  }
+
+  @Test
   fun `copies that disagree keep the fuller one and are listed`() {
     // ASIAN/RELIG ST 444 prints under RELIG ST without its Learning Outcomes.
     val asian = read("2025-26-fall", 255)

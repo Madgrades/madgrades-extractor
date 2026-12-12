@@ -1,11 +1,11 @@
 code,category,value,designation_code,section_specific
 AFRICAN/AFROAMER/ANTHRO/GEOG/HISTORY/POLI SCI/SOC 277,Core GenEd,Humanities & Arts,,false
-AFRICAN/AFROAMER/ANTHRO/GEOG/HISTORY/POLI SCI/SOC 277,Breadth,Humanities or Social Science,H,false
+AFRICAN/AFROAMER/ANTHRO/GEOG/HISTORY/POLI SCI/SOC 277,Breadth,Humanities or Social Science,H|S,false
 AFRICAN/AFROAMER/ANTHRO/GEOG/HISTORY/POLI SCI/SOC 277,Level,Intermediate,Intermediate,false
 AFRICAN/AFROAMER/ANTHRO/GEOG/HISTORY/POLI SCI/SOC 277,L&S Credit,L&S Liberal Arts and Science,,false
 AFRICAN/AFROAMER/HISTORY/POLI SCI 297,Core GenEd,Civics & Perspectives,,false
 AFRICAN/AFROAMER/HISTORY/POLI SCI 297,Ethnic St,Ethnic Studies,ETHNIC,false
-AFRICAN/AFROAMER/HISTORY/POLI SCI 297,Breadth,Humanities or Social Science,H,false
+AFRICAN/AFROAMER/HISTORY/POLI SCI 297,Breadth,Humanities or Social Science,H|S,false
 AFRICAN/AFROAMER/HISTORY/POLI SCI 297,Level,Elementary,Elementary,false
 AFRICAN/AFROAMER/HISTORY/POLI SCI 297,L&S Credit,L&S Liberal Arts and Science,,false
 AFROAMER 302,Core GenEd,Social & Behavioral Science,,false
