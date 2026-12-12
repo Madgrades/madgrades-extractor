@@ -6,8 +6,9 @@ import java.text.Normalizer
  * A program the table of contents lists: a major, certificate or minor, or a named option of one.
  * [number] orders the edition's programs from 1. An option's [degree] is its parent's, the nearest
  * major before it named [parent], unless it prints its own. A name of the option's shape with a
- * degree of its own and no such program before it is a major. [line] is where its heading starts in
- * the PDF's lines, or 0 when no heading matches its name.
+ * degree of its own and no such program before it is a major. [school] is the school or college the
+ * contents list it under, such as "College of Letters & Science", or empty before any. [line] is
+ * where its heading starts in the PDF's lines, or 0 when no heading matches its name.
  */
 data class Program(
   val number: Int,
@@ -17,6 +18,7 @@ data class Program(
   val qualifier: String,
   val parent: String,
   val option: String,
+  val school: String,
   val page: Int,
   val line: Int,
 )
@@ -113,6 +115,18 @@ object ProgramParser {
     )
 
   /**
+   * A contents entry naming a school or college whose programs follow it. Schools inside one, such
+   * as L&S's School of Journalism and Mass Communication, and honors programs are not among them.
+   */
+  private val SCHOOL =
+    Regex(
+      """College of (?!.*\bHonors\b).+|""" +
+        """School of (?:Business|Education|Human Ecology|Nursing|Pharmacy|Medicine and Public Health|""" +
+        """Veterinary Medicine)|""" +
+        """Gaylord Nelson Institute for Environmental Studies"""
+    )
+
+  /**
    * Headings of tables printed with a program that aren't what its own major asks for: advice such
    * as "Preparation for PhD programs in Economics" or "Recommended Electives", honors in the major,
    * which is optional, and the CALS-wide requirements every CALS program repeats.
@@ -167,7 +181,9 @@ object ProgramParser {
     val blocks = headingBlocks(raw)
     val programs = mutableListOf<Program>()
     var after = 0
+    var school = ""
     for ((name, page) in entries(raw)) {
+      if (SCHOOL.matches(name)) school = name
       val line = locate(blocks, name, page, after)
       if (line > 0) after = line
       // Older editions print "B.S." and set "fi" as a ligature.
@@ -199,6 +215,7 @@ object ProgramParser {
             degree?.groupValues?.get(3) ?: parent?.qualifier.orEmpty(),
             parentName,
             base.substring(parentName.length + 2),
+            school,
             page,
             line,
           )
@@ -210,7 +227,8 @@ object ProgramParser {
             kindOf == "Minor" -> "minor"
             else -> "major"
           }
-        programs += Program(number, name, kind, kindOf, degree.groupValues[3], "", "", page, line)
+        programs +=
+          Program(number, name, kind, kindOf, degree.groupValues[3], "", "", school, page, line)
       }
     }
     return programs

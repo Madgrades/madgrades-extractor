@@ -76,6 +76,7 @@ object SourceTables {
           "qualifier",
           "parent",
           "option",
+          "school",
           "page",
           "found",
         ),
