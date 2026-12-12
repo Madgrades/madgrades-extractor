@@ -122,6 +122,24 @@ class NormalizeTest {
   }
 
   @Test
+  fun `a section cites its first line's page and lines`() {
+    val (output, _) =
+      normalizeDir(
+        1272,
+        line(start = "09:00").replace(",x", ",1272-DIR.csv:5 (page 3)"),
+        line(start = "13:00").replace(",x", ",1272-DIR.csv:6 (page 4)"),
+        line(section = "002").replace(",x", ""),
+      )
+
+    val rows = output.resolve("sections/1272.csv").readLines()
+    assertThat(rows.first().split(",").takeLast(3))
+      .containsExactly("pdf_page", "raw_csv_line", "clean_csv_line")
+      .inOrder()
+    assertThat(rows[1].split(",").takeLast(3)).containsExactly("3", "5", "2").inOrder()
+    assertThat(rows[2].split(",").takeLast(3)).containsExactly("", "", "4").inOrder()
+  }
+
+  @Test
   fun `each distinct meeting is kept`() {
     val (output, _) = normalizeDir(1272, line(start = "09:00"), line(start = "13:00"))
 
