@@ -88,8 +88,8 @@ class SourceTablesTest {
     )
     write(
       "guide-programs/2026-27.2/requirement_groups.csv",
-      "program,group,section,label,credits_min,credits_max,page,column",
-      "1,1,REQUIREMENTS,Complete one of the following:,5,10,97,1",
+      "program,group,section,label,rule,rule_count,credits_min,credits_max,page,column",
+      "1,1,REQUIREMENTS,Complete one of the following:,courses,1,5,10,97,1",
     )
     write(
       "guide-programs/2026-27.2/requirement_items.csv",
@@ -111,6 +111,11 @@ class SourceTablesTest {
         "guide-catalog:ay:2026-27:2,ay:2026-27,1,\"Biology, BS\",major,BS,,,,96,true",
       )
       .inOrder()
+    assertThat(read("program_requirement_group/2026-27.2.csv"))
+      .contains(
+        "guide-catalog:ay:2026-27:2,ay:2026-27,1,1,REQUIREMENTS,Complete one of the following:," +
+          "courses,1,5,10,97,1"
+      )
     assertThat(read("program_requirement_item/2026-27.2.csv"))
       .contains(
         "guide-catalog:ay:2026-27:2,ay:2026-27,1,1,1,1,MATH 211 & MATH 213,Survey of Calculus,,,97,1"

@@ -88,6 +88,8 @@ object SourceTables {
           "group",
           "section",
           "label",
+          "rule",
+          "rule_count",
           "credits_min",
           "credits_max",
           "page",

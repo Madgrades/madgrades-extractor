@@ -25,13 +25,14 @@ data class Program(
  * A group of a program's requirements: a label row of a requirements table, such as "Complete one
  * of the following:", with the credits printed beside it, and the courses listed under it. Courses
  * listed before any label belong to a group with an empty label. [section] is the heading above the
- * table.
+ * table. [rule] is how much of the group the label asks for, or null when it doesn't say.
  */
 data class RequirementGroup(
   val program: Int,
   val group: Int,
   val section: String,
   val label: String,
+  val rule: GroupRule?,
   val credits: Credits?,
   val page: Int,
   val column: Int,
@@ -98,7 +99,11 @@ object ProgramParser {
   private val DEGREE =
     Regex("""^(.+), ((?:Summer )?Certificate|Minor|(?:[A-Z]\.?){2,4})(?: (.+))?$""")
   private val SUBJECT = """[A-Z][A-Z&\-]*(?: [A-Z&\-]+)*"""
-  private val COURSE = Regex("""^(?:(&|or) )?((?:$SUBJECT ?/ ?)*$SUBJECT \d{1,3})\b ?(.*)$""")
+  /**
+   * A course code cell, its number ending where its digits do: a row printed with no space before
+   * the title, like "or COMP SCI 538Introduction to...", is still a course.
+   */
+  private val COURSE = Regex("""^(?:(&|or) )?((?:$SUBJECT ?/ ?)*$SUBJECT \d{1,3})(?!\d) ?(.*)$""")
 
   /** A code cell cut off before its number, like "SOC/" or "& INTER-AG/NUTR". */
   private val CODE_START = Regex("""^(?:(?:&|or) )?[A-Z][A-Z&/\- ]*$""")
@@ -294,7 +299,7 @@ object ProgramParser {
     fun flushGroup() {
       val g = group ?: return
       val text = clean(label?.toString().orEmpty())
-      val done = g.copy(label = text)
+      val done = g.copy(label = text, rule = GroupRule.read(text, g.section))
       groups += done
       for (m in RANGE.findAll(text)) {
         ranges +=
@@ -313,7 +318,8 @@ object ProgramParser {
       flushGroup()
       groupNumber++
       item = 0
-      group = RequirementGroup(program, groupNumber, section, "", credits, line.page, line.column)
+      group =
+        RequirementGroup(program, groupNumber, section, "", null, credits, line.page, line.column)
       label = StringBuilder(text)
     }
 
@@ -377,7 +383,8 @@ object ProgramParser {
       labelOpen = false
       if (group == null) {
         groupNumber++
-        group = RequirementGroup(program, groupNumber, section, "", null, line.page, line.column)
+        group =
+          RequirementGroup(program, groupNumber, section, "", null, null, line.page, line.column)
         label = StringBuilder()
       }
       val prefix = course.groupValues[1]
