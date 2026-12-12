@@ -50,6 +50,11 @@ class GroupRuleTest {
   }
 
   @Test
+  fun `credits from zero state no rule`() {
+    assertThat(GroupRule.read("Select 0-4 credits in the following:")).isNull()
+  }
+
+  @Test
   fun `a label that names no rule has none`() {
     assertThat(GroupRule.read("Capstone")).isNull()
     assertThat(GroupRule.read("Option A:")).isNull()

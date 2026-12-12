@@ -83,11 +83,14 @@ sealed interface GroupRule {
     private fun stated(text: String): GroupRule? {
       val lower = text.lowercase().replace(Regex("\\s+"), " ").trim()
       CREDITS.find(lower)?.let {
-        return Credits(count(it.groupValues[1]))
+        // "Select 0-4 credits" sets no minimum, so it states no rule.
+        val credits = count(it.groupValues[1])
+        return if (credits > 0) Credits(credits) else null
       }
       COURSES.firstNotNullOfOrNull { it.find(lower) }
         ?.let {
-          return Courses(count(it.groupValues[1]))
+          val courses = count(it.groupValues[1])
+          return if (courses > 0) Courses(courses) else null
         }
       return if (ALL.containsMatchIn(lower)) All else null
     }
