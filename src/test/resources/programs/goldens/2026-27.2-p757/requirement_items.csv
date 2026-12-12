@@ -1,0 +1,74 @@
+program,group,item,alternative,courses,title,credits_min,credits_max,page,column
+1,1,1,1,MATH 221,Calculus and Analytic Geometry 1,5,5,759,2
+1,1,2,1,MATH 222,Calculus and Analytic Geometry 2,4,4,759,2
+1,2,1,1,COMP SCI/MATH 240,Introduction to Discrete Mathematics,3,3,759,2
+1,2,2,1,COMP SCI/E C E 252,Introduction to Computer Engineering,3,3,759,2
+1,2,3,1,COMP SCI 300,Programming II,3,3,759,2
+1,2,4,1,COMP SCI/E C E 354,Machine Organization and Programming,3,3,759,2
+1,2,5,1,COMP SCI 400,Programming III,3,3,759,2
+1,3,1,1,MATH 320,Linear Algebra and Differential Equations,3,3,759,2
+1,3,2,1,MATH 340,Elementary Matrix and Linear Algebra,3,3,759,2
+1,3,3,1,MATH 345,Linear Algebra and Optimization,4,4,759,2
+1,3,4,1,MATH 341,Linear Algebra,3,3,759,2
+1,3,5,1,MATH 375,Topics in Multi-Variable Calculus and Linear Algebra,5,5,759,2
+1,4,1,1,STAT/MATH 309,Introduction to Probability and Mathematical Statistics I,3,3,759,2
+1,4,2,1,STAT 311,Introduction to Theory and Methods of Mathematical Statistics I,3,3,759,2
+1,4,3,1,STAT 324,Introduction to Statistics for Science and Engineering,3,3,759,2
+1,4,4,1,MATH 331,Introductory Probability,3,3,759,2
+1,4,5,1,STAT 333,Applied Regression Analysis,3,3,760,1
+1,4,6,1,STAT 340,Data Science Modeling II,4,4,760,1
+1,4,7,1,STAT 371,Introductory Applied Statistics for the Life Sciences,3,3,760,1
+1,4,8,1,STAT/MATH 431,Introduction to the Theory of Probability,3,3,760,1
+1,4,9,1,MATH 531,Probability Theory,3,3,760,1
+1,5,1,1,COMP SCI 577,Introduction to Algorithms,,,760,1
+1,5,2,1,COMP SCI 520,Introduction to Theory of Computing,,,760,1
+1,6,1,1,COMP SCI 407,Foundations of Mobile Systems and Applications,,,760,1
+1,6,2,1,COMP SCI/E C E 506,Software Engineering,,,760,1
+1,6,3,1,COMP SCI 536,Introduction to Programming Languages and Compilers,,,760,1
+1,6,3,2,COMP SCI 538,Introduction to the Theory and Design of Programming Languages,,,760,1
+1,6,4,1,COMP SCI 537,Introduction to Operating Systems,,,760,1
+1,6,5,1,COMP SCI 542,Introduction to Software Security,,,760,1
+1,6,6,1,COMP SCI 544,Introduction to Big Data Systems,,,760,1
+1,6,7,1,COMP SCI/E C E 552,Introduction to Computer Architecture,,,760,1
+1,6,8,1,COMP SCI 557,Parallel & Throughput- Optimized Programming,,,760,1
+1,6,9,1,COMP SCI 564,Database Management Systems: Design and Implementation,,,760,1
+1,6,10,1,COMP SCI 574,Data Management for Data Science,,,760,1
+1,6,11,1,COMP SCI 640,Introduction to Computer Networks,,,760,1
+1,6,12,1,COMP SCI 642,Introduction to Information Security,,,760,1
+1,7,1,1,COMP SCI 412,Introduction to Numerical Methods,,,760,1
+1,7,2,1,COMP SCI/I SY E/MATH 425,Introduction to Combinatorial Optimization,,,760,1
+1,7,3,1,COMP SCI/MATH 513,Numerical Linear Algebra,,,760,1
+1,7,4,1,COMP SCI/MATH 514,Numerical Analysis,,,760,1
+1,7,5,1,COMP SCI/E C E/I SY E 524,Introduction to Optimization,,,760,1
+1,7,6,1,COMP SCI/I SY E/MATH/STAT 525,Linear Optimization,,,760,1
+1,7,7,1,COMP SCI 540,Introduction to Artificial Intelligence,,,760,1
+1,7,8,1,COMP SCI 541,Theory & Algorithms for Data Science,,,760,2
+1,7,9,1,COMP SCI 559,Computer Graphics,,,760,2
+1,7,10,1,COMP SCI 565,Introduction to Data Visualization,,,760,2
+1,7,11,1,COMP SCI 566,Introduction to Computer Vision,,,760,2
+1,7,12,1,COMP SCI 570,Introduction to Human-Computer Interaction,,,760,2
+1,7,13,1,COMP SCI 571,Building User Interfaces,,,760,2
+1,8,1,1,COMP SCI 407,Foundations of Mobile Systems and Applications,,,760,2
+1,8,2,1,COMP SCI 412,Introduction to Numerical Methods,,,760,2
+1,8,3,1,COMP SCI/I SY E/MATH 425,Introduction to Combinatorial Optimization,,,760,2
+1,8,4,1,COMP SCI/E C E/MATH 435,Introduction to Cryptography,,,760,2
+1,8,5,1,COMP SCI/STAT 471,Introduction to Computational Statistics,,,760,2
+1,8,6,1,COMP SCI/MATH/STAT 475,Introduction to Combinatorics,,,760,2
+1,8,7,1,COMP SCI/E C E 506,Software Engineering,,,760,2
+1,8,8,1,COMP SCI/MATH 513,Numerical Linear Algebra,,,760,2
+1,8,9,1,COMP SCI/MATH 514,Numerical Analysis,,,760,2
+1,8,10,1,COMP SCI/DS/I SY E 518,Wearable Technology,,,760,2
+1,8,11,1,COMP SCI 520,Introduction to Theory of Computing,,,760,2
+1,8,12,1,COMP SCI/E C E/I SY E 524,Introduction to Optimization,,,760,2
+1,8,13,1,COMP SCI/I SY E/MATH/STAT 525,Linear Optimization,,,760,2
+1,8,14,1,COMP SCI/I SY E 526,Advanced Linear Programming,,,760,2
+1,8,15,1,COMP SCI/E C E/M E 532,Matrix Methods in Machine Learning,,,760,2
+1,8,16,1,COMP SCI/E C E 533,Image Processing,,,760,2
+1,8,17,1,COMP SCI 536,Introduction to Programming Languages and Compilers,,,760,2
+1,8,18,1,COMP SCI 537,Introduction to Operating Systems,,,760,2
+1,8,19,1,COMP SCI 538,Introduction to the Theory and Design of Programming Languages,,,760,2
+1,8,20,1,COMP SCI/E C E/M E 539,Introduction to Artificial Neural Networks,,,760,2
+1,8,21,1,COMP SCI 540,Introduction to Artificial Intelligence,,,760,2
+1,8,22,1,COMP SCI 541,Theory & Algorithms for Data Science,,,760,2
+1,8,23,1,COMP SCI 542,Introduction to Software Security,,,760,2
+1,8,24,1,COMP SCI 544,Introduction to Big Data Systems,,,760,2

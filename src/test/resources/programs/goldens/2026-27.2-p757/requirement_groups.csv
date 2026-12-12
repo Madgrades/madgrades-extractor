@@ -1,0 +1,9 @@
+program,group,section,label,rule,rule_count,credits_min,credits_max,page,column
+1,1,REQUIREMENTS FOR THE MAJOR FOUNDATIONAL MATH COURSES,,all,,,,759,2
+1,2,BASIC COMPUTER SCIENCES,,all,,,,759,2
+1,3,ADDITIONAL MATHEMATICS Linear Algebra,Complete one:,courses,1,,,759,2
+1,4,Probability or Statistics,Complete one:,courses,1,,,759,2
+1,5,ADVANCED COMPUTER SCIENCE COURSES Theory of Computer Science,Complete one:,courses,1,3,3,760,1
+1,6,Software & Hardware,Complete two:,courses,2,6,8,760,1
+1,7,Applications,Complete one:,courses,1,3,3,760,1
+1,8,Electives,Complete two:,courses,2,6,8,760,2
