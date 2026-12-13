@@ -45,7 +45,15 @@ sealed interface Requisite {
 
   data class Audience(val text: String) : Requisite
 
-  data class Credits(val count: Int, val subject: String) : Requisite
+  /**
+   * [count] credits in [subject] as printed, such as `ECON` or `HISTORY, GEOG or ENVIR ST`, a count
+   * met by credits in any of [subjects].
+   */
+  data class Credits(
+    val count: Int,
+    val subject: String,
+    val subjects: List<String> = listOf(subject),
+  ) : Requisite
 
   data object Equivalent : Requisite
 
@@ -176,7 +184,10 @@ fun Requisite.toJson(): String {
     is Requisite.GenEd ->
       """{"type":"gened","code":${str(code)},"id":${str(RequisiteIds.genEd(code))}}"""
     is Requisite.Audience -> """{"type":"audience","text":${str(text)}}"""
-    is Requisite.Credits -> """{"type":"credits","count":$count,"subject":${str(subject)}}"""
+    is Requisite.Credits ->
+      """{"type":"credits","count":$count,"subject":${str(subject)}""" +
+        (if (subjects.size > 1) ""","subjects":${list(subjects)}""" else "") +
+        "}"
     Requisite.Equivalent -> """{"type":"equivalent"}"""
     Requisite.None -> """{"type":"none"}"""
     is Requisite.Unparsed ->

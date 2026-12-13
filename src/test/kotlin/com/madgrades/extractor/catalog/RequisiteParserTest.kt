@@ -1,6 +1,7 @@
 package com.madgrades.extractor.catalog
 
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -15,6 +16,8 @@ class RequisiteParserTest {
         "E C E 252" to "COMP SCI/E C E 252",
         "COMP SCI 354" to "COMP SCI/E C E 354",
         "E C E 354" to "COMP SCI/E C E 354",
+        "STAT 309" to "MATH/STAT 309",
+        "STAT 431" to "MATH/STAT 431",
       ),
     )
 
@@ -65,6 +68,104 @@ class RequisiteParserTest {
   )
   fun `reads the tree`(text: String, tree: String) {
     assertThat(r(text)).isEqualTo(tree)
+  }
+
+  /**
+   * Whole requisites as a Guide edition prints them, one per phrasing the grammar learned from the
+   * lines it couldn't fully read, after the edition and course that prints them.
+   */
+  @ParameterizedTest(name = "{0}")
+  @CsvSource(
+    delimiter = '|',
+    quoteCharacter = '`',
+    textBlock =
+      """
+      `2026-27.2 ECON/FINANCE 300` | `(ECON 101, 111 or A A E 101) and (ACCT I S 100 or 300 or concurrent enrollment) and (GEN BUS 206, 306, ECON 310, MATH 331, STAT/MATH 309, 431, STAT 301, 302, 311, 324, 371 or PSYCH 210 or concur enrollment) or declared undergrad Bus Exchange Program` | `(((ECON 101 OR ECON 111 OR A A E 101) AND (ACCT I S 100~ OR ACCT I S 300~) AND (GEN BUS 206~ OR GEN BUS 306~ OR ECON 310~ OR MATH 331~ OR MATH/STAT 309~ OR MATH/STAT 431~ OR STAT 301~ OR STAT 302~ OR STAT 311~ OR STAT 324~ OR STAT 371~ OR PSYCH 210~)) OR PROGRAM:undergrad Bus Exchange Program)`
+      `2026-27.2 HISTORY 336` | `Sophomore standing or 3 credits in HISTORY, ECON, or POLI SCI` | `(STANDING:sophomore OR CREDITS:3 HISTORY, ECON, or POLI SCI)`
+      `2026-27.2 ECON/PHILOS 524` | `Sophomore standing and 3 credits of PHILOS or ECON` | `(STANDING:sophomore AND CREDITS:3 PHILOS or ECON)`
+      `2026-27.2 JOURN 201` | `Freshman, sophomore, or junior standing only` | `STANDING:freshman|sophomore|junior!`
+      `2026-27.2 SOIL SCI 430` | `CHEM 103, 108, 109, 115, or graduate/professional student standing` | `(CHEM 103 OR CHEM 108 OR CHEM 109 OR CHEM 115 OR STANDING:graduate/professional)`
+      `2026-27.2 ANTHRO 801` | `Declared in Anthropology MA, MS, PHD, or doctoral minor` | `PROGRAM:Anthropology MA, MS, PHD, doctoral minor`
+      `2026-27.2 ART 176` | `Not open to students declared in Art BS or Art BFA` | `AUDIENCE:Not open to students declared in Art BS or Art BFA`
+      `2026-27.2 ENGL 307` | `Junior standing or ENGL 207. Students may not be concurrently enrolled with ENGL 407, 408, 409, 410, 469, 508, or 695` | `((STANDING:junior OR ENGL 207) AND AUDIENCE:Students may not be concurrently enrolled with ENGL 407, 408, 409, 410, 469, 508, or 695)`
+      `2026-27.2 GEN BUS 360` | `Satisfied Communications A; no concurrent enrollment with GEN BUS 110 or 120` | `(GENED:COMM-A AND AUDIENCE:no concurrent enrollment with GEN BUS 110 or 120)`
+      `2026-27.2 ENGL 100` | `Students required to take the MSN ESLAT cannot enroll until the ESL 118 requirement is satisfied` | `AUDIENCE:Students required to take the MSN ESLAT cannot enroll until the ESL 118 requirement is satisfied`
+      `2026-27.2 ANATPHY 337` | `Not open to first-year freshman students` | `AUDIENCE:Not open to first-year freshman students`
+      `2026-27.2 M H R 300` | `Open to undergraduates or declared in undergraduate Business Exchange program` | `(AUDIENCE:Open to undergraduates OR PROGRAM:undergraduate Business Exchange program)`
+      `2026-27.2 E C E 453` | `(E C E 315 and COMP SCI 300) or graduate/professional standing. Not open to special students or students with credit for E C E 454, 455, or 554.` | `(((E C E 315 AND COMP SCI 300) OR STANDING:graduate/professional) AND AUDIENCE:Not open to special students)`
+      `2026-27.2 THEATRE 570` | `THEATRE 270 and THEATRE 370 (or concurrent enrollment in THEATRE 370) or graduate/professional standing` | `((THEATRE 270 AND THEATRE 370~) OR STANDING:graduate/professional)`
+      `2026-27.2 CNSR SCI 390` | `Completion of CNSR SCI 275 OR CNSR SCI 111 OR CNSR SCI 321` | `(CNSR SCI 275 OR CNSR SCI 111 OR CNSR SCI 321)`
+      `2026-27.2 COMP SCI/E C E 561` | `(MATH 320, 340, 341, 375, or M E/COMP SCI/E C E 532 or concur enroll) and (E C E 331, STAT/MATH 309, 431, STAT 311, 324, 424, MATH 531, or M E 424 prior to Fall 2026), grad/profsnl standing, or decl in Capstone Cert in Computer Sciences for Professionals` | `(((MATH 320~ OR MATH 340~ OR MATH 341~ OR MATH 375~ OR M E 532~) AND (E C E 331 OR MATH/STAT 309 OR MATH/STAT 431 OR STAT 311 OR STAT 324 OR STAT 424 OR MATH 531 OR M E 424[<Fall 2026])) OR STANDING:graduate/professional OR PROGRAM:Capstone Cert in Computer Sciences for Professionals)`
+      `2026-27.2 MATH 535` | `(MATH 320, 340, 341, 345, or 375) and (STAT/MATH 309, 431, MATH 531, or STAT 311) and (MATH 322, 341, 375, 421, or 467, or COMP SCI 577), graduate/professional standing, or declared in Mathematics VISP (graduate or undergraduate)` | `(((MATH 320 OR MATH 340 OR MATH 341 OR MATH 345 OR MATH 375) AND (MATH/STAT 309 OR MATH/STAT 431 OR MATH 531 OR STAT 311) AND (MATH 322 OR MATH 341 OR MATH 375 OR MATH 421 OR MATH 467 OR COMP SCI 577)) OR STANDING:graduate/professional OR PROGRAM:Mathematics VISP (graduate|undergraduate))`
+      `2026-27.2 DY SCI 378` | `(BIOCHEM 301, 501, BMOLCHEM 314, or concurrent enrollment) and (ZOOLOGY/BIOLOGY 101 and 102), ZOOLOGY/BIOLOGY/BOTANY 151, or (BIOCORE 382, 383, and 384), or graduate/professional standing` | `(((BIOCHEM 301~ OR BIOCHEM 501~ OR BMOLCHEM 314~) AND ((ZOOLOGY 101 AND ZOOLOGY 102) OR ZOOLOGY 151 OR (BIOCORE 382 AND BIOCORE 383 AND BIOCORE 384))) OR STANDING:graduate/professional)`
+      `2025-26.1 ASIALANG 301` | `ASIALANG 202, 212, or 358 (or E ASIAN 202, 214 or 318 prior to Fall 2019) or placement into ASIALANG 301` | `(ASIALANG 202 OR ASIALANG 212 OR ASIALANG 358 OR E ASIAN 202[<Fall 2019] OR E ASIAN 214[<Fall 2019] OR E ASIAN 318[<Fall 2019] OR PLACEMENT:ASIALANG 301)`
+      `2026-27.2 FW ECOL 590` | `Declared in Forest Science, junior standing, and FW ECOL 210 (or FW ECOL 658 prior to Fall 2026)` | `(PROGRAM:Forest Science AND STANDING:junior AND (FW ECOL 210 OR FW ECOL 658[<Fall 2026]))`
+""",
+  )
+  fun `reads catalog lines`(source: String, text: String, tree: String) {
+    assertWithMessage(source).that(r(text)).isEqualTo(tree)
+  }
+
+  @Test
+  fun `restrictions naming courses are exclusions`() {
+    assertThat(parser.parse("Not open to students who have taken POLI SCI 404").exclusions)
+      .containsExactly("POLI SCI 404")
+    assertThat(parser.parse("PSYCH 202. Not open to student with credit for PSYCH 160").exclusions)
+      .containsExactly("PSYCH 160")
+    assertThat(
+        parser
+          .parse("CHEM 104. Not eligible to enroll if credit earned for GENETICS 467")
+          .exclusions
+      )
+      .containsExactly("GENETICS 467")
+  }
+
+  @Test
+  fun `a restriction naming no course is kept as printed`() {
+    val parsed =
+      parser.parse("Not open to students with credit for an ECON course numbered 301 or greater")
+    assertThat(parsed.status).isEqualTo(ParseStatus.FULL)
+    assertThat(parsed.tree!!.render())
+      .isEqualTo(
+        "AUDIENCE:Not open to students with credit for an ECON course numbered 301 or greater"
+      )
+  }
+
+  @Test
+  fun `credits across subjects list each subject`() {
+    assertThat(parser.parse("3 credits in HISTORY, GEOG or ENVIR ST").tree!!.toJson())
+      .isEqualTo(
+        """{"type":"credits","count":3,"subject":"HISTORY, GEOG or ENVIR ST",""" +
+          """"subjects":["HISTORY","GEOG","ENVIR ST"]}"""
+      )
+    assertThat(parser.parse("6 credits in ECON").tree!!.toJson())
+      .isEqualTo("""{"type":"credits","count":6,"subject":"ECON"}""")
+  }
+
+  @Test
+  fun `a list of credits subjects stops before a course`() {
+    assertThat(r("3 credits in ECON or ECON 301")).isEqualTo("(CREDITS:3 ECON OR ECON 301)")
+  }
+
+  @Test
+  fun `concurrent enrollment restated for another course stays unread`() {
+    assertThat(parser.parse("MATH 221 (or concurrent enrollment in MATH 222)").status)
+      .isEqualTo(ParseStatus.UNPARSED)
+    assertThat(parser.parse("MATH 221 (or concurrent enrollment in calculus)").status)
+      .isEqualTo(ParseStatus.UNPARSED)
+    assertThat(r("MATH 221 (or concurrent enrollment)")).isEqualTo("MATH 221~")
+  }
+
+  @Test
+  fun `a group's old numbers after a connective keep the term on the last`() {
+    assertThat(r("E C E 203 and (COMP SCI 400 or 367 prior to Fall 2018)"))
+      .isEqualTo("(E C E 203 AND (COMP SCI 400 OR COMP SCI 367[<Fall 2018]))")
+  }
+
+  @Test
+  fun `completion of inside an unread phrase stays in its text`() {
+    assertThat(parser.parse("Successful completion of all requirements").unparsed)
+      .containsExactly("Successful completion of all requirements")
   }
 
   @Test

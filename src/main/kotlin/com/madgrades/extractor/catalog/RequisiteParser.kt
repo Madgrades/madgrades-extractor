@@ -19,6 +19,11 @@ data class ParsedRequisite(
  * - otherwise mixed connectors group left to right, so "A or B and C" is (A or B) and C, which is
  *   how UW writes them;
  * - "Not open to students with credit for ..." is returned as exclusions, never part of the tree.
+ * - "(A) and (B), graduate/professional standing, or declared in C" is (A and B), standing, or C
+ *   when the list goes on with no courses, as UW's engineering and math requisites mean it;
+ * - a restriction such as "Not open to students declared in Art BS" or "no concurrent enrollment
+ *   with GEN BUS 110" is kept as printed, and one after a period, semicolon or comma applies to the
+ *   whole requisite.
  *
  * [subjects] are the catalog's subject codes, matched before the generic uppercase pattern so a
  * code with spaces (`E C E`) splits from its number correctly. [aliases] maps each listing of a
@@ -29,6 +34,16 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
 
   /** Courses printed as a bare number, taking the subject before them. Compared by identity. */
   private val bare = Collections.newSetFromMap(IdentityHashMap<Requisite, Boolean>())
+
+  /**
+   * Courses counted only before a term, which like a bare number are an alternative to the course
+   * before them: "E C E 315 and COMP SCI 300 (or COMP SCI 302 or 367 prior to Fall 2018)". Compared
+   * by identity.
+   */
+  private val priorAlternatives = Collections.newSetFromMap(IdentityHashMap<Requisite, Boolean>())
+
+  /** Operands printed in parentheses. Compared by identity. */
+  private val grouped = Collections.newSetFromMap(IdentityHashMap<Requisite, Boolean>())
 
   /**
    * Subjects by their letters alone, so `AAE 215` and `EMA 201`, as requisites sometimes print
@@ -93,23 +108,52 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
 
   fun parse(raw: String?): ParsedRequisite {
     bare.clear()
+    grouped.clear()
+    priorAlternatives.clear()
     if (raw.isNullOrBlank())
       return ParsedRequisite(null, emptyList(), ParseStatus.NONE, emptyList())
     var text = raw.replace(WHITESPACE, " ").trim().trimEnd('.')
     text = text.replace(Regex("""/\s+(?=\w)"""), "/")
     text = text.replace('[', '(').replace(']', ')')
-    // "A A E 101 (215 prior to Fall 2024)": the old number is an alternative, taken before then.
+    // "A A E 101 (215 prior to Fall 2024)": the old number is an alternative, taken before then, as
+    // is each of a list right after a course, "ASIALANG 104 (E ASIAN 104 or 320 prior to Summer
+    // 2019)". A list after a connective, "and (COMP SCI 400 or 367 prior to Fall 2018)", is a group
+    // whose term may be only its last course's, so the parser reads it as printed.
     text =
-      PRIOR_ALTERNATIVE.replace(text) { " or ${it.groupValues[1]} prior to ${it.groupValues[2]}" }
+      PRIOR_ALTERNATIVE.replace(text) { match ->
+        val numbers = Regex("""\d{1,3}""").findAll(match.groupValues[2]).toList()
+        val afterCourse = match.range.first > 0 && text[match.range.first - 1].isDigit()
+        if (numbers.size > 1 && !afterCourse) return@replace match.value
+        val term = match.groupValues[3]
+        val subject = match.groupValues[1].uppercase()
+        numbers.joinToString("") {
+          val code = if (it.range.first == 0) subject + it.value else it.value
+          " or $code prior to $term"
+        }
+      }
     // "X does not fulfill the requisite" is a note, not a requirement.
     text = DOES_NOT_FULFILL.replace(text, "").trim()
+    // "Not open to special students or students with credit for ..." is two restrictions.
+    text = SPECIAL_OR_CREDIT.replace(text, "$1. Not open to students with")
     var exclusions = emptyList<String>()
+    // A restriction naming no course, such as "Not open to students with credit for an ECON course
+    // numbered 301 or greater", is kept as printed.
+    var restriction: Requisite? = null
     val notOpen = NOT_OPEN.find(text)
     if (notOpen != null) {
       exclusions = mentions(notOpen.groupValues[1])
+      if (exclusions.isEmpty()) {
+        restriction = Requisite.Audience(notOpen.value.trim().trimStart('.').trim().trimEnd('.'))
+      }
       val after = text.substring(notOpen.range.last + 1)
       text = (text.substring(0, notOpen.range.first) + if (after.isNotEmpty()) ". $after" else "")
       text = text.trim().trimEnd('.')
+    }
+    val restrictions = listOfNotNull(restriction).toMutableList()
+    text = liftRestrictions(text, restrictions)
+    if (text.isEmpty() && restrictions.isNotEmpty()) {
+      val tree = if (restrictions.size == 1) restrictions.single() else Requisite.All(restrictions)
+      return ParsedRequisite(tree, exclusions, ParseStatus.FULL, emptyList())
     }
     if (text.isEmpty()) return ParsedRequisite(null, exclusions, ParseStatus.NONE, emptyList())
     if (text.equals("none", ignoreCase = true)) {
@@ -129,7 +173,9 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
           }
           tree
         }
-    val tree = normalize(if (trees.size == 1) trees.single() else combine(Op.AND, trees))
+    val sentences = trees + restrictions
+    val tree =
+      normalize(if (sentences.size == 1) sentences.single() else combine(Op.AND, sentences))
     val unparsed = tree.walk().filterIsInstance<Requisite.Unparsed>().map { it.text }.toList()
     val parsedAny =
       tree.walk().any {
@@ -144,11 +190,37 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     return ParsedRequisite(tree, exclusions, status, unparsed)
   }
 
+  /**
+   * Moves each clause that keeps students out, such as "no concurrent enrollment with GEN BUS 110"
+   * after a semicolon, from [text] to [into] as printed, since it applies whatever the clauses
+   * beside it say: "A; no concurrent enrollment with B" is A and the restriction, not A or it.
+   */
+  private fun liftRestrictions(text: String, into: MutableList<Requisite>): String {
+    var rest = text
+    while (true) {
+      val match = RESTRICTION.find(rest) ?: return rest
+      val clauseStart = match.groups[1]!!.range.first
+      val program = PROGRAM.matchAt(rest, match.range.last + 1)
+      val end =
+        when {
+          match.groupValues[1].startsWith("not", ignoreCase = true) ->
+            program?.let { programEnd(rest, it.range.last + 1) }
+          else -> CLAUSE_END.find(rest, clauseStart)?.range?.first ?: rest.length
+        } ?: return rest
+      into += Requisite.Audience(rest.substring(clauseStart, end).trim().trimEnd('.'))
+      val before = rest.substring(0, match.range.first).trim()
+      val after = rest.substring(end).trim().trimStart('.', ';', ',').trim()
+      rest = listOf(before, after).filter { it.isNotEmpty() }.joinToString(". ")
+    }
+  }
+
   internal enum class Kind {
     REF,
     NUM,
     ATOM,
     CONC,
+    /** "(or concurrent enrollment in X)" after X: X may be taken at the same time. */
+    CONC_OK,
     PLACE,
     GRADE,
     TERM,
@@ -173,6 +245,25 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     var pos = 0
     loop@ while (pos < text.length) {
       val c = text[pos]
+      val concurrentOk = if (c == '(') CONCURRENT_OK.matchAt(text, pos) else null
+      if (concurrentOk != null) {
+        val named = concurrentOk.groupValues[1].trim()
+        val target = refPattern.matchEntire(named)
+        tokens +=
+          when {
+            named.isEmpty() -> Token(Kind.CONC_OK, concurrentOk.value)
+            target == null -> Token(Kind.UNK, concurrentOk.value)
+            else ->
+              Token(
+                Kind.CONC_OK,
+                concurrentOk.value,
+                subjects = target.groupValues[1].split("/").map { it.trim() },
+                number = target.groupValues[2],
+              )
+          }
+        pos = concurrentOk.range.last + 1
+        continue
+      }
       when {
         c.isWhitespace() || c == '.' -> {
           pos++
@@ -205,6 +296,18 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
           if (connective.groupValues[1].equals("and", ignoreCase = true)) Kind.AND else Kind.OR
         tokens += Token(kind, connective.value)
         pos = connective.range.last + 1
+        continue
+      }
+      // "Completion of CNSR SCI 275" starting a clause is the course itself.
+      val completion = COMPLETION_OF.matchAt(text, pos)
+      if (
+        completion != null &&
+          boundary &&
+          (tokens.lastOrNull()?.kind ?: Kind.COMMA) in CLAUSE_BREAKS &&
+          (refPattern.matchAt(text, completion.range.last + 1) != null ||
+            CREDITS.matchAt(text, completion.range.last + 1) != null)
+      ) {
+        pos = completion.range.last + 1
         continue
       }
       val phrase = phrase(text, pos)
@@ -279,6 +382,14 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     PLACEMENT.matchAt(text, pos)?.let {
       return Token(Kind.PLACE, it.value) to it.range.last + 1
     }
+    // "Not open to students declared in Art BS or Art BFA" keeps students out, so it is shown as
+    // printed rather than read as a program to be declared in.
+    NOT_OPEN_TO_STUDENTS.matchAt(text, pos)?.let { lead ->
+      val program = PROGRAM.matchAt(text, lead.range.last + 1) ?: return@let
+      val end = programEnd(text, program.range.last + 1)
+      val printed = text.substring(pos, end).trim()
+      return Token(Kind.ATOM, printed, Requisite.Audience(printed)) to end
+    }
     PROGRAM.matchAt(text, pos)?.let { match ->
       val start = match.range.last + 1
       val end = programEnd(text, start)
@@ -291,7 +402,8 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
           names += part
         }
       }
-      val atom = Requisite.Program(match.groupValues[1].lowercase(), names)
+      val verb = match.groupValues[1].lowercase().let { if (it == "decl in") "declared in" else it }
+      val atom = Requisite.Program(verb, names)
       return Token(Kind.ATOM, text.substring(pos, end), atom) to end
     }
     AUDIENCE.matchAt(text, pos)?.let {
@@ -303,7 +415,8 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
       return token to it.range.last + 1
     }
     CREDITS.matchAt(text, pos)?.let {
-      val atom = Requisite.Credits(it.groupValues[1].toInt(), it.groupValues[2])
+      val subjects = it.groupValues[2].split(Regex(SUBJECT_LIST_SEPARATOR))
+      val atom = Requisite.Credits(it.groupValues[1].toInt(), it.groupValues[2], subjects)
       return Token(Kind.ATOM, it.value, atom) to it.range.last + 1
     }
     GRADE.matchAt(text, pos)?.let {
@@ -323,6 +436,8 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
   /** Does [rest] start something other than more of a program's name? */
   private fun startsClause(rest: String): Boolean {
     val trimmed = rest.replace(Regex("""^(?:the|an?)\s+(?=[A-Z])"""), "")
+    // "Declared in Anthropology MA, PHD, or doctoral minor" names one more degree of the program.
+    if (DOCTORAL_MINOR.matchAt(trimmed, 0) != null) return false
     if (trimmed.isEmpty() || !trimmed[0].isUpperCase()) return true
     if (CLAUSE_PHRASES.any { it.matchAt(trimmed, 0) != null }) return true
     if (refPattern.matchAt(trimmed, 0) != null) return true
@@ -385,7 +500,15 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         if (token.kind == Kind.RP) break
         if (token.kind == Kind.TERM) {
           index++
-          operands[operands.size - 1] = beforeTerm(operands.last(), token.text)
+          operands[operands.size - 1] =
+            beforeTerm(operands.last(), token.text).also {
+              if (it is Requisite.Course) priorAlternatives += it
+            }
+          continue
+        }
+        if (token.kind == Kind.CONC_OK) {
+          index++
+          operands[operands.size - 1] = concurrentOk(operands.last(), token)
           continue
         }
         var comma = false
@@ -417,7 +540,11 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
       val token = peek() ?: return Requisite.Unparsed("", emptyList())
       index++
       return when (token.kind) {
-        Kind.LP -> expression().also { if (peek()?.kind == Kind.RP) index++ }
+        Kind.LP ->
+          expression().also {
+            if (peek()?.kind == Kind.RP) index++
+            grouped += it
+          }
         Kind.REF -> course(token)
         Kind.ATOM -> token.atom ?: Requisite.Unparsed(token.text, emptyList())
         Kind.CONC -> concurrent()
@@ -431,6 +558,7 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
             )
         }
         Kind.TERM -> Requisite.Unparsed("prior to ${token.text}", emptyList())
+        Kind.CONC_OK -> Requisite.Unparsed(token.text, emptyList())
         Kind.AND,
         Kind.OR,
         Kind.COMMA -> operand()
@@ -472,6 +600,19 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
           Requisite.AnyOf(node.args.dropLast(1) + beforeTerm(node.args.last(), term))
         else -> juxtapose(node, Requisite.Unparsed("prior to $term", emptyList()))
       }
+
+    /**
+     * [node] marked as allowed at the same time, when it is the course "(or concurrent enrollment
+     * in X)" names, or any course when it names none.
+     */
+    private fun concurrentOk(node: Requisite, token: Token): Requisite {
+      val target = token.subjects.firstOrNull()?.let { canonical(it, token.number) }
+      return if (node is Requisite.Course && (target == null || target == node.code)) {
+        node.copy(concurrentOk = true)
+      } else {
+        juxtapose(node, Requisite.Unparsed(token.text, emptyList()))
+      }
+    }
 
     private fun course(token: Token): Requisite.Course =
       Requisite.Course(
@@ -529,7 +670,7 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         if (
           separator == Separator(Op.OR, false) &&
             next is Requisite.Course &&
-            next in bare &&
+            (next in bare || next in priorAlternatives) &&
             (previous is Requisite.Course || previous in tight)
         ) {
           ops[ops.size - 1] = combine(Op.OR, listOf(previous, next)).also { tight += it }
@@ -567,7 +708,7 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     }
     // 2. Comma lists: a run of bare commas closed by a word takes that word.
     val units = mutableListOf(operands[0])
-    val words = mutableListOf<Op>()
+    val words = mutableListOf<Separator>()
     var i = 0
     while (i < separators.size) {
       val op = separators[i].op
@@ -576,18 +717,29 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         while (j < separators.size && separators[j].op == null) j++
         val closing = if (j < separators.size) separators[j].op!! else Op.AND
         val end = minOf(j, separators.size - 1)
-        val members = listOf(units.removeAt(units.size - 1)) + operands.subList(i + 1, end + 2)
+        var first = units.removeAt(units.size - 1)
+        val rest = operands.subList(i + 1, end + 2)
+        // "(A) and (B), graduate/professional standing, or member of Engineering Guest Students"
+        // lists the AND of the groups beside other kinds of requirement: (A and B), standing, or
+        // member. A list that goes on with courses stays the last group's.
+        if (first in grouped && rest.all { it.walk().none { node -> node is Requisite.Course } }) {
+          while (words.lastOrNull() == Separator(Op.AND, false) && units.last() in grouped) {
+            words.removeAt(words.size - 1)
+            first = combine(Op.AND, listOf(units.removeAt(units.size - 1), first))
+          }
+        }
+        val members = listOf(first) + rest
         units += combine(closing, members)
         i = end + 1
         continue
       }
-      words += op
+      words += separators[i]
       units += operands[i + 1]
       i++
     }
     // 3. Left to right.
     var tree = units[0]
-    for ((op, unit) in words.zip(units.drop(1))) tree = combine(op, listOf(tree, unit))
+    for ((word, unit) in words.zip(units.drop(1))) tree = combine(word.op!!, listOf(tree, unit))
     return tree
   }
 
@@ -664,8 +816,8 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
   private companion object {
     const val GENERIC_SUBJECT = """[A-Z][A-Z&\-]*(?: [A-Z&\-]+)*"""
     const val STANDING_WORDS =
-      "(?:graduate/professional|grad/prof(?:essional)?|graduate|professional|senior|junior|" +
-        "sophomore|first-year|freshman|special student)"
+      "(?:graduate/professional|grad/prof(?:essional|snl)?|graduate|professional|senior|junior|" +
+        "sophomore|first[- ]year|freshman|special student)"
     val I = RegexOption.IGNORE_CASE
     val WHITESPACE = Regex("""\s+""")
     val WORD = Regex("""[^\s,();]+""")
@@ -678,7 +830,11 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         I,
       )
     val STANDING =
-      Regex("""($STANDING_WORDS(?:\s*(?:,|or)\s*$STANDING_WORDS)*)\s+standing(\s+only)?""", I)
+      Regex(
+        """($STANDING_WORDS(?:(?:\s*,\s*(?:or\s+)?|\s+or\s+)$STANDING_WORDS)*)""" +
+          """\s+(?:student\s+)?standing(\s+only)?""",
+        I,
+      )
     val STANDING_LEVEL = Regex(STANDING_WORDS, I)
     val CONSENT =
       Regex(
@@ -687,20 +843,40 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
       )
     val CONCURRENT =
       Regex(
-        """(?:concurrent enrollment|concurrently enrolled|concurrent registration)(?:\s+in)?""",
+        """(?:concurrent enrollment|concurrently enrolled|concurrent registration|""" +
+          """concur enroll(?:ment)?\b)(?:\s+in)?""",
         I,
       )
+    val CONCURRENT_OK = Regex("""\(\s*or concurrent enrollment(?:\s+in\s+([^()]*))?\)""", I)
     val PLACEMENT = Regex("""placement\s+(?:into|in)""", I)
-    val PROGRAM = Regex("""(declared(?: in)?|classified as|member of|enrolled in)\s+""", I)
+    val PROGRAM = Regex("""(declared(?: in)?|decl in|classified as|member of|enrolled in)\s+""", I)
     val AUDIENCE =
       Regex(
-        """(?:not open to (?:graduate/professional|graduate|special|undergraduate) students|""" +
+        """(?:not open to (?:graduate/professional|graduate|special|undergraduate|""" +
+          """first-year freshman) students|open to undergraduates(?: only)?|""" +
+          // Restrictions on taking a course alongside others, or before an English placement.
+          """(?:students may not be concurrently enrolled|no concurrent enrollment) """ +
+          """(?:with|in) [^.;]*|""" +
+          """students required to take the [\w ]+? cannot enroll until [^.;]*? is satisfied|""" +
           """first[- ]year(?: transfer)? students(?: only)?|""" +
           """(?:graduate|undergraduate) students only(?:\s*\([^)]*\))?|open to [a-z/ -]+ students only)""",
         I,
       )
+    val NOT_OPEN_TO_STUDENTS = Regex("""not open to students\s+""", I)
+    val COMPLETION_OF = Regex("""completion of\s+""", I)
+    val CLAUSE_BREAKS = setOf(Kind.AND, Kind.OR, Kind.COMMA, Kind.LP)
     val ONE_OF = Regex("""(?:one|two|three) of:?""", I)
-    val CREDITS = Regex("""(\d+)\s+(?i:credits)\s+in\s+($GENERIC_SUBJECT)(?![\w/])""")
+    /**
+     * "3 credits in HISTORY, GEOG or ENVIR ST": one count across a list of subjects. A subject
+     * after the first can't be followed by a number, so "credits in ECON or ECON 301" ends at the
+     * first.
+     */
+    val CREDITS =
+      Regex(
+        """(\d+)\s+(?i:credits)\s+(?i:in|of)\s+($GENERIC_SUBJECT(?:$SUBJECT_LIST_SEPARATOR""" +
+          """$GENERIC_SUBJECT(?![\w/])(?!\s*\d))*)(?![\w/])"""
+      )
+    const val SUBJECT_LIST_SEPARATOR = """(?:\s*,\s*(?:or\s+)?|\s+or\s+)"""
     val GRADE =
       Regex(
         """(?:a\s+)?(?:minimum\s+)?grade of\s+([A-F]{1,2})(?:\s+or\s+(?:better|higher|above))?\s+in""",
@@ -742,21 +918,26 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     fun canonicalLevel(level: String): String =
       when (level) {
         "grad/prof",
-        "grad/professional" -> "graduate/professional"
+        "grad/professional",
+        "grad/profsnl" -> "graduate/professional"
+        "first year" -> "first-year"
         else -> level
       }
 
+    val DOCTORAL_MINOR = Regex("""doctoral minor\b""", I)
     val LEADING_ARTICLE = Regex("""^(the|an|a)\s+""", I)
     val PROGRAM_SPLIT = Regex(""",?\s+or\s+|,\s*(?:or\s+|and\s+)?""")
     val PROGRAM_SEPARATOR = Regex(""",?\s+(and|or)\s+|,\s*""")
     val DEGREE_SUFFIX =
       Regex(
-        """B\.?[AS]\.?|BBA|BSE|BSN|BM|M\.?[AS]\.?|MFA|ME|MSPE|Ph\.?D\.?|certificate|program""",
+        """B\.?[AS]\.?|BBA|BSE|BSN|BM|M\.?[AS]\.?|MFA|ME|MSPE|Ph\.?D\.?|certificate|program|""" +
+          """doctoral minor""",
         I,
       )
     val PRIOR_ALTERNATIVE =
       Regex(
-        """\s*\(\s*(?:or\s+)?((?:[A-Z][A-Z&\-]*(?: [A-Z&\-]+)*\s+)?\d{1,3})\s+(?:taken\s+)?""" +
+        """\s*\(\s*(?:or\s+)?((?:[A-Z][A-Z&\-]*(?: [A-Z&\-]+)*\s+)?)""" +
+          """(\d{1,3}(?:$SUBJECT_LIST_SEPARATOR\d{1,3})*)\s+(?:taken\s+)?""" +
           """(?:prior to|before)\s+((?:fall|spring|summer)\s+\d{4})\s*\)""",
         I,
       )
@@ -764,10 +945,22 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
       Regex("""\.?\s*[^.]*\bdoes not (?:fulfill|satisfy) the requisite\.?""", I)
     val NOT_OPEN =
       Regex(
-        """\.?\s*(?:Not open to|Not available to) students (?:with credit (?:for|in)|""" +
-          """who (?:have )?(?:credit for|completed))\s+(.*?)(?:\.\s+(?=[A-Z])|$)""",
+        """\.?\s*(?:(?:Not open to|Not available to) students? (?:with credit (?:for|in)|""" +
+          """who (?:have )?(?:credit for|completed|taken))|Not eligible to enroll if credit earned """ +
+          """for)\s+(.*?)(?:\.\s+(?=[A-Z])|$)""",
         I,
       )
+    /** A restriction starting the text or a clause after a period, semicolon or comma. */
+    val RESTRICTION =
+      Regex(
+        """(?:^|[.;,]\s*)(not open to students (?=declared|classified as|member of|enrolled in)|""" +
+          """students may not be concurrently enrolled (?:with|in) |""" +
+          """no concurrent enrollment (?:with|in) |""" +
+          """students required to take the [\w ]+? cannot enroll until )""",
+        I,
+      )
+    val CLAUSE_END = Regex(""";|\.(?:\s+(?=[A-Z])|$)""")
+    val SPECIAL_OR_CREDIT = Regex("""(Not open to special students) or students with""", I)
     val SENTENCE_BREAK = Regex("""(?<!\.[A-Z])(?<!\bPh\.D)\.\s+(?=[A-Z])""")
   }
 }
