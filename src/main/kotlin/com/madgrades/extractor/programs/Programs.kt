@@ -152,6 +152,23 @@ object ProgramParser {
       RegexOption.IGNORE_CASE,
     )
 
+  private val REQUIRED = Regex("""\brequired\b""", RegexOption.IGNORE_CASE)
+
+  /** A label naming one of several paths, or a cap on a group's credits. */
+  private val PATH_OR_CAP =
+    Regex(
+      """\b(?:options?|sets?|tracks?|plans?|paths?|up to|maximum|optional(?:ly)?|may)\b""",
+      RegexOption.IGNORE_CASE,
+    )
+
+  /** Words in a label that make a group's one course row a choice among others, not required. */
+  private val ONE_OF_OTHERS =
+    Regex(
+      """\b(?:options?|sets?|tracks?|plans?|paths?|areas?|or|choose|select|any|from|additional|""" +
+        """electives?|up to|maximum|optional(?:ly)?|may|recommended|preferred|suggested|not)\b|^\d""",
+      RegexOption.IGNORE_CASE,
+    )
+
   fun parse(raw: RawPrograms): Programs {
     val programs = programs(raw)
     val groups = mutableListOf<RequirementGroup>()
@@ -310,6 +327,20 @@ object ProgramParser {
       ?.line ?: 0
   }
 
+  /**
+   * The rule a group's credits cell states when its label states none: "Electives" with 11 in the
+   * Credits column over 22 courses asks for 11 credits from them. With so few courses that they
+   * could all be needed ("Required Courses", 6 credits over 2 courses) it states none, nor under a
+   * label naming one of several paths ("Option B:", "Set A:") or a cap ("Up to 3 credits").
+   */
+  private fun creditsColumnRule(credits: Credits?, lines: Int, label: String): GroupRule? {
+    val min = credits?.min ?: return null
+    val whole = min.toInt().takeIf { it >= 1 && it.toDouble() == min } ?: return null
+    return GroupRule.Credits(whole).takeIf {
+      lines * 2 > whole && !PATH_OR_CAP.containsMatchIn(label)
+    }
+  }
+
   private class Row(
     val group: RequirementGroup?,
     var courses: MutableList<String>,
@@ -365,7 +396,21 @@ object ProgramParser {
     fun flushGroup() {
       val g = group ?: return
       val text = clean(label?.toString().orEmpty())
-      val done = g.copy(label = text, rule = GroupRule.read(text, g.section))
+      // The group's rows are the last ones written: rows are flushed before their group.
+      val lines =
+        items.takeLastWhile { it.program == program && it.group == g.group }.map { it.item }.toSet()
+      val rule =
+        GroupRule.read(text, g.section)
+          // One course row under "Required Course:" or "Core Course (Required)" is that course, or
+          // one of its alternatives. A heading alone, such as "Piano" or "Sweden", can be one of
+          // several tracks, so only one that says "required" counts.
+          ?: GroupRule.All.takeIf {
+            lines.size == 1 &&
+              REQUIRED.containsMatchIn(text) &&
+              !ONE_OF_OTHERS.containsMatchIn(text)
+          }
+          ?: creditsColumnRule(g.credits, lines.size, text)
+      val done = g.copy(label = text, rule = rule)
       groups += done
       for (m in RANGE.findAll(text)) {
         ranges +=
