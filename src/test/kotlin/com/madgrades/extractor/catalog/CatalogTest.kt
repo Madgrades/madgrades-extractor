@@ -55,16 +55,19 @@ class CatalogTest {
     assertThat(Designations.parse("Frgn Lang - 2nd semester language course").code)
       .isEqualTo("FL-2")
     assertThat(Designations.parse("Grad 50% - Counts toward 50% graduate coursework").code).isNull()
-    val honors = Designations.parse("Honors - Honors Optional (%)")
-    assertThat(honors.code).isEqualTo("%")
+    assertThat(Designations.parse("Honors - Honors Optional (%)").code).isEqualTo("%")
+    assertThat(Designations.parse("no category here"))
+      .isEqualTo(Designation("", "no category here", null, false))
+  }
+
+  @Test
+  fun `only a line that names some sections is section specific`() {
     // The catalog prints no "some sections" on Honors Optional, so none is read into it.
-    assertThat(honors.sectionSpecific).isFalse()
+    assertThat(Designations.parse("Honors - Honors Optional (%)").sectionSpecific).isFalse()
     assertThat(
         Designations.parse("Workplace - Workplace Experience in some sections").sectionSpecific
       )
       .isTrue()
-    assertThat(Designations.parse("no category here"))
-      .isEqualTo(Designation("", "no category here", null, false))
   }
 
   @Test
