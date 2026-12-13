@@ -139,7 +139,11 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     // A restriction naming no course, such as "Not open to students with credit for an ECON course
     // numbered 301 or greater", is kept as printed.
     var restriction: Requisite? = null
-    val notOpen = NOT_OPEN.find(text)
+    // One naming a course the grammar can't read, "who have taken Economics 464", stays unread.
+    val notOpen =
+      NOT_OPEN.find(text)?.takeIf {
+        mentions(it.groupValues[1]).isNotEmpty() || !NAMED_COURSE.containsMatchIn(it.groupValues[1])
+      }
     if (notOpen != null) {
       exclusions = mentions(notOpen.groupValues[1])
       if (exclusions.isEmpty()) {
@@ -203,13 +207,15 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
       val program = PROGRAM.matchAt(rest, match.range.last + 1)
       val end =
         when {
-          match.groupValues[1].startsWith("not", ignoreCase = true) ->
-            program?.let { programEnd(rest, it.range.last + 1) }
-          else -> CLAUSE_END.find(rest, clauseStart)?.range?.first ?: rest.length
+          match.groups[2] != null -> program?.let { programEnd(rest, it.range.last + 1) }
+          else -> CLAUSE_END.find(rest, match.range.last + 1)?.range?.first ?: rest.length
         } ?: return rest
+      val after = rest.substring(end).trim().trimStart('.', ';', ',').trim()
+      // "..., or consent of instructor" goes on with an alternative, so the restriction is read
+      // where it stands.
+      if (Regex("""^(?:or|and)\b""", RegexOption.IGNORE_CASE).containsMatchIn(after)) return rest
       into += Requisite.Audience(rest.substring(clauseStart, end).trim().trimEnd('.'))
       val before = rest.substring(0, match.range.first).trim()
-      val after = rest.substring(end).trim().trimStart('.', ';', ',').trim()
       rest = listOf(before, after).filter { it.isNotEmpty() }.joinToString(". ")
     }
   }
@@ -665,7 +671,8 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
       val ops = mutableListOf(operands[0])
       val seps = mutableListOf<Separator>()
       val tight = Collections.newSetFromMap(IdentityHashMap<Requisite, Boolean>())
-      for ((separator, next) in separators.zip(operands.drop(1))) {
+      for ((k, pair) in separators.zip(operands.drop(1)).withIndex()) {
+        val (separator, next) = pair
         val previous = ops.last()
         if (
           separator == Separator(Op.OR, false) &&
@@ -674,6 +681,19 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
             (previous is Requisite.Course || previous in tight)
         ) {
           ops[ops.size - 1] = combine(Op.OR, listOf(previous, next)).also { tight += it }
+        } else if (
+          // Likewise "or ZOOLOGY/BIOLOGY 101 and 102" is one alternative, unless the number is
+          // itself the first of "274 or 284".
+          separator == Separator(Op.AND, false) &&
+            separators.getOrNull(k - 1) == Separator(Op.OR, false) &&
+            !(separators.getOrNull(k + 1) == Separator(Op.OR, false) &&
+              operands.getOrNull(k + 2).let { it != null && it in bare }) &&
+            next is Requisite.Course &&
+            next in bare &&
+            previous is Requisite.Course &&
+            previous !in bare
+        ) {
+          ops[ops.size - 1] = combine(Op.AND, listOf(previous, next)).also { tight += it }
         } else {
           ops += next
           seps += separator
@@ -853,10 +873,10 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     val AUDIENCE =
       Regex(
         """(?:not open to (?:graduate/professional|graduate|special|undergraduate|""" +
-          """first-year freshman) students|open to undergraduates(?: only)?|""" +
+          """first-year freshman) students|(?<!not )open to undergraduates(?: only)?|""" +
           // Restrictions on taking a course alongside others, or before an English placement.
           """(?:students may not be concurrently enrolled|no concurrent enrollment) """ +
-          """(?:with|in) [^.;]*|""" +
+          """(?:with|in) [^.;]*?(?=$CLAUSE_END_LOOKAHEAD)|""" +
           """students required to take the [\w ]+? cannot enroll until [^.;]*? is satisfied|""" +
           """first[- ]year(?: transfer)? students(?: only)?|""" +
           """(?:graduate|undergraduate) students only(?:\s*\([^)]*\))?|open to [a-z/ -]+ students only)""",
@@ -873,7 +893,8 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
      */
     val CREDITS =
       Regex(
-        """(\d+)\s+(?i:credits)\s+(?i:in|of)\s+($GENERIC_SUBJECT(?:$SUBJECT_LIST_SEPARATOR""" +
+        """(\d+)\s+(?i:credits)\s+(?i:in|of)\s+($GENERIC_SUBJECT(?![\w/])(?!\s*\d)""" +
+          """(?:$SUBJECT_LIST_SEPARATOR""" +
           """$GENERIC_SUBJECT(?![\w/])(?!\s*\d))*)(?![\w/])"""
       )
     const val SUBJECT_LIST_SEPARATOR = """(?:\s*,\s*(?:or\s+)?|\s+or\s+)"""
@@ -953,13 +974,22 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     /** A restriction starting the text or a clause after a period, semicolon or comma. */
     val RESTRICTION =
       Regex(
-        """(?:^|[.;,]\s*)(not open to students (?=declared|classified as|member of|enrolled in)|""" +
+        """(?:^|[.;,]\s*)((not open to students )(?=declared|classified as|member of|enrolled in)|""" +
+          """not open to (?:graduate/professional|graduate|special|undergraduate|""" +
+          """first-year freshman) students\b|""" +
           """students may not be concurrently enrolled (?:with|in) |""" +
           """no concurrent enrollment (?:with|in) |""" +
           """students required to take the [\w ]+? cannot enroll until )""",
         I,
       )
-    val CLAUSE_END = Regex(""";|\.(?:\s+(?=[A-Z])|$)""")
+    /**
+     * Where a restriction's clause ends: a semicolon, a sentence end, or ", or" or ", and" before
+     * another kind of clause ("..., or consent of instructor"), not before more course numbers.
+     */
+    const val CLAUSE_END_LOOKAHEAD = """;|\.(?:\s+[A-Z]|$)|,?\s+(?:or|and)\s+[a-z]|$"""
+    val CLAUSE_END = Regex(CLAUSE_END_LOOKAHEAD)
+    /** A course named some way the grammar can't read, such as `Economics 464` or `Soc 358`. */
+    val NAMED_COURSE = Regex("""\b[A-Z][A-Za-z&/]*\s+\d{3}\b""")
     val SPECIAL_OR_CREDIT = Regex("""(Not open to special students) or students with""", I)
     val SENTENCE_BREAK = Regex("""(?<!\.[A-Z])(?<!\bPh\.D)\.\s+(?=[A-Z])""")
   }

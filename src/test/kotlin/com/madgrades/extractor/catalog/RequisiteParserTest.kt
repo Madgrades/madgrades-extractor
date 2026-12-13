@@ -98,6 +98,7 @@ class RequisiteParserTest {
       `2026-27.2 COMP SCI/E C E 561` | `(MATH 320, 340, 341, 375, or M E/COMP SCI/E C E 532 or concur enroll) and (E C E 331, STAT/MATH 309, 431, STAT 311, 324, 424, MATH 531, or M E 424 prior to Fall 2026), grad/profsnl standing, or decl in Capstone Cert in Computer Sciences for Professionals` | `(((MATH 320~ OR MATH 340~ OR MATH 341~ OR MATH 375~ OR M E 532~) AND (E C E 331 OR MATH/STAT 309 OR MATH/STAT 431 OR STAT 311 OR STAT 324 OR STAT 424 OR MATH 531 OR M E 424[<Fall 2026])) OR STANDING:graduate/professional OR PROGRAM:Capstone Cert in Computer Sciences for Professionals)`
       `2026-27.2 MATH 535` | `(MATH 320, 340, 341, 345, or 375) and (STAT/MATH 309, 431, MATH 531, or STAT 311) and (MATH 322, 341, 375, 421, or 467, or COMP SCI 577), graduate/professional standing, or declared in Mathematics VISP (graduate or undergraduate)` | `(((MATH 320 OR MATH 340 OR MATH 341 OR MATH 345 OR MATH 375) AND (MATH/STAT 309 OR MATH/STAT 431 OR MATH 531 OR STAT 311) AND (MATH 322 OR MATH 341 OR MATH 375 OR MATH 421 OR MATH 467 OR COMP SCI 577)) OR STANDING:graduate/professional OR PROGRAM:Mathematics VISP (graduate|undergraduate))`
       `2026-27.2 DY SCI 378` | `(BIOCHEM 301, 501, BMOLCHEM 314, or concurrent enrollment) and (ZOOLOGY/BIOLOGY 101 and 102), ZOOLOGY/BIOLOGY/BOTANY 151, or (BIOCORE 382, 383, and 384), or graduate/professional standing` | `(((BIOCHEM 301~ OR BIOCHEM 501~ OR BMOLCHEM 314~) AND ((ZOOLOGY 101 AND ZOOLOGY 102) OR ZOOLOGY 151 OR (BIOCORE 382 AND BIOCORE 383 AND BIOCORE 384))) OR STANDING:graduate/professional)`
+      `2026-27.2 GENETICS 466` | `(ZOOLOGY/BIOLOGY/BOTANY 151 or BIOCORE 381 or BOTANY/BIOLOGY 130 or ZOOLOGY/BIOLOGY 101 and 102) and (CHEM 104 or CHEM 109 or CHEM 115). Not eligible to enroll if credit earned for GENETICS 467 or 468` | `((ZOOLOGY 151 OR BIOCORE 381 OR BOTANY 130 OR (ZOOLOGY 101 AND ZOOLOGY 102)) AND (CHEM 104 OR CHEM 109 OR CHEM 115))`
       `2025-26.1 ASIALANG 301` | `ASIALANG 202, 212, or 358 (or E ASIAN 202, 214 or 318 prior to Fall 2019) or placement into ASIALANG 301` | `(ASIALANG 202 OR ASIALANG 212 OR ASIALANG 358 OR E ASIAN 202[<Fall 2019] OR E ASIAN 214[<Fall 2019] OR E ASIAN 318[<Fall 2019] OR PLACEMENT:ASIALANG 301)`
       `2026-27.2 FW ECOL 590` | `Declared in Forest Science, junior standing, and FW ECOL 210 (or FW ECOL 658 prior to Fall 2026)` | `(PROGRAM:Forest Science AND STANDING:junior AND (FW ECOL 210 OR FW ECOL 658[<Fall 2026]))`
 """,
@@ -129,6 +130,46 @@ class RequisiteParserTest {
       .isEqualTo(
         "AUDIENCE:Not open to students with credit for an ECON course numbered 301 or greater"
       )
+  }
+
+  @Test
+  fun `a restriction naming a course the grammar can't read stays unread`() {
+    val parsed = parser.parse("Not open to students who have taken Economics 464.")
+    assertThat(parsed.status).isEqualTo(ParseStatus.UNPARSED)
+    assertThat(parsed.exclusions).isEmpty()
+  }
+
+  @Test
+  fun `restrictions after a semicolon apply to the whole requisite`() {
+    assertThat(r("Junior standing; not open to special students"))
+      .isEqualTo("(STANDING:junior AND AUDIENCE:not open to special students)")
+  }
+
+  @Test
+  fun `a restriction followed by an alternative keeps the alternative`() {
+    assertThat(r("Not open to students declared in Art BS, or consent of instructor"))
+      .doesNotContain("AND CONSENT")
+    val tree = r("ECON 101, no concurrent enrollment in ECON 102, or consent of instructor")
+    assertThat(tree).contains("CONSENT:instructor")
+    assertThat(tree).doesNotContain("or consent")
+  }
+
+  @Test
+  fun `not open to undergraduates is not read as open to them`() {
+    assertThat(r("Not open to undergraduates")).doesNotContain("AUDIENCE:open")
+  }
+
+  @Test
+  fun `credits of a course are not credits in a subject`() {
+    assertThat(r("3 credits of ECON 301")).doesNotContain("CREDITS")
+  }
+
+  @Test
+  fun `a pair of courses among alternatives is one alternative`() {
+    assertThat(r("(ZOOLOGY/BIOLOGY 101 and 102 or CHEM 103) and CHEM 104"))
+      .isEqualTo("(((ZOOLOGY 101 AND ZOOLOGY 102) OR CHEM 103) AND CHEM 104)")
+    assertThat(r("GERMAN 249 and 274 or 284"))
+      .isEqualTo("(GERMAN 249 AND (GERMAN 274 OR GERMAN 284))")
   }
 
   @Test
