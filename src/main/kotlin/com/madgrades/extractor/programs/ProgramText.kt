@@ -133,6 +133,15 @@ object ProgramText {
         if (cells[cell].isNotEmpty()) cells[cell].append(' ')
         cells[cell].append(word.text)
       }
+      // A long title's last word can run past the Credits header's edge, as "1899" in
+      // "...Experience
+      // Since 1899" does; one such word is the title's, not a paragraph.
+      val runOn = cells[2].toString()
+      if (prose && ' ' !in runOn && !CREDITS.matches(runOn)) {
+        cells[1].append(' ').append(runOn)
+        cells[2].clear()
+        prose = false
+      }
       if (prose) {
         header = null
         continue
@@ -145,6 +154,9 @@ object ProgramText {
     }
     return RawPrograms(toc, headings, tables)
   }
+
+  /** A credits cell's text, such as `3` or `1-6`. */
+  private val CREDITS = Regex("""^\d{1,2}(?:-\d{1,2})?$""")
 
   private data class Header(val title: Float, val credits: Float)
 }

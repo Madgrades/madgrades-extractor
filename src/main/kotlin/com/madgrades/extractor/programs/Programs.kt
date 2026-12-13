@@ -122,7 +122,7 @@ object ProgramParser {
   private val SPLIT_DIGIT = Regex("""^([A-Z])(\d) ?([a-z].*)$""")
 
   /** A code cell cut off before its number, like "SOC/" or "& INTER-AG/NUTR". */
-  private val CODE_START = Regex("""^(?:(?:&|or) )?[A-Z][A-Z&/\- ]*$""")
+  private val CODE_START = Regex("""^(?:(?:&|or|OR) )?[A-Z][A-Z&/\- ]*$""")
   private val RANGE =
     Regex(
       """($SUBJECT) courses? numbered (\d{3})(?:\s*[-–]\s*(\d{3})| (?:or|and) (?:above|higher))"""

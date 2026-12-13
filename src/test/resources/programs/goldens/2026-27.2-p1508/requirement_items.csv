@@ -9,6 +9,7 @@ program,group,item,alternative,courses,title,credits_min,credits_max,page,column
 1,4,1,1,L I S 461,Data and Algorithms: Ethics and Policy,3,4,1510,2
 1,4,1,2,E C E/I SY E 570,Ethics of Data for Engineers,,,1510,2
 1,4,1,3,L I S 462,Data and Algorithms: Ethics and Policy (Communications Intensive),,,1510,2
+1,4,1,4,PHILOS 244,Introductory Artificial Intelligence (AI) and Data Ethics,,,1510,2
 1,5,1,1,MATH 320,Linear Algebra and Differential Equations,,,1510,2
 1,5,2,1,MATH 340,Elementary Matrix and Linear Algebra,,,1510,2
 1,5,3,1,MATH 341,Linear Algebra,,,1510,2

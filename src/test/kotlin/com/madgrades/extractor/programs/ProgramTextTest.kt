@@ -1,0 +1,62 @@
+package com.madgrades.extractor.programs
+
+import com.google.common.truth.Truth.assertThat
+import com.madgrades.extractor.catalog.CatalogLine
+import com.madgrades.extractor.catalog.LineSource
+import com.madgrades.extractor.catalog.Word
+import org.junit.jupiter.api.Test
+
+class ProgramTextTest {
+  /** A line of words, each a (text, x) pair set 5 points a letter wide. */
+  private fun line(page: Int, vararg words: Pair<String, Float>) =
+    CatalogLine(
+      words.joinToString(" ") { it.first },
+      LineSource(page, 1),
+      words = words.map { (text, x) -> Word(text, x, x + text.length * 5f) },
+    )
+
+  private fun cells(lines: List<CatalogLine>) =
+    ProgramText.read(lines).tables.map { listOf(it.code, it.title, it.credits) }
+
+  @Test
+  fun `places a continued table's cells from the column's usual edge`() {
+    // Page 2 holds only rows indented 11 points, so its own leftmost line isn't the column's edge.
+    val lines =
+      listOf(
+        line(1, "Code" to 36f, "Title" to 120f, "Credits" to 540f),
+        line(1, "MATH" to 36f, "221" to 62f, "Calculus" to 120f, "5" to 545f),
+        line(2, "or" to 47f, "MATH" to 59f, "222" to 85f, "Calculus" to 131f, "4" to 556f),
+        line(3, "Prose" to 36f),
+      )
+    assertThat(cells(lines))
+      .containsExactly(
+        listOf("MATH 221", "Calculus", "5"),
+        listOf("or MATH 222", "Calculus", "4"),
+        listOf("Prose", "", ""),
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `keeps a title's last word that runs past the Credits header`() {
+    val lines =
+      listOf(
+        line(1, "Code" to 36f, "Title" to 120f, "Credits" to 540f),
+        line(
+          1,
+          "HISTORY" to 36f,
+          "345" to 76f,
+          "Experience" to 120f,
+          "Since" to 504f,
+          "1899" to 531f,
+        ),
+        line(1, "HISTORY" to 36f, "346" to 76f, "Later" to 120f, "3" to 545f),
+      )
+    assertThat(cells(lines))
+      .containsExactly(
+        listOf("HISTORY 345", "Experience Since 1899", ""),
+        listOf("HISTORY 346", "Later", "3"),
+      )
+      .inOrder()
+  }
+}
