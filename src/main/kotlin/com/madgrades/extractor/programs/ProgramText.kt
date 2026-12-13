@@ -55,6 +55,14 @@ object ProgramText {
       val key = line.source.page to line.source.column
       left[key] = minOf(left[key] ?: x, x)
     }
+    // CourseLeaf sets every page's columns at the same x, so a column's left edge is where most
+    // pages' leftmost lines in it start. A page with no line at the edge, only indented table rows,
+    // or with a stray cell left of it, would shift every cell of a table continued from the column
+    // before.
+    val margins =
+      left.entries.groupBy({ it.key.second }, { it.value }).mapValues { (_, edges) ->
+        edges.groupingBy { it }.eachCount().maxWith(compareBy({ it.value }, { -it.key })).key
+      }
     // The contents are the first run of pages mostly of dotted leaders; the index at the back is
     // another.
     val pages = lines.groupBy { it.source.page }
@@ -72,8 +80,8 @@ object ProgramText {
     for ((index, line) in lines.withIndex()) {
       val number = index + 1
       val source = line.source
-      val edge = left[source.page to source.column] ?: 0f
       if (source.page in tocPages) {
+        val edge = left[source.page to source.column] ?: 0f
         if (!line.heading) {
           val indent = ((line.words.firstOrNull()?.x ?: edge) - edge).toInt()
           toc += ProgramTocLine(source.page, indent, line.text)
@@ -85,6 +93,7 @@ object ProgramText {
         header = null
         continue
       }
+      val edge = margins[source.column] ?: 0f
       val words = line.words
       val texts = words.map { it.text }
       val columns =
@@ -124,6 +133,15 @@ object ProgramText {
         if (cells[cell].isNotEmpty()) cells[cell].append(' ')
         cells[cell].append(word.text)
       }
+      // A long title's last word can run past the Credits header's edge, as "1899" in
+      // "...Experience
+      // Since 1899" does; one such word is the title's, not a paragraph.
+      val runOn = cells[2].toString()
+      if (prose && ' ' !in runOn && !CREDITS.matches(runOn)) {
+        cells[1].append(' ').append(runOn)
+        cells[2].clear()
+        prose = false
+      }
       if (prose) {
         header = null
         continue
@@ -136,6 +154,9 @@ object ProgramText {
     }
     return RawPrograms(toc, headings, tables)
   }
+
+  /** A credits cell's text, such as `3` or `1-6`. */
+  private val CREDITS = Regex("""^\d{1,2}(?:-\d{1,2})?$""")
 
   private data class Header(val title: Float, val credits: Float)
 }
