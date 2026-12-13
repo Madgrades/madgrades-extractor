@@ -104,4 +104,65 @@ class ProgramParserTest {
       )
       .inOrder()
   }
+
+  @Test
+  fun `reads an alternative printed with a capital OR`() {
+    val programs =
+      parse(
+        "REQUIREMENTS FOR THE MAJOR" to
+          listOf(
+            row("ECON 301", "Intermediate Microeconomics", "4"),
+            row("OR ECON 311", "Intermediate Microeconomic Theory"),
+          )
+      )
+    assertThat(programs.items.map { Triple(it.item, it.alternative, it.courses) })
+      .containsExactly(Triple(1, 1, listOf("ECON 301")), Triple(1, 2, listOf("ECON 311")))
+      .inOrder()
+  }
+
+  @Test
+  fun `reads no course from a number that goes on past its cell`() {
+    val programs =
+      parse(
+        "REQUIREMENTS FOR THE MAJOR" to
+          listOf(
+            row("ECON 301", "Intermediate Microeconomics", "4"),
+            row("ART HIST 100", "-699 courses count toward the major"),
+            row("Earn a 3", ".000 GPA in the major"),
+          )
+      )
+    assertThat(programs.items.flatMap { it.courses }).containsExactly("ECON 301")
+  }
+
+  @Test
+  fun `moves a number's last digit set into the title back to the code`() {
+    val programs =
+      parse(
+        "REQUIREMENTS FOR THE MAJOR" to
+          listOf(row("COM ARTS 10", "I0ntroduction to Speech Composition", "3"))
+      )
+    assertThat(programs.items.map { it.courses to it.title })
+      .containsExactly(listOf("COM ARTS 100") to "Introduction to Speech Composition")
+  }
+
+  @Test
+  fun `reads a section tab and its heading as one section`() {
+    val programs =
+      ProgramParser.parse(
+        RawPrograms(
+          listOf(ProgramTocLine(1, 15, "Economics, BA ........ 10")),
+          listOf(
+            HeadingLine(1, 10, 1, "Economics, BA"),
+            HeadingLine(2, 10, 1, "REQUIREMENTS"),
+            HeadingLine(3, 10, 1, "REQUIREMENTS FOR THE MAJOR"),
+          ),
+          listOf(
+            row("ECON 301", "Intermediate Microeconomics", "4").copy(line = 4, table = 1, row = 1)
+          ),
+        )
+      )
+    // Headings on consecutive lines are one block, the program's name and its first section here.
+    assertThat(programs.groups.map { it.section })
+      .containsExactly("Economics, BA REQUIREMENTS FOR THE MAJOR")
+  }
 }

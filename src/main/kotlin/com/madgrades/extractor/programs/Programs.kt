@@ -105,7 +105,21 @@ object ProgramParser {
    * A course code cell, its number ending where its digits do: a row printed with no space before
    * the title, like "or COMP SCI 538Introduction to...", is still a course.
    */
-  private val COURSE = Regex("""^(?:(&|or) )?((?:$SUBJECT ?/ ?)*$SUBJECT \d{1,3})(?!\d) ?(.*)$""")
+  private val COURSE =
+    Regex("""^(?:(&|or|OR) )?((?:$SUBJECT ?/ ?)*$SUBJECT \d{1,3})(?!\d) ?(.*)$""")
+
+  /**
+   * Text after a code's number that shows the number goes on: "3.500 GPA" or "ART HIST 100-699"
+   * printed across the code and title cells is a sentence or a range, not a course.
+   */
+  private val NUMBER_GOES_ON = Regex("""^(?:[.\-–]\d|[.,;:)])""")
+
+  /**
+   * A title whose first letter is followed by a digit, such as "I0ntroduction to Speech
+   * Composition" after "COM ARTS 10": a number's last digit set so tight against the title that it
+   * reads after the title's first letter.
+   */
+  private val SPLIT_DIGIT = Regex("""^([A-Z])(\d) ?([a-z].*)$""")
 
   /** A code cell cut off before its number, like "SOC/" or "& INTER-AG/NUTR". */
   private val CODE_START = Regex("""^(?:(?:&|or) )?[A-Z][A-Z&/\- ]*$""")
@@ -249,17 +263,38 @@ object ProgramParser {
   private fun headingBlocks(raw: RawPrograms): List<Block> {
     val blocks = mutableListOf<Block>()
     var last = -1
+    var lastText = ""
     for (heading in raw.headings) {
       if (heading.line == last + 1 && blocks.isNotEmpty()) {
         val block = blocks.removeAt(blocks.size - 1)
-        blocks += block.copy(text = "${block.text} ${heading.text}")
+        // The Guide prints a section's tab and then its heading on consecutive lines, the same
+        // words or one starting the other: "REQUIREMENTS" over "REQUIREMENTS FOR THE
+        // CERTIFICATE", or "RESOURCES AND SCHOLARSHIPS" over a heading wrapped as "RESOURCES AND".
+        val text =
+          if (startsWithWords(heading.text, lastText))
+            block.text.removeSuffix(lastText) + heading.text
+          else "${block.text} ${heading.text}"
+        blocks += block.copy(text = text)
       } else {
         blocks += Block(heading.line, heading.page, heading.text)
       }
       last = heading.line
+      lastText = heading.text
     }
     return blocks
   }
+
+  /** [code] and [title] with a last digit [SPLIT_DIGIT] finds in the title moved to the code. */
+  private fun splitNumber(code: String, title: String): Pair<String, String> {
+    val split = SPLIT_DIGIT.matchEntire(title)
+    if (split == null || code.substringAfterLast(' ').length >= 3) return code to title
+    val (letter, digit, rest) = split.destructured
+    return "$code$digit" to "$letter$rest"
+  }
+
+  /** Whether [a] or [b] is the other's first words, or both are the same. */
+  private fun startsWithWords(a: String, b: String) =
+    a == b || a.startsWith("$b ") || b.startsWith("$a ")
 
   private fun key(text: String) = text.uppercase().filter { it.isLetterOrDigit() }
 
@@ -381,7 +416,10 @@ object ProgramParser {
           r.credits = Credits.parse(credits)
         continue
       }
-      val course = COURSE.matchEntire(code)
+      val course =
+        COURSE.matchEntire(code)?.takeUnless {
+          NUMBER_GOES_ON.containsMatchIn(it.groupValues[3].ifEmpty { title })
+        }
       if (
         course == null &&
           CODE_START.matches(code) &&
@@ -432,9 +470,12 @@ object ProgramParser {
           RequirementGroup(program, groupNumber, section, "", null, null, line.page, line.column)
         label = StringBuilder()
       }
-      val prefix = course.groupValues[1]
-      val courseCode = course.groupValues[2].replace(Regex(" ?/ ?"), "/")
-      val titleText = clean("${course.groupValues[3]} $title")
+      val prefix = course.groupValues[1].lowercase()
+      val (courseCode, titleText) =
+        splitNumber(
+          course.groupValues[2].replace(Regex(" ?/ ?"), "/"),
+          clean("${course.groupValues[3]} $title"),
+        )
       val r = row
       when {
         prefix == "&" && r != null -> {

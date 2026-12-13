@@ -110,8 +110,10 @@ object CatalogText {
   }
 
   /**
-   * Finds the x of the widest band in the middle half of the page that no glyph touches, as long as
-   * it is at least [MIN_COLUMN_GAP] wide. A page with one column has none.
+   * Finds the x of the band in the middle half of the page that no glyph touches, at least
+   * [MIN_COLUMN_GAP] wide, nearest the page's center, where a two-column page's gutter is. A wide
+   * table's cells can leave a wider gap inside a column than the gutter, and its credits can reach
+   * just past the center. A page with one column has none.
    */
   internal fun columnSplit(glyphs: List<Glyph>, pageWidth: Float): Float? {
     val width = pageWidth.toInt() + 1
@@ -123,19 +125,23 @@ object CatalogText {
     }
     val low = (pageWidth * 0.25f).toInt()
     val high = (pageWidth * 0.75f).toInt()
-    var best: IntRange? = null
+    val bands = mutableListOf<IntRange>()
     var start = -1
     for (x in low..high) {
       if (!covered[x] && start < 0) start = x
       if ((covered[x] || x == high) && start >= 0) {
         val end = if (covered[x]) x - 1 else x
-        if (best == null || end - start > best.last - best.first) best = start..end
+        if (end - start + 1 >= MIN_COLUMN_GAP) bands += start..end
         start = -1
       }
     }
+    val center = (pageWidth / 2).toInt()
+    val best =
+      bands.minWithOrNull(
+        compareBy({ maxOf(it.first - center, center - it.last, 0) }, { it.first - it.last })
+      )
     // Text must sit on both sides, or the band is just the right margin of a short page.
     return best
-      ?.takeIf { it.last - it.first + 1 >= MIN_COLUMN_GAP }
       ?.let { (it.first + it.last) / 2f }
       ?.takeIf { split -> glyphs.any { it.x > split } && glyphs.any { it.x + it.width < split } }
   }

@@ -55,6 +55,14 @@ object ProgramText {
       val key = line.source.page to line.source.column
       left[key] = minOf(left[key] ?: x, x)
     }
+    // CourseLeaf sets every page's columns at the same x, so a column's left edge is where most
+    // pages' leftmost lines in it start. A page with no line at the edge, only indented table rows,
+    // or with a stray cell left of it, would shift every cell of a table continued from the column
+    // before.
+    val margins =
+      left.entries.groupBy({ it.key.second }, { it.value }).mapValues { (_, edges) ->
+        edges.groupingBy { it }.eachCount().maxWith(compareBy({ it.value }, { -it.key })).key
+      }
     // The contents are the first run of pages mostly of dotted leaders; the index at the back is
     // another.
     val pages = lines.groupBy { it.source.page }
@@ -72,8 +80,8 @@ object ProgramText {
     for ((index, line) in lines.withIndex()) {
       val number = index + 1
       val source = line.source
-      val edge = left[source.page to source.column] ?: 0f
       if (source.page in tocPages) {
+        val edge = left[source.page to source.column] ?: 0f
         if (!line.heading) {
           val indent = ((line.words.firstOrNull()?.x ?: edge) - edge).toInt()
           toc += ProgramTocLine(source.page, indent, line.text)
@@ -85,6 +93,7 @@ object ProgramText {
         header = null
         continue
       }
+      val edge = margins[source.column] ?: 0f
       val words = line.words
       val texts = words.map { it.text }
       val columns =
