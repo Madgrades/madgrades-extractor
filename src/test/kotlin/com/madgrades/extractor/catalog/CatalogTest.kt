@@ -57,7 +57,8 @@ class CatalogTest {
     assertThat(Designations.parse("Grad 50% - Counts toward 50% graduate coursework").code).isNull()
     val honors = Designations.parse("Honors - Honors Optional (%)")
     assertThat(honors.code).isEqualTo("%")
-    assertThat(honors.sectionSpecific).isTrue()
+    // The catalog prints no "some sections" on Honors Optional, so none is read into it.
+    assertThat(honors.sectionSpecific).isFalse()
     assertThat(
         Designations.parse("Workplace - Workplace Experience in some sections").sectionSpecific
       )

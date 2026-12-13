@@ -3,7 +3,8 @@ package com.madgrades.extractor.catalog
 /**
  * One line of a course's designations, such as `Gen Ed - Quantitative Reasoning Part B`. [code] is
  * a short code for the ones students filter on (`QR-B`, `COMM-A`, `H`), and [sectionSpecific] marks
- * designations the catalog says apply only to some sections, such as Honors Optional.
+ * designations whose text says they apply only to some sections. Honors Optional isn't one: the
+ * catalog prints no such limit on it (MATH 567, page 2342 of the 2026-27 edition).
  */
 data class Designation(
   val category: String,
@@ -28,8 +29,7 @@ object Designations {
     return Designation(category, value, code(category, value), sectionSpecific(line))
   }
 
-  private fun sectionSpecific(line: String): Boolean =
-    line.contains("Honors Optional") || SOME_SECTIONS.containsMatchIn(line)
+  private fun sectionSpecific(line: String): Boolean = SOME_SECTIONS.containsMatchIn(line)
 
   private fun code(category: String, value: String): String? =
     when (category) {
