@@ -1,5 +1,5 @@
 code,text,status,tree,exclusions
-B M I/POP HLTH 551,Declared in the Population Health or Epidemiology graduate program; not open to students who have taken STAT/B M I 511 or STAT/B M I 541,partial,"{""type"":""or"",""args"":[{""type"":""program"",""verb"":""declared in"",""names"":[""Population Health"",""Epidemiology graduate program""],""ids"":[""program:population-health"",""program:epidemiology-graduate-program""]},{""type"":""unparsed"",""text"":""not open to students who have taken STAT/B M I 511"",""mentions"":[""STAT 511""]},{""type"":""course"",""code"":""STAT 541"",""printed"":""STAT/B M I 541""}]}",[]
+B M I/POP HLTH 551,Declared in the Population Health or Epidemiology graduate program; not open to students who have taken STAT/B M I 511 or STAT/B M I 541,full,"{""type"":""program"",""verb"":""declared in"",""names"":[""Population Health"",""Epidemiology graduate program""],""ids"":[""program:population-health"",""program:epidemiology-graduate-program""]}","[""STAT 511"",""STAT 541""]"
 B M I/POP HLTH 552,None,none,"{""type"":""none""}",[]
 HIST SCI/MED HIST/POP HLTH 553,Junior standing,full,"{""type"":""standing"",""levels"":[""junior""],""only"":false,""ids"":[""standing:junior""]}",[]
 ENVIR ST/POP HLTH 560,Junior standing,full,"{""type"":""standing"",""levels"":[""junior""],""only"":false,""ids"":[""standing:junior""]}",[]
