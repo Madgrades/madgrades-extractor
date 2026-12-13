@@ -6,7 +6,7 @@ GEOG/URB R PL 305,Ethnic St,Counts toward Ethnic Studies requirement,ETHNIC,fals
 GEOG/URB R PL 305,Breadth,Social Science,S,false
 GEOG/URB R PL 305,Level,Intermediate,Intermediate,false
 GEOG/URB R PL 305,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
-GEOG/URB R PL 305,Honors,Honors Optional (%),%,true
+GEOG/URB R PL 305,Honors,Honors Optional (%),%,false
 A A E/ECON/REAL EST/URB R PL 306,Breadth,Social Science,S,false
 A A E/ECON/REAL EST/URB R PL 306,Level,Intermediate,Intermediate,false
 A A E/ECON/REAL EST/URB R PL 306,L&S Credit,Counts as Liberal Arts and Science credit in L&S,,false
