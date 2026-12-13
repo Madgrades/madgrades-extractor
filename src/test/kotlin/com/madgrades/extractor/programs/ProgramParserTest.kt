@@ -27,6 +27,52 @@ class ProgramParserTest {
     TableLine(0, 0, 0, 10, 1, code, title, credits)
 
   @Test
+  fun `reads a credits cell beside a label over many courses as credits from them`() {
+    val programs =
+      parse(
+        "REQUIREMENTS FOR THE MAJOR" to
+          listOf(
+            row("Electives", "", "6"),
+            row("ECON 330", "Money and Banking"),
+            row("ECON 355", "Agricultural Economics"),
+            row("ECON 360", "Labor Economics"),
+            row("ECON 370", "Public Finance"),
+            row("Required Courses", "", "8"),
+            row("ECON 301", "Intermediate Microeconomics"),
+            row("ECON 302", "Intermediate Macroeconomics"),
+            row("Option B:", "", "3"),
+            row("ECON 410", "Econometrics"),
+            row("ECON 460", "Economic Forecasting"),
+          )
+      )
+    assertThat(programs.groups.map { it.label to it.rule })
+      .containsExactly(
+        "Electives" to GroupRule.Credits(6),
+        // Two courses for eight credits could both be needed.
+        "Required Courses" to null,
+        "Option B:" to null,
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `reads one course row under a required heading as required`() {
+    val programs =
+      parse(
+        "REQUIREMENTS FOR THE MAJOR" to
+          listOf(
+            row("Required Course:"),
+            row("ECON 400", "Capstone Seminar", "3"),
+            row("Piano"),
+            row("MUSPERF 101", "Piano Lessons", "2"),
+          )
+      )
+    assertThat(programs.groups.map { it.label to it.rule })
+      .containsExactly("Required Course:" to GroupRule.All, "Piano" to null)
+      .inOrder()
+  }
+
+  @Test
   fun `leaves out advice, honors and college-wide tables`() {
     val programs =
       parse(
