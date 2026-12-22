@@ -4,7 +4,6 @@ import java.io.IOException
 import java.util.concurrent.Callable
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.text.PDFTextStripper
-import technology.tabula.ObjectExtractor
 import technology.tabula.Page
 import technology.tabula.Table
 import technology.tabula.extractors.BasicExtractionAlgorithm
@@ -38,30 +37,27 @@ class PageExtractorWorker(
     var rawText = ""
 
     PDDocument.load(pdfBytes).use { threadDoc ->
-      ObjectExtractor(threadDoc).use { extractor ->
+      // We use a custom stripper here because in the DIR reports from terms 1066 to
+      // 1104, there is overlapping text that PDFBox fails to separate. Note that, per
+      // the design of the ExtractedPdfPage returned by this method, this custom
+      // stripper can only possibly affect the PDF page -> text conversion, not
+      // Tabula's row and column based algorithm. Because the page's raw text is only
+      // used for determining page-wide information at the point of writing this, only
+      // the page-wide information in the final output could possibly be affected by
+      // this custom stripper.
+      val stripper: PDFTextStripper = PositionBasedTextStripper()
 
-        // We use a custom stripper here because in the DIR reports from terms 1066 to
-        // 1104, there is overlapping text that PDFBox fails to separate. Note that, per
-        // the design of the ExtractedPdfPage returned by this method, this custom
-        // stripper can only possibly affect the PDF page -> text conversion, not
-        // Tabula's row and column based algorithm. Because the page's raw text is only
-        // used for determining page-wide information at the point of writing this, only
-        // the page-wide information in the final output could possibly be affected by
-        // this custom stripper.
-        val stripper: PDFTextStripper = PositionBasedTextStripper()
+      stripper.startPage = pageNumber
+      stripper.endPage = pageNumber
+      stripper.sortByPosition = true
+      rawText = stripper.getText(threadDoc)
 
-        stripper.startPage = pageNumber
-        stripper.endPage = pageNumber
-        stripper.sortByPosition = true
-        rawText = stripper.getText(threadDoc)
+      val tabulaPage: Page = ReplacementCharTextStripper.extractPage(threadDoc, pageNumber)
+      val algorithm = BasicExtractionAlgorithm()
+      val tables: List<Table>? = algorithm.extract(tabulaPage, columns)
 
-        val tabulaPage: Page = extractor.extract(pageNumber) // TODO: � characters are lost here
-        val algorithm = BasicExtractionAlgorithm()
-        val tables: List<Table>? = algorithm.extract(tabulaPage, columns)
-
-        if (tables != null && !tables.isEmpty()) {
-          tabularData.addAll(cellTexts(tables[0]))
-        }
+      if (tables != null && !tables.isEmpty()) {
+        tabularData.addAll(cellTexts(tables[0]))
       }
     }
     return ExtractedPdfPage(tabularData, rawText)

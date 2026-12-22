@@ -5,9 +5,10 @@ import kotlin.math.max
 
 /**
  * Checks a term's clean grade rows for the mistakes that have slipped through before: a section of
- * 5 or fewer grades left unredacted, and printed GPAs that disagree with the grades beside them
- * more often than rounding explains. Each problem fails the clean run, so a bad report or a misread
- * layout stops before its CSVs are committed.
+ * 5 or fewer grades left unredacted, printed GPAs that disagree with the grades beside them more
+ * often than rounding explains, and course names that still contain broken glyphs (U+FFFD or `¿`)
+ * after corrections. Each problem fails the clean run, so a bad report or a misread layout stops
+ * before its CSVs are committed.
  */
 object GradeChecks {
   /** The largest section the registrar redacts. */
@@ -31,7 +32,17 @@ object GradeChecks {
 
   /** Problems with one term's clean grade rows, as messages for the run's errors. */
   fun check(term: Int, rows: List<Map<String, String>>): List<String> =
-    listOfNotNull(unredacted(term, rows), gpaMismatches(term, rows))
+    listOfNotNull(unredacted(term, rows), gpaMismatches(term, rows), brokenCourseNames(term, rows))
+
+  private fun brokenCourseNames(term: Int, rows: List<Map<String, String>>): String? {
+    val broken = rows.filter { row ->
+      val name = row["course_name"] ?: ""
+      '\uFFFD' in name || '¿' in name
+    }
+    if (broken.isEmpty()) return null
+    return "$term: ${broken.size} sections have broken characters (U+FFFD/¿) in course_name, " +
+      "e.g. ${broken.take(EXAMPLES).joinToString { "${it.getValue("source")} (${it["course_name"]})" }}"
+  }
 
   private fun unredacted(term: Int, rows: List<Map<String, String>>): String? {
     val leaked = rows.filter {
