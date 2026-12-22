@@ -94,4 +94,28 @@ class GradeChecksTest {
   fun `too few sections aren't rated`() {
     assertThat(GradeChecks.check(1224, List(10) { row(10, "4.000", a = 9, d = 1) })).isEmpty()
   }
+
+  @Test
+  fun `fails when a course name still contains U+FFFD or inverted question mark`() {
+    val rows =
+      listOf(
+        row(10, "4.000", a = 10, line = 2) + ("course_name" to "Normal Title"),
+        row(10, "4.000", a = 10, line = 5) + ("course_name" to "Culture et soci\uFFFDt\uFFFDs"),
+        row(10, "4.000", a = 10, line = 9) + ("course_name" to "Cin¿ma"),
+      )
+
+    val problems = GradeChecks.check(1204, rows)
+
+    assertThat(problems).hasSize(1)
+    assertThat(problems.single()).contains("2 sections")
+    assertThat(problems.single()).contains("1224-PDGR.csv:5")
+    assertThat(problems.single()).contains("1224-PDGR.csv:9")
+  }
+
+  @Test
+  fun `clean course names pass`() {
+    val rows = listOf(row(10, "4.000", a = 10) + ("course_name" to "Culture et sociétés"))
+
+    assertThat(GradeChecks.check(1204, rows)).isEmpty()
+  }
 }
