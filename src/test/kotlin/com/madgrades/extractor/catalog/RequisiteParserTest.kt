@@ -5,6 +5,7 @@ import com.google.common.truth.Truth.assertWithMessage
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import org.junit.jupiter.params.provider.ValueSource
 
 /** The requisite grammar, on phrasings written the way UW's catalog writes them. */
 class RequisiteParserTest {
@@ -57,12 +58,24 @@ class RequisiteParserTest {
       `PHYSICS 201, 207, or (PHYSICS 103 and MATH 217 or 221)` | `(PHYSICS 201 OR PHYSICS 207 OR (PHYSICS 103 AND (MATH 217 OR MATH 221)))`
       `Junior standing or 3 Credits in PHILOS` | `(STANDING:junior OR CREDITS:3 PHILOS)`
       `MATH 234 or concurrent enrollment` | `MATH 234~`
-      `MATH 221, or concurrent enrollment in MATH 221` | `(MATH 221 OR CONC[MATH 221])`
+      `MATH 221, or concurrent enrollment in MATH 221` | `MATH 221~`
       `MATH 221 or 275 or concurrent enrollment. Concurrent enrollment in PHYSICS 249` | `((MATH 221~ OR MATH 275~) AND CONC[PHYSICS 249])`
       `A grade of BC or better in MATH 221` | `MATH 221[>=BC]`
       `Satisfied Communications A, grade of C in PSYCH 202, and grade of C in (PSYCH 210, STAT 324, STAT 340, or STAT 371)` | `(GENED:COMM-A AND PSYCH 202[>=C] AND (PSYCH 210[>=C] OR STAT 324[>=C] OR STAT 340[>=C] OR STAT 371[>=C]))`
       `Junior standing, grade of C in ANATPHY 335 and grade of C in NUTR SCI 332` | `(STANDING:junior AND ANATPHY 335[>=C] AND NUTR SCI 332[>=C])`
       `Grad/prof standing` | `STANDING:graduate/professional`
+      `E C E 320 and 340, graduate/professional standing, or member of Engineering Guest Students` | `((E C E 320 AND E C E 340) OR STANDING:graduate/professional OR PROGRAM:Engineering Guest Students)`
+      `Junior standing and (MATH 217 or 221), graduate/professional standing, or declared in Statistics VISP` | `((STANDING:junior AND (MATH 217 OR MATH 221)) OR STANDING:graduate/professional OR PROGRAM:Statistics VISP)`
+      `(CHEM 101 and 102, PHYSICS 151, or STAT 381), or graduate standing` | `((CHEM 101 AND CHEM 102) OR PHYSICS 151 OR STAT 381 OR STANDING:graduate)`
+      `CHEM 302, 702, declared in Accounting MSB, or the Business Exchange program` | `(CHEM 302 OR CHEM 702 OR PROGRAM:Accounting MSB|the Business Exchange program)`
+      `CHEM 561, (ECON 301 or concurrent enrollment), or (STAT 501 or concurrent enrollment)` | `(CHEM 561 OR ECON 301~ OR STAT 501~)`
+      `MATH 103, 104, or concurrent enrollment in MATH 103 or 104` | `(MATH 103~ OR MATH 104~)`
+      `Concurrent enrollment in MATH 221, 222, or 234` | `CONC[(MATH 221 OR MATH 222 OR MATH 234)]`
+      `(MATH 222 or concurrent enrollment in MATH 222) and MATH 234 or concurrent enrollment in MATH 234` | `(MATH 222~ AND MATH 234~)`
+      `CHEM 334 or concurrent enrollment (or ECON 334 prior to Fall 2025)` | `(CHEM 334~ OR ECON 334[<Fall 2025])`
+      `CHEM 601, 605 (or ECON 605 prior to Fall 2026), 811, and STAT 340` | `(CHEM 601 AND (CHEM 605 OR ECON 605[<Fall 2026]) AND CHEM 811 AND STAT 340)`
+      `CHEM 102 or 356 (ECON 102 or 312 prior to Fall 2019)` | `(CHEM 102 OR CHEM 356 OR ECON 102[<Fall 2019] OR ECON 312[<Fall 2019])`
+      `MATH 101 or placement into MATH 112; MATH 118 does not fulfill the prerequisite` | `(MATH 101 OR PLACEMENT:MATH 112)`
       `MATH 221 taken prior to Fall 2024 or MATH 222` | `(MATH 221[<Fall 2024] OR MATH 222)`
 """,
   )
@@ -96,7 +109,7 @@ class RequisiteParserTest {
       `2026-27.2 THEATRE 570` | `THEATRE 270 and THEATRE 370 (or concurrent enrollment in THEATRE 370) or graduate/professional standing` | `((THEATRE 270 AND THEATRE 370~) OR STANDING:graduate/professional)`
       `2026-27.2 CNSR SCI 390` | `Completion of CNSR SCI 275 OR CNSR SCI 111 OR CNSR SCI 321` | `(CNSR SCI 275 OR CNSR SCI 111 OR CNSR SCI 321)`
       `2026-27.2 COMP SCI/E C E 561` | `(MATH 320, 340, 341, 375, or M E/COMP SCI/E C E 532 or concur enroll) and (E C E 331, STAT/MATH 309, 431, STAT 311, 324, 424, MATH 531, or M E 424 prior to Fall 2026), grad/profsnl standing, or decl in Capstone Cert in Computer Sciences for Professionals` | `(((MATH 320~ OR MATH 340~ OR MATH 341~ OR MATH 375~ OR M E 532~) AND (E C E 331 OR MATH/STAT 309 OR MATH/STAT 431 OR STAT 311 OR STAT 324 OR STAT 424 OR MATH 531 OR M E 424[<Fall 2026])) OR STANDING:graduate/professional OR PROGRAM:Capstone Cert in Computer Sciences for Professionals)`
-      `2026-27.2 MATH 535` | `(MATH 320, 340, 341, 345, or 375) and (STAT/MATH 309, 431, MATH 531, or STAT 311) and (MATH 322, 341, 375, 421, or 467, or COMP SCI 577), graduate/professional standing, or declared in Mathematics VISP (graduate or undergraduate)` | `(((MATH 320 OR MATH 340 OR MATH 341 OR MATH 345 OR MATH 375) AND (MATH/STAT 309 OR MATH/STAT 431 OR MATH 531 OR STAT 311) AND (MATH 322 OR MATH 341 OR MATH 375 OR MATH 421 OR MATH 467 OR COMP SCI 577)) OR STANDING:graduate/professional OR PROGRAM:Mathematics VISP (graduate|undergraduate))`
+      `2026-27.2 MATH 535` | `(MATH 320, 340, 341, 345, or 375) and (STAT/MATH 309, 431, MATH 531, or STAT 311) and (MATH 322, 341, 375, 421, or 467, or COMP SCI 577), graduate/professional standing, or declared in Mathematics VISP (graduate or undergraduate)` | `(((MATH 320 OR MATH 340 OR MATH 341 OR MATH 345 OR MATH 375) AND (MATH/STAT 309 OR MATH/STAT 431 OR MATH 531 OR STAT 311) AND (MATH 322 OR MATH 341 OR MATH 375 OR MATH 421 OR MATH 467 OR COMP SCI 577)) OR STANDING:graduate/professional OR PROGRAM:Mathematics VISP (graduate or undergraduate))`
       `2026-27.2 DY SCI 378` | `(BIOCHEM 301, 501, BMOLCHEM 314, or concurrent enrollment) and (ZOOLOGY/BIOLOGY 101 and 102), ZOOLOGY/BIOLOGY/BOTANY 151, or (BIOCORE 382, 383, and 384), or graduate/professional standing` | `(((BIOCHEM 301~ OR BIOCHEM 501~ OR BMOLCHEM 314~) AND ((ZOOLOGY 101 AND ZOOLOGY 102) OR ZOOLOGY 151 OR (BIOCORE 382 AND BIOCORE 383 AND BIOCORE 384))) OR STANDING:graduate/professional)`
       `2026-27.2 GENETICS 466` | `(ZOOLOGY/BIOLOGY/BOTANY 151 or BIOCORE 381 or BOTANY/BIOLOGY 130 or ZOOLOGY/BIOLOGY 101 and 102) and (CHEM 104 or CHEM 109 or CHEM 115). Not eligible to enroll if credit earned for GENETICS 467 or 468` | `((ZOOLOGY 151 OR BIOCORE 381 OR BOTANY 130 OR (ZOOLOGY 101 AND ZOOLOGY 102)) AND (CHEM 104 OR CHEM 109 OR CHEM 115))`
       `2025-26.1 ASIALANG 301` | `ASIALANG 202, 212, or 358 (or E ASIAN 202, 214 or 318 prior to Fall 2019) or placement into ASIALANG 301` | `(ASIALANG 202 OR ASIALANG 212 OR ASIALANG 358 OR E ASIAN 202[<Fall 2019] OR E ASIAN 214[<Fall 2019] OR E ASIAN 318[<Fall 2019] OR PLACEMENT:ASIALANG 301)`
@@ -166,8 +179,8 @@ class RequisiteParserTest {
 
   @Test
   fun `a pair of courses among alternatives is one alternative`() {
-    assertThat(r("(ZOOLOGY/BIOLOGY 101 and 102 or CHEM 103) and CHEM 104"))
-      .isEqualTo("(((ZOOLOGY 101 AND ZOOLOGY 102) OR CHEM 103) AND CHEM 104)")
+    assertThat(r("(CHEM 103, or ZOOLOGY/BIOLOGY 101 and 102) and CHEM 104"))
+      .isEqualTo("((CHEM 103 OR (ZOOLOGY 101 AND ZOOLOGY 102)) AND CHEM 104)")
     assertThat(r("GERMAN 249 and 274 or 284"))
       .isEqualTo("(GERMAN 249 AND (GERMAN 274 OR GERMAN 284))")
   }
@@ -198,9 +211,107 @@ class RequisiteParserTest {
   }
 
   @Test
-  fun `a group's old numbers after a connective keep the term on the last`() {
-    assertThat(r("E C E 203 and (COMP SCI 400 or 367 prior to Fall 2018)"))
-      .isEqualTo("(E C E 203 AND (COMP SCI 400 OR COMP SCI 367[<Fall 2018]))")
+  fun `a term after several subjects' courses is the last one's`() {
+    assertThat(r("ECON 101, 111, A A E 101, or 215 prior to Fall 2024"))
+      .isEqualTo("(ECON 101 OR ECON 111 OR A A E 101 OR A A E 215[<Fall 2024])")
+  }
+
+  /** Readers disagree about these, so the page shows the Guide's own words. */
+  @ParameterizedTest
+  @ValueSource(
+    strings =
+      [
+        "E C E 203 and (COMP SCI 400 or 367 prior to Fall 2018)",
+        "MATH 211 and (ECON 101 and 102) or ECON 111",
+        "CHEM 101 or PHYSICS 151 and PHYSICS 152",
+        "MATH 112 and 113, 114, or 171",
+        "MATH 211, 217 and 221 or CHEM 103",
+        "CHEM 311, 324 or concurrent enrollment, graduate standing, or MATH 222",
+        "Graduate standing or junior standing and satisfied Quantitative Reasoning (QR) B",
+        "Satisfied Quantitative Reasoning (QR) A and CHEM 450, 455, or graduate standing",
+        "CHEM 311, (MATH 217 or 221), or graduate standing",
+        "MATH 204 or placement into MATH 249, 258, or 262",
+        "MATH 204 or placement into MATH 226 or MATH 311",
+        "Declared in Mechanical Engineering with senior standing, or CHEM 331",
+        "Senior standing; MATH 221",
+        "MATH 202; CHEM 310 or 363; or consent of instructor",
+        "ECON 303 or equivalent, MATH 211 or equivalent",
+        "Grade of C in CHEM 335 and MATH 332",
+        "MATH 234, (222 and COMP SCI 240), (222 and 320), or (222 and 340)",
+        "Junior standing and ECON 310, or (CHEM 300)",
+        "CHEM 103, MATH 221, or concurrent enrollment in MATH 221, and graduate standing",
+        "CHEM 103 and MATH 221, 222, or concurrent enrollment",
+        "CHEM 103 and MATH 221, 222, or concurrent enrollment in MATH 222",
+        "PHYSICS 201, CHEM 103 and 104, or MATH 221",
+        "Concurrent enrollment in MATH 221 and CHEM 103",
+        "Grade of C or better in MATH 221, 222, and 234",
+        "MATH 221 or 222, graduate standing",
+        "PHYSICS 201, 207 or 247 and MATH 222",
+        "MATH 221; junior standing; and declared in Statistics BS",
+        "Placement into MATH 221 or concurrent enrollment",
+        "Declared in Kinesiology, and KINES 314 or graduate/professional standing",
+        "MATH 211 and (ECON 101 and 102) or ECON 111. Not open to graduate students",
+        "Declared in Forest Science major with junior or senior standing",
+        "MATH 319 or 320, ZOOLOGY 470 or 570, or graduate standing",
+        "MATH 221, CHEM 103, and PHYSICS 201 or PHYSICS 207",
+        "MATH 221 and 222 or 275 and 276",
+        "MATH 221 or MATH 222, CHEM 103, and PHYSICS 201",
+        "Grade of C or better in MATH 221, or 222",
+        "(PHYSICS 201 and 202) or concurrent enrollment",
+      ]
+  )
+  fun `a grouping printed ambiguously isn't guessed`(text: String) {
+    val parsed = parser.parse(text)
+    assertThat(parsed.status).isEqualTo(ParseStatus.UNPARSED)
+    assertThat(parsed.tree).isEqualTo(Requisite.Unparsed(text, parser.mentions(text)))
+  }
+
+  @Test
+  fun `a term on one course bars credit for the others`() {
+    val parsed =
+      parser.parse(
+        "MATH 340. Not open to students with credit for CHEM 357 (or CHEM 657 prior to Fall 2026)."
+      )
+    assertThat(parsed.exclusions).containsExactly("CHEM 357")
+    assertThat(parsed.tree!!.render())
+      .contains("credit for CHEM 357 (or CHEM 657 prior to Fall 2026)")
+  }
+
+  @Test
+  fun `a sentence starting with or goes on with the one before`() {
+    assertThat(r("MATH 234. Or consent of instructor"))
+      .isEqualTo("(MATH 234 OR CONSENT:instructor)")
+  }
+
+  @Test
+  fun `commas and parentheses inside a program's name don't split it`() {
+    fun names(text: String) = (parser.parse(text).tree as Requisite.Program).names
+    assertThat(names("Declared in Arabic, Persian, and Turkish Language Institute"))
+      .containsExactly("Arabic, Persian, and Turkish Language Institute")
+    assertThat(names("Declared in Mathematics VISP (undergraduate or graduate)"))
+      .containsExactly("Mathematics VISP (undergraduate or graduate)")
+    assertThat(names("Declared in Music: Performance MM, DMA, or Music: Education MM"))
+      .containsExactly("Music: Performance MM, DMA", "Music: Education MM")
+    assertThat(names("Declared in the Professional or Personal Enrichment Program"))
+      .containsExactly("Professional or Personal Enrichment Program")
+  }
+
+  @Test
+  fun `a bare number after a cross-listed course is found under any of its subjects`() {
+    assertThat(r("E C E/COMP SCI 252 or 354"))
+      .isEqualTo("(COMP SCI/E C E 252 OR COMP SCI/E C E 354)")
+    assertThat(r("CHEM/STAT 200 or 431")).contains("MATH/STAT 431")
+  }
+
+  @Test
+  fun `credit barred only from before a term is kept as printed`() {
+    val parsed =
+      parser.parse("MATH 340. Not open to students with credit for CHEM 739 prior to Fall 2024")
+    assertThat(parsed.exclusions).isEmpty()
+    assertThat(parsed.tree!!.render())
+      .isEqualTo(
+        "(MATH 340 AND AUDIENCE:Not open to students with credit for CHEM 739 prior to Fall 2024)"
+      )
   }
 
   @Test
@@ -240,7 +351,7 @@ class RequisiteParserTest {
   @Test
   fun `prior completion wins over concurrent for the same course`() {
     assertThat(parser.parse("MATH 221, or concurrent enrollment in MATH 221").tree!!.edges())
-      .containsExactly("MATH 221", EdgeKind.ONE_OF)
+      .containsExactly("MATH 221", EdgeKind.REQUIRED)
   }
 
   @Test
