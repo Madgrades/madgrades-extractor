@@ -205,14 +205,14 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
           }
           tree
         }
+    val sentences = trees + restrictions
+    val tree =
+      normalize(if (sentences.size == 1) sentences.single() else combine(Op.AND, sentences))
     if (doubtful) {
       val printed = raw.replace(WHITESPACE, " ").trim()
       val whole = Requisite.Unparsed(printed, mentions(text))
       return ParsedRequisite(whole, exclusions, ParseStatus.UNPARSED, listOf(printed))
     }
-    val sentences = trees + restrictions
-    val tree =
-      normalize(if (sentences.size == 1) sentences.single() else combine(Op.AND, sentences))
     val unparsed = tree.walk().filterIsInstance<Requisite.Unparsed>().map { it.text }.toList()
     val parsedAny =
       tree.walk().any {
@@ -1267,6 +1267,8 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
       is Requisite.All -> Requisite.All(node.args.map { markConcurrentOk(it) })
       is Requisite.AnyOf -> Requisite.AnyOf(node.args.map { markConcurrentOk(it) })
       is Requisite.Concurrent -> Requisite.Concurrent(node.args.map { markConcurrentOk(it) })
+      // "Satisfied Communications A or concurrent enrollment" has no course to mark.
+      is Requisite.GenEd -> node.also { doubtful = true }
       else -> node
     }
 

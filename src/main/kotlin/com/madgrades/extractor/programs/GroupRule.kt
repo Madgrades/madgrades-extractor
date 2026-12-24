@@ -77,7 +77,8 @@ sealed interface GroupRule {
 
     /**
      * "Complete all of the following:", "Complete the following courses:", "Data Modeling: complete
-     * both", "Other Required Foundation Courses".
+     * both", "Other Required Foundation Courses", "Required Studio Courses - Graphic Design
+     * Option", "Complete these lecture courses:".
      */
     private val ALL =
       Regex(
@@ -85,7 +86,10 @@ sealed interface GroupRule {
           "\\b$VERB\\s+the following(?!\\s+(?:options|sequences|requirements))\\b|" +
           "\\b$VERB\\s+(?:both|all)\\s*(?:courses?\\s*)?(?:[:.)]|$)|" +
           "\\b$VERB\\s+all\\s+$WORD\\b|" +
-          "^(?:[a-z]+\\s+){0,3}required\\s+(?:(?!elective)[a-z]+\\s+){0,3}courses?\\s*:?$|" +
+          "^(?:(?!(?:in|of|for|from)\\b)[a-z]+\\s+){0,5}required\\s+" +
+          "(?:(?!elective)[a-z]+\\s+){0,3}courses?" +
+          "(?:\\s+-\\s+(?!.*\\b(?:$VERB|an?|any|or|$WORD)\\b)[a-z ]+\\s+option)?\\s*:?$|" +
+          "\\b(?:complete|take)\\s+these(?:\\s+(?!elective)[a-z]+)?\\s+courses:$|" +
           "^complete sequence:$"
       )
 
@@ -109,6 +113,7 @@ sealed interface GroupRule {
           "\\(\\s*(?:$VERB\\s+(?:only\\s+)?$NUMBER|$NUMBER\\s+(?:courses?|of the following))" +
             "(?:\\s+(?:required|from the following|of the following))?\\s*[,)]"
         ),
+        Regex("\\(\\s*$NUMBER\\s+required\\s*\\)"),
         Regex("\\b$NUMBER\\s+courses?\\s+(?:is|are)\\s+required\\b"),
         Regex("[—–-]\\s*$NUMBER\\s+courses?\\b"),
         Regex("^$NUMBER\\s+courses?\\s+(?:required|from)\\b"),
@@ -123,6 +128,27 @@ sealed interface GroupRule {
      */
     private val EITHER =
       Regex("\\bcomplete\\s+either(?:\\s+(?:course|of the following))?\\s*(?:[:.)]|$)")
+
+    /** "An economics course must be taken ... and selected from the following list:". */
+    private val ONE_LISTED =
+      Regex(
+        "^an? (?:(?!(?:and|or|of|$WORD)\\b)[a-z]+ ){1,3}course must be taken " +
+          "(?:as part of the [a-z ]+ electives(?: requirement)? and selected )?" +
+          "from the following list:$"
+      )
+
+    /**
+     * A name with the whole of its rule in brackets after it: "Engr Comm 1 (choose one)", "Part 2
+     * (1 course)", "300-level ART HIST (three required)". A number in the name counts nothing.
+     */
+    private val NAMED =
+      Regex(
+        "^([^():.,;]{3,50}) " +
+          "\\((?:$VERB $NUMBER(?: courses?| of the following)?|$NUMBER (?:courses?|required|courses? required))\\):?$"
+      )
+
+    /** "Capstone Course (required)", which asks for its course when it has only one. */
+    private val REQUIRED_ONE = Regex("^(?!.*(?:elective|option))[^():.,;]{3,50} \\(required\\):?$")
 
     /** "You may take only one Shakespeare course": a cap, not a number asked for. */
     private val MAY = Regex("\\bmay\\s+(?:only\\s+)?$VERB\\b")
@@ -145,6 +171,7 @@ sealed interface GroupRule {
           "with a grade of [a-d]{1,2}",
           "(?:for|and|at|with)(?: a)?(?: total of| minimum of| at least)? $NUMBER credits?(?: total)?",
           "from at least $WORD subjects",
+          "of the following $WORD(?= courses?\\s*[:.)]*$)",
           "(?:at|in|of) the \\d00",
           "after completing [a-z ]*\\d{3} and [a-z ]*\\d{3},",
           "by placement or by completing the course",
@@ -191,6 +218,20 @@ sealed interface GroupRule {
           "\\b(?:additional|other|more) courses? (?:from|may|can|are|will)\\b|^or (?:an?|any|other)"
       )
 
+    /** "Select two additional courses from the following" adds to the lists above, not to this. */
+    private val MORE_LISTED =
+      Regex("\\b$VERB (?:at least )?$WORD additional courses? from the following\\b")
+
+    private val ONE_FROM_EACH =
+      Regex(
+        "^(?:$VERB |$NUMBER credits and |of the $NUMBER required [a-z ]+ courses, )?" +
+          "(?:at least )?(?:one|1) course from each " +
+          "(?:of the following )?(?:areas?|categor(?:y|ies)|groups?)(?: \\(a unique course must be taken to satisfy each area\\))?:$"
+      )
+
+    /** "(Circa 1400–Circa 1800)", "(Post 1945)": years, not an amount. */
+    private val PERIOD = Regex("\\((?:circa|post) [^()]*\\)")
+
     private val SENTENCE_END = Regex("(?<=[a-z\\d)][.?!]) (?=[A-Z])")
     private val ASIDE = Regex("\\([^()]*\\)")
 
@@ -201,7 +242,14 @@ sealed interface GroupRule {
      */
     fun read(text: String): GroupRule? {
       val label = text.replace(Regex("\\s+"), " ").trim()
-      if (WIDER.containsMatchIn(label.lowercase())) return null
+      if (widens(label)) return null
+      if (ONE_LISTED.matches(label.lowercase())) return Courses(1)
+      if (requiredOne(label)) return All
+      NAMED.matchEntire(label.lowercase())?.let {
+        val name = it.groupValues[1]
+        if (stated(name).isEmpty() && !UNSURE.containsMatchIn(name))
+          return Courses(count(it, from = 2))
+      }
       val stated =
         label.split(SENTENCE_END).associateWith { stated(it) }.filterValues { it.isNotEmpty() }
       if (stated.keys.any { unsure(it) }) return null
@@ -209,8 +257,24 @@ sealed interface GroupRule {
       return stated.values.flatten().distinct().singleOrNull()?.takeUnless { it.count == 0 }
     }
 
+    /**
+     * Whether an introduction's [text] asks for one course from each of the lists that follow, each
+     * under a heading of its own: "15 credits and one course from each of the following areas:".
+     */
+    fun oneFromEach(text: String) = ONE_FROM_EACH.matches(text.lowercase())
+
+    /** Whether [text] is a name marked "(required)", which is one course's. */
+    fun requiredOne(text: String) = REQUIRED_ONE.matches(text.lowercase())
+
+    /** Whether a heading's [text] says how much its table asks for, or leaves it unsure. */
+    fun qualifies(text: String) =
+      text.lowercase().let {
+        val name = PERIOD.replace(it, "")
+        UNSURE.containsMatchIn(name) || AMOUNT.containsMatchIn(name)
+      }
+
     /** Whether a note's [text] lets courses count that aren't in the list it's about. */
-    fun widens(text: String) = WIDER.containsMatchIn(text.lowercase())
+    fun widens(text: String) = WIDER.containsMatchIn(MORE_LISTED.replace(text.lowercase(), " "))
 
     /** Whether [text] asks for some of what it's over, sure or not. */
     fun asks(text: String) = stated(text).isNotEmpty()
@@ -246,8 +310,8 @@ sealed interface GroupRule {
     }
 
     /** The number a match names: its first group that matched, as a word or digits. */
-    private fun count(match: MatchResult): Int {
-      val word = match.groupValues.drop(1).first { it.isNotEmpty() }
+    private fun count(match: MatchResult, from: Int = 1): Int {
+      val word = match.groupValues.drop(from).first { it.isNotEmpty() }
       return WORDS[word] ?: word.toInt()
     }
   }

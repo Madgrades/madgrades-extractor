@@ -34,8 +34,16 @@ internal class RequirementReader(private val program: Int) {
     add(section, asks.joinToString(" "), null, null, page, column)
   }
 
-  /** Reads a table under [section], whose instructions right above it are [asks]. */
-  fun table(section: String, asks: List<String>, lines: List<TableLine>) {
+  /**
+   * Reads a table under [section], whose instructions right above it are [asks]. [over] is the rule
+   * the heading above gives each list under it, for a table that is one list and states no rule.
+   */
+  fun table(
+    section: String,
+    asks: List<String>,
+    lines: List<TableLine>,
+    over: GroupRule? = null,
+  ) {
     val rows = alternatives(rows(lines))
     val firstGroup = groups.size
     // The groups whose choice goes on past their items, to such as "Any DANCE course".
@@ -163,6 +171,8 @@ internal class RequirementReader(private val program: Int) {
     if (asks.isNotEmpty() && lists.size > 1 && lists.first() == firstGroup + 1)
       groups[firstGroup] =
         groups[firstGroup].let { if (it.label == plain(intro)) it.copy(rule = null) else it }
+    if (over != null && groups.size == firstGroup + 1 && groups[firstGroup].label.isEmpty())
+      groups[firstGroup] = groups[firstGroup].let { it.copy(rule = it.rule ?: over) }
     // A label over other labels asks for a number of the lists under them, which its words tell.
     val listed = items.map { it.group }.toSet()
     for (i in firstGroup until groups.size) if (
@@ -176,6 +186,8 @@ internal class RequirementReader(private val program: Int) {
    */
   private fun possible(group: RequirementGroup): Boolean {
     val own = items.filter { it.group == group.group }.groupBy { it.item }.values
+    // "Core Course (Required)" over several courses doesn't say whether it's one or all of them.
+    if (GroupRule.requiredOne(group.label.ifEmpty { group.section }) && own.size > 1) return false
     return when (val rule = group.rule) {
       is GroupRule.Courses -> rule.count <= own.size
       is GroupRule.Credits -> {

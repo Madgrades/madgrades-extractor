@@ -391,6 +391,12 @@ class RequisiteParserTest {
   }
 
   @Test
+  fun `concurrent enrollment in a requirement that names no course is unparsed`() {
+    assertThat(parser.parse("Satisfied Communications A or concurrent enrollment").status)
+      .isEqualTo(ParseStatus.UNPARSED)
+  }
+
+  @Test
   fun `edge kinds`() {
     val tree = parser.parse("STAT 240 and (MATH 222 or 276) and COMP SCI 220, 300, or 302").tree!!
     assertThat(tree.edges())

@@ -165,4 +165,87 @@ class GroupRuleTest {
     assertThat(GroupRule.read("4 The following study abroad courses fulfill the requirement"))
       .isNull()
   }
+
+  @Test
+  fun `reads a name with its rule in brackets, whatever numbers the name holds`() {
+    assertThat(GroupRule.read("Engr Comm 1 (choose one)")).isEqualTo(GroupRule.Courses(1))
+    assertThat(GroupRule.read("Part 3 (2 courses)")).isEqualTo(GroupRule.Courses(2))
+    assertThat(GroupRule.read("300-level ART HIST (three required)"))
+      .isEqualTo(GroupRule.Courses(3))
+    assertThat(GroupRule.read("Capstone Course (required)")).isEqualTo(GroupRule.All)
+    assertThat(GroupRule.read("Electives (required)")).isNull()
+    assertThat(GroupRule.read("Option 5 (must be taken concurrently)")).isNull()
+    assertThat(GroupRule.read("Two courses (one required)")).isNull()
+    assertThat(GroupRule.read("Science (choose one or two)")).isNull()
+    assertThat(GroupRule.read("Science (complete one unless waived)")).isNull()
+    assertThat(GroupRule.read("Breadth (choose two of three areas)")).isNull()
+    assertThat(GroupRule.read("Breadth (choose two categories)")).isNull()
+  }
+
+  @Test
+  fun `reads headings and labels over courses that are all required`() {
+    assertThat(GroupRule.read("MACHINE LEARNING AND DATA SCIENCE REQUIRED COURSES"))
+      .isEqualTo(GroupRule.All)
+    assertThat(GroupRule.read("REQUIRED STUDIO COURSES - GRAPHIC DESIGN OPTION"))
+      .isEqualTo(GroupRule.All)
+    // Biomedical Engineering prints one under each area, of which a student picks one.
+    assertThat(GroupRule.read("Required Area Elective")).isNull()
+    assertThat(GroupRule.read("REQUIRED COURSES - SELECT AN OPTION")).isNull()
+    assertThat(GroupRule.read("Courses in place of required courses")).isNull()
+    assertThat(GroupRule.read("Complete these elective courses:")).isNull()
+    assertThat(GroupRule.read("Complete these lecture courses:")).isEqualTo(GroupRule.All)
+  }
+
+  @Test
+  fun `reads one course that must come from a list, and additional courses from it`() {
+    assertThat(
+        GroupRule.read(
+          "An economics course must be taken as part of the liberal studies electives and " +
+            "selected from the following list:"
+        )
+      )
+      .isEqualTo(GroupRule.Courses(1))
+    assertThat(GroupRule.read("Select ONE of the following four courses:"))
+      .isEqualTo(GroupRule.Courses(1))
+    assertThat(GroupRule.read("Select two additional courses from the following:"))
+      .isEqualTo(GroupRule.Courses(2))
+    assertThat(GroupRule.read("Select two courses. Additional courses from the list may count"))
+      .isNull()
+    assertThat(GroupRule.widens("One other course may be approved by the advisor.")).isTrue()
+    assertThat(GroupRule.read("A studio course must be taken twice from the following list:"))
+      .isNull()
+  }
+
+  @Test
+  fun `one from each list is only what a whole sentence says`() {
+    assertThat(GroupRule.oneFromEach("Choose one course from each area:")).isTrue()
+    assertThat(
+        GroupRule.oneFromEach(
+          "Of the nine required ART HIST courses, at least one course from each area:"
+        )
+      )
+      .isTrue()
+    assertThat(GroupRule.oneFromEach("Choose two areas and complete one course from each area:"))
+      .isFalse()
+    assertThat(GroupRule.oneFromEach("No more than one course from each of the following areas:"))
+      .isFalse()
+    assertThat(GroupRule.oneFromEach("Complete one course and 3 credits from each area:")).isFalse()
+  }
+
+  @Test
+  fun `near misses of the wordings above state no rule`() {
+    assertThat(GroupRule.oneFromEach("Complete one course from each area (choose two areas):"))
+      .isFalse()
+    assertThat(
+        GroupRule.read(
+          "An economics and a statistics course must be taken from the following list:"
+        )
+      )
+      .isNull()
+    assertThat(GroupRule.read("Select one of the following two course sequences:")).isNull()
+    assertThat(GroupRule.read("REQUIRED COURSES - ONE OPTION")).isNull()
+    assertThat(GroupRule.qualifies("Biology (6 credits)")).isTrue()
+    assertThat(GroupRule.qualifies("Area 3 (optional)")).isTrue()
+    assertThat(GroupRule.qualifies("Early Modern (Circa 1400–Circa 1800)")).isFalse()
+  }
 }
