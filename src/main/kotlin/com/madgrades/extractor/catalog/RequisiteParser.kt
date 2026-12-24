@@ -136,6 +136,33 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     var text = raw.replace(WHITESPACE, " ").trim().trimEnd('.')
     text = text.replace(Regex("""/\s+(?=\w)"""), "/")
     text = text.replace('[', '(').replace(']', ')')
+    // "X does not fulfill the requisite" is a note, not a requirement.
+    text = DOES_NOT_FULFILL.replace(text, "").trim()
+    // "Not open to special students or students with credit for ..." is two restrictions.
+    text = SPECIAL_OR_CREDIT.replace(text, "$1. Not open to students with")
+    var exclusions = emptyList<String>()
+    // A restriction naming no course, such as "Not open to students with credit for an ECON course
+    // numbered 301 or greater", is kept as printed.
+    var restriction: Requisite? = null
+    // One naming a course the grammar can't read, "who have taken Economics 464", stays unread.
+    val notOpen =
+      NOT_OPEN.find(text)?.takeIf {
+        mentions(it.groupValues[1]).isNotEmpty() || !NAMED_COURSE.containsMatchIn(it.groupValues[1])
+      }
+    if (notOpen != null) {
+      // "credit for E C E 739 prior to Fall 2024" excludes only that term's course, so it is kept
+      // as printed. In "CNSR SCI 357 (or CNSR SCI 657 prior to Fall 2026)" 357 is still excluded.
+      val clause = notOpen.groupValues[1]
+      val untimed =
+        clause.replace(PARENTHESIZED) { if (PRIOR.containsMatchIn(it.value)) "" else it.value }
+      if (!PRIOR.containsMatchIn(untimed)) exclusions = mentions(untimed)
+      if (exclusions.isEmpty() || untimed != clause) {
+        restriction = Requisite.Audience(notOpen.value.trim().trimStart('.').trim().trimEnd('.'))
+      }
+      val after = text.substring(notOpen.range.last + 1)
+      text = (text.substring(0, notOpen.range.first) + if (after.isNotEmpty()) ". $after" else "")
+      text = text.trim().trimEnd('.')
+    }
     // "A A E 101 (215 prior to Fall 2024)": the old number is an alternative, taken before then, as
     // is each of a list right after a course, "ASIALANG 104 (E ASIAN 104 or 320 prior to Summer
     // 2019)". A list after a connective, "and (COMP SCI 400 or 367 prior to Fall 2018)", is a group
@@ -152,32 +179,6 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
           " or $code prior to $term"
         }
       }
-    // "X does not fulfill the requisite" is a note, not a requirement.
-    text = DOES_NOT_FULFILL.replace(text, "").trim()
-    // "Not open to special students or students with credit for ..." is two restrictions.
-    text = SPECIAL_OR_CREDIT.replace(text, "$1. Not open to students with")
-    var exclusions = emptyList<String>()
-    // A restriction naming no course, such as "Not open to students with credit for an ECON course
-    // numbered 301 or greater", is kept as printed.
-    var restriction: Requisite? = null
-    // One naming a course the grammar can't read, "who have taken Economics 464", stays unread.
-    val notOpen =
-      NOT_OPEN.find(text)?.takeIf {
-        mentions(it.groupValues[1]).isNotEmpty() || !NAMED_COURSE.containsMatchIn(it.groupValues[1])
-      }
-    if (notOpen != null) {
-      // "credit for E C E 739 prior to Fall 2024" excludes only that term's course, so it is kept
-      // as printed.
-      if (!PRIOR.containsMatchIn(notOpen.groupValues[1])) {
-        exclusions = mentions(notOpen.groupValues[1])
-      }
-      if (exclusions.isEmpty()) {
-        restriction = Requisite.Audience(notOpen.value.trim().trimStart('.').trim().trimEnd('.'))
-      }
-      val after = text.substring(notOpen.range.last + 1)
-      text = (text.substring(0, notOpen.range.first) + if (after.isNotEmpty()) ". $after" else "")
-      text = text.trim().trimEnd('.')
-    }
     val restrictions = listOfNotNull(restriction).toMutableList()
     text = liftRestrictions(text, restrictions)
     if (text.isEmpty() && restrictions.isNotEmpty()) {
@@ -188,6 +189,8 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     if (text.equals("none", ignoreCase = true)) {
       return ParsedRequisite(Requisite.None, exclusions, ParseStatus.NONE, emptyList())
     }
+    // "MATH 234. Or consent of instructor" goes on with the sentence before it.
+    text = text.replace(SENTENCE_OR, ", or ")
     val trees =
       SENTENCE_BREAK.split(text)
         .filter { it.isNotBlank() }
@@ -626,8 +629,14 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
       val name = text.substring(start, end).trim().replace(LEADING_ARTICLE, "")
       val names = mutableListOf<String>()
       // A name's own commas aren't separators.
-      val joined = COMMA_NAME.replace(name) { it.value.replace(',', NAME_COMMA) }
-      val parts = PROGRAM_SPLIT.split(joined).map { it.trim().replace(NAME_COMMA, ',') }
+      val joined =
+        JOINED_NAME.replace(name) {
+          it.value.replace(',', NAME_COMMA).replace(" or ", NAME_OR)
+        }
+      val parts =
+        PROGRAM_SPLIT.split(joined).map {
+          it.trim().replace(NAME_COMMA, ',').replace(NAME_OR, " or ")
+        }
       for (part in parts.filter { it.isNotEmpty() }) {
         if (names.isNotEmpty() && DEGREE_SUFFIX.matches(part)) {
           names[names.size - 1] = names.last() + ", " + part
@@ -782,6 +791,16 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
           operands[operands.size - 1] = juxtapose(operands.last(), operand())
           continue
         }
+        // "(PHYSICS 201 and 202) or concurrent enrollment" may be about both.
+        if (
+          op == Op.OR &&
+            token.kind == Kind.CONC &&
+            peek(1)?.kind != Kind.REF &&
+            operands.last() is Requisite.All &&
+            operands.last() in grouped
+        ) {
+          doubtful = true
+        }
         separators += Separator(op, comma)
         operands += operand()
       }
@@ -804,7 +823,12 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         Kind.GRADE -> {
           val next = operand()
           // "grade of C in A and B" may be about both.
-          if (next is Requisite.Course && peek(1)?.kind == Kind.REF) doubtful = true
+          val following = tokens.drop(index).firstOrNull { it.kind !in CONNECTIVES }
+          if (
+            next is Requisite.Course && (peek(1)?.kind == Kind.REF || following?.isBare == true)
+          ) {
+            doubtful = true
+          }
           withMinGrade(next, token.text)
             ?: juxtapose(
               Requisite.Unparsed("a grade of ${token.text} or better in", emptyList()),
@@ -962,6 +986,12 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
             (next in bare || next in priorAlternatives) &&
             (previous is Requisite.Course || previous in tight)
         ) {
+          val paired =
+            separators.getOrNull(k - 1) == Separator(Op.AND, false) &&
+              separators.getOrNull(k + 1) == Separator(Op.AND, false) &&
+              operands.getOrNull(k + 2).let { it != null && it in bare }
+          // "MATH 221 and 222 or 275 and 276" is likely two pairs.
+          if (previous in bare && paired) doubtful = true
           // "PHYSICS 201, 207 or 247 and MATH 222" may be a list of three.
           if (
             previous in bare && next in bare && separators.getOrNull(k - 1) == Separator(null, true)
@@ -1037,6 +1067,20 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
       }
     }
     // 2. Comma lists: a run of bare commas closed by a word takes that word.
+    // "MATH 319 or 320, ZOOLOGY 470 or 570" may need one of each pair.
+    val pairs = separators.indices.filter { separators[it] == Separator(Op.OR, false) }
+    if (
+      pairs.zipWithNext().any { (a, b) ->
+        b == a + 2 &&
+          separators[a + 1] == Separator(null, true) &&
+          operands[b] is Requisite.Course &&
+          operands[b] !in bare &&
+          operands[a + 1] !in priorAlternatives &&
+          operands[b + 1] !in priorAlternatives
+      }
+    ) {
+      doubtful = true
+    }
     val units = mutableListOf(operands[0])
     val words = mutableListOf<Separator>()
     var i = 0
@@ -1083,7 +1127,6 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         if (
           closing == Op.AND &&
             j < separators.size &&
-            !separators[end].comma &&
             separators.getOrNull(end + 1)?.op == Op.OR &&
             operands[end + 2].hasCourse()
         ) {
@@ -1093,8 +1136,9 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         if (closing == Op.OR && separators.getOrNull(end + 1) == Separator(Op.AND, false))
           doubtful = true
         // A list left open is read as "and" only for a condition beside courses or conditions.
-        val leftOpen = j == separators.size && closing == Op.AND
-        if (leftOpen && (goesOnWithCourses || words.any { it.op == Op.OR })) doubtful = true
+        if (closing == Op.AND && j == separators.size && goesOnWithCourses) doubtful = true
+        // "MATH 221 or MATH 222, CHEM 103, and PHYSICS 201" is likely (221 or 222) and the rest.
+        if (closing == Op.AND && words.any { it.op == Op.OR }) doubtful = true
         // "Senior standing, declared in A, and B, C, or D" nests one list in another.
         if (
           closing == Op.AND &&
@@ -1342,16 +1386,24 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     val LEADING_ARTICLE = Regex("""^(the|an|a)\s+""", I)
     /** Between programs, but not inside "Mathematics VISP (undergraduate or graduate)". */
     val PROGRAM_SPLIT = Regex("""(?:,?\s+or\s+|,\s*(?:or\s+|and\s+)?)(?![^()]*\))""")
+    val SENTENCE_OR = Regex("""(?<=[a-z\d)])\.\s+[Oo]r\s""")
     const val NAME_COMMA = '\u0000'
-    val COMMA_NAME =
+    const val NAME_OR = "\u0001"
+    val JOINED_NAME =
       Regex(
         """Arabic, Persian, and Turkish|Finance, Investment,? and Banking|""" +
-          """Applied Mathematics, (?:Physics and Engineering|Engineering and Physics)"""
+          """Applied Mathematics, (?:Physics and Engineering|Engineering and Physics)|""" +
+          """Global Cultures, Languages,? and Education|MSW, (?:Madison|Eau Claire)|""" +
+          """Professional or Personal Enrichment"""
       )
     val SEMICOLON_WORD = Regex(""";\s*(?:or|and)\b""", I)
     val WITH_CONDITION =
-      Regex("""\bwith (?:senior|junior|sophomore|freshman|graduate)\b.*\bstanding\b""", I)
+      Regex(
+        """\bwith (?:senior|junior|sophomore|freshman|graduate)\b(?:.*\bstanding\b|$)""",
+        I,
+      )
     val CLOSING_OR = Regex(""",\s*or\s""", I)
+    val CONNECTIVES = setOf(Kind.COMMA, Kind.AND, Kind.OR)
     val RUN_KINDS = setOf(Kind.REF, Kind.COMMA, Kind.OR)
     val LIST_KINDS = setOf(Kind.COMMA, Kind.OR, Kind.LP, Kind.RP)
     val PROGRAM_SEPARATOR = Regex(""",?\s+(and|or)\s+|,\s*""")
@@ -1361,6 +1413,7 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
           """doctoral minor""",
         I,
       )
+    val PARENTHESIZED = Regex("""\([^()]*\)""")
     val PRIOR_ALTERNATIVE =
       Regex(
         """\s*\(\s*(?:or\s+)?((?:[A-Z][A-Z&\-]*(?: [A-Z&\-]+)*\s+)?)""" +

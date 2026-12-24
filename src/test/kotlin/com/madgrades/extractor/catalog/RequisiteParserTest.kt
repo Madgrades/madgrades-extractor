@@ -251,12 +251,36 @@ class RequisiteParserTest {
         "Placement into MATH 221 or concurrent enrollment",
         "Declared in Kinesiology, and KINES 314 or graduate/professional standing",
         "MATH 211 and (ECON 101 and 102) or ECON 111. Not open to graduate students",
+        "Declared in Forest Science major with junior or senior standing",
+        "MATH 319 or 320, ZOOLOGY 470 or 570, or graduate standing",
+        "MATH 221, CHEM 103, and PHYSICS 201 or PHYSICS 207",
+        "MATH 221 and 222 or 275 and 276",
+        "MATH 221 or MATH 222, CHEM 103, and PHYSICS 201",
+        "Grade of C or better in MATH 221, or 222",
+        "(PHYSICS 201 and 202) or concurrent enrollment",
       ]
   )
   fun `a grouping printed ambiguously isn't guessed`(text: String) {
     val parsed = parser.parse(text)
     assertThat(parsed.status).isEqualTo(ParseStatus.UNPARSED)
     assertThat(parsed.tree).isEqualTo(Requisite.Unparsed(text, parser.mentions(text)))
+  }
+
+  @Test
+  fun `a term on one course bars credit for the others`() {
+    val parsed =
+      parser.parse(
+        "MATH 340. Not open to students with credit for CHEM 357 (or CHEM 657 prior to Fall 2026)."
+      )
+    assertThat(parsed.exclusions).containsExactly("CHEM 357")
+    assertThat(parsed.tree!!.render())
+      .contains("credit for CHEM 357 (or CHEM 657 prior to Fall 2026)")
+  }
+
+  @Test
+  fun `a sentence starting with or goes on with the one before`() {
+    assertThat(r("MATH 234. Or consent of instructor"))
+      .isEqualTo("(MATH 234 OR CONSENT:instructor)")
   }
 
   @Test
@@ -268,6 +292,8 @@ class RequisiteParserTest {
       .containsExactly("Mathematics VISP (undergraduate or graduate)")
     assertThat(names("Declared in Music: Performance MM, DMA, or Music: Education MM"))
       .containsExactly("Music: Performance MM, DMA", "Music: Education MM")
+    assertThat(names("Declared in the Professional or Personal Enrichment Program"))
+      .containsExactly("Professional or Personal Enrichment Program")
   }
 
   @Test
