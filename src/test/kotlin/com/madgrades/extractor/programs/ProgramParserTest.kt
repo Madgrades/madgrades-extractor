@@ -281,6 +281,8 @@ class ProgramParserTest {
         ),
         Section("Psychology", table("PSYCH 202", "HDFS 262"), size = 12),
         Section("Statistics", table("STAT 301", "STAT 371"), size = 12),
+        Section("Biology (6 credits)", table("BIOLOGY 101", "BIOLOGY 102"), size = 12),
+        Section("Research Methods", table("SOC 357", "SOC 358"), size = 12),
         Section("ELECTIVES", table("ECON 301", "ECON 302")),
       )
     assertThat(programs.groups.associate { it.section to it.rule })
@@ -291,6 +293,10 @@ class ProgramParserTest {
         GroupRule.Courses(1),
         "Statistics",
         GroupRule.Courses(1),
+        "Biology (6 credits)",
+        null,
+        "Research Methods",
+        null,
         "ELECTIVES",
         null,
       )
@@ -317,7 +323,8 @@ class ProgramParserTest {
 
   @Test
   fun `one from each area states no rule beside another instruction`() {
-    val asks = listOf("Complete two of the three areas below.", "Take one course from each area:")
+    val asks =
+      listOf("Courses from two of the three areas are required.", "Take one course from each area:")
     val programs =
       read(
         Section("AREAS", emptyList(), asks),

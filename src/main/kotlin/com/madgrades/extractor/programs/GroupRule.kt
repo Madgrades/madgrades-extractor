@@ -88,7 +88,7 @@ sealed interface GroupRule {
           "\\b$VERB\\s+all\\s+$WORD\\b|" +
           "^(?:(?!(?:in|of|for|from)\\b)[a-z]+\\s+){0,5}required\\s+" +
           "(?:(?!elective)[a-z]+\\s+){0,3}courses?" +
-          "(?:\\s+-\\s+(?!.*\\b(?:$VERB|an?)\\b)[a-z ]+\\s+option)?\\s*:?$|" +
+          "(?:\\s+-\\s+(?!.*\\b(?:$VERB|an?|any|or|$WORD)\\b)[a-z ]+\\s+option)?\\s*:?$|" +
           "\\b(?:complete|take)\\s+these(?:\\s+(?!elective)[a-z]+)?\\s+courses:$|" +
           "^complete sequence:$"
       )
@@ -132,7 +132,7 @@ sealed interface GroupRule {
     /** "An economics course must be taken ... and selected from the following list:". */
     private val ONE_LISTED =
       Regex(
-        "^an? [a-z ]+ course must be taken " +
+        "^an? (?:(?!(?:and|or|of|$WORD)\\b)[a-z]+ ){1,3}course must be taken " +
           "(?:as part of the [a-z ]+ electives(?: requirement)? and selected )?" +
           "from the following list:$"
       )
@@ -171,7 +171,7 @@ sealed interface GroupRule {
           "with a grade of [a-d]{1,2}",
           "(?:for|and|at|with)(?: a)?(?: total of| minimum of| at least)? $NUMBER credits?(?: total)?",
           "from at least $WORD subjects",
-          "of the following $WORD(?= courses?)",
+          "of the following $WORD(?= courses?\\s*[:.)]*$)",
           "(?:at|in|of) the \\d00",
           "after completing [a-z ]*\\d{3} and [a-z ]*\\d{3},",
           "by placement or by completing the course",
@@ -226,8 +226,11 @@ sealed interface GroupRule {
       Regex(
         "^(?:$VERB |$NUMBER credits and |of the $NUMBER required [a-z ]+ courses, )?" +
           "(?:at least )?(?:one|1) course from each " +
-          "(?:of the following )?(?:areas?|categor(?:y|ies)|groups?)(?: \\([^()]*\\))?:$"
+          "(?:of the following )?(?:areas?|categor(?:y|ies)|groups?)(?: \\(a unique course must be taken to satisfy each area\\))?:$"
       )
+
+    /** "(Circa 1400–Circa 1800)", "(Post 1945)": years, not an amount. */
+    private val PERIOD = Regex("\\((?:circa|post) [^()]*\\)")
 
     private val SENTENCE_END = Regex("(?<=[a-z\\d)][.?!]) (?=[A-Z])")
     private val ASIDE = Regex("\\([^()]*\\)")
@@ -262,6 +265,13 @@ sealed interface GroupRule {
 
     /** Whether [text] is a name marked "(required)", which is one course's. */
     fun requiredOne(text: String) = REQUIRED_ONE.matches(text.lowercase())
+
+    /** Whether a heading's [text] says how much its table asks for, or leaves it unsure. */
+    fun qualifies(text: String) =
+      text.lowercase().let {
+        val name = PERIOD.replace(it, "")
+        UNSURE.containsMatchIn(name) || AMOUNT.containsMatchIn(name)
+      }
 
     /** Whether a note's [text] lets courses count that aren't in the list it's about. */
     fun widens(text: String) = WIDER.containsMatchIn(MORE_LISTED.replace(text.lowercase(), " "))

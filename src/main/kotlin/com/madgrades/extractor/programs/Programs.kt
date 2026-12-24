@@ -125,7 +125,18 @@ object ProgramParser {
 
   /** A heading beside those for areas that isn't one of them. */
   private val NOT_AN_AREA =
-    Regex("\\b(?:electives?|capstone|additional|other|total)\\b", RegexOption.IGNORE_CASE)
+    Regex(
+      "\\b(?:electives?|capstone|additional|other|total|core|required|requirements?|methods?|" +
+        "thesis|internship|seminar|practicum|research|options?)\\b",
+      RegexOption.IGNORE_CASE,
+    )
+
+  /** A number of courses or areas a paragraph speaks of. */
+  private val COUNTED =
+    Regex(
+      "\\b(?:one|two|three|four|five|six|\\d)\\b.*\\b(?:courses?|areas?|groups?|categor(?:y|ies))\\b",
+      RegexOption.IGNORE_CASE,
+    )
 
   /** A choice of courses, not of options or sequences, from what comes next. */
   private val ONE_LIST =
@@ -247,7 +258,11 @@ object ProgramParser {
         ?.text
         ?.trim() ?: return null
     if (GroupRule.oneFromEach(ask))
-      return GroupRule.Courses(1).takeUnless { NOT_AN_AREA.containsMatchIn(block.text) }
+      return GroupRule.Courses(1).takeUnless {
+        said.any { it.line > above.line && it.text != ask && COUNTED.containsMatchIn(it.text) } ||
+          NOT_AN_AREA.containsMatchIn(block.text) ||
+          GroupRule.qualifies(block.text)
+      }
     if (below.size != 1 || !ONE_LIST.containsMatchIn(ask)) return null
     // "EUROPEAN HISTORY (3 CREDITS)" over a course of fewer credits can take two.
     val credits = CREDITS.find(above.text)?.groupValues?.get(1)?.toInt() ?: 0

@@ -231,4 +231,21 @@ class GroupRuleTest {
       .isFalse()
     assertThat(GroupRule.oneFromEach("Complete one course and 3 credits from each area:")).isFalse()
   }
+
+  @Test
+  fun `near misses of the wordings above state no rule`() {
+    assertThat(GroupRule.oneFromEach("Complete one course from each area (choose two areas):"))
+      .isFalse()
+    assertThat(
+        GroupRule.read(
+          "An economics and a statistics course must be taken from the following list:"
+        )
+      )
+      .isNull()
+    assertThat(GroupRule.read("Select one of the following two course sequences:")).isNull()
+    assertThat(GroupRule.read("REQUIRED COURSES - ONE OPTION")).isNull()
+    assertThat(GroupRule.qualifies("Biology (6 credits)")).isTrue()
+    assertThat(GroupRule.qualifies("Area 3 (optional)")).isTrue()
+    assertThat(GroupRule.qualifies("Early Modern (Circa 1400–Circa 1800)")).isFalse()
+  }
 }
