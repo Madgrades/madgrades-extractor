@@ -123,6 +123,19 @@ object ProgramParser {
       RegexOption.IGNORE_CASE,
     )
 
+  /** A heading beside those for areas that isn't one of them. */
+  private val NOT_AN_AREA =
+    Regex("\\b(?:electives?|capstone|additional|other|total)\\b", RegexOption.IGNORE_CASE)
+
+  /** A choice of courses, not of options or sequences, from what comes next. */
+  private val ONE_LIST =
+    Regex(
+      "\\bcourses? from the following(?: options| for a minimum of \\d+ credits)?:$",
+      RegexOption.IGNORE_CASE,
+    )
+
+  private val CREDITS = Regex("\\((\\d+) CREDITS?\\)", RegexOption.IGNORE_CASE)
+
   fun parse(raw: RawPrograms): Programs {
     val programs = programs(raw)
     val blocks = headingBlocks(raw)
@@ -222,15 +235,24 @@ object ProgramParser {
     fun end(of: Block) =
       blocks.firstOrNull { it.line > of.line && it.size >= of.size }?.line ?: Int.MAX_VALUE
     fun within(of: Block) = tables.filter { it.first().line in of.line until end(of) }
-    val first = blocks.first { it.line > above.line }.line
+    val below = blocks.filter { it.line > above.line && it.line < end(above) }
+    val first = below.first().line
     if (within(block).size != 1 || within(above).any { it.first().line < first }) return null
-    val asks = paragraphs.filter {
-      it.line in above.line until first &&
-        (GroupRule.asks(it.text) || GroupRule.oneFromEach(it.text))
-    }
-    val ask = asks.lastOrNull()?.text?.trim()?.takeIf { it.endsWith(":") } ?: return null
-    if (GroupRule.oneFromEach(ask)) return GroupRule.Courses(1)
-    return if (asks.size == 1 && within(above).size == 1) GroupRule.read(ask) else null
+    val said = paragraphs.filter { it.line in blocks.first().line until first }
+    if (said.any { GroupRule.widens(it.text) }) return null
+    val ask =
+      said
+        .filter { it.line > above.line }
+        .singleOrNull { GroupRule.asks(it.text) || GroupRule.oneFromEach(it.text) }
+        ?.text
+        ?.trim() ?: return null
+    if (GroupRule.oneFromEach(ask))
+      return GroupRule.Courses(1).takeUnless { NOT_AN_AREA.containsMatchIn(block.text) }
+    if (below.size != 1 || !ONE_LIST.containsMatchIn(ask)) return null
+    // "EUROPEAN HISTORY (3 CREDITS)" over a course of fewer credits can take two.
+    val credits = CREDITS.find(above.text)?.groupValues?.get(1)?.toInt() ?: 0
+    val fewest = within(block).single().mapNotNull { Credits.parse(it.credits)?.min }.minOrNull()
+    return GroupRule.read(ask).takeIf { fewest == null || fewest >= credits }
   }
 
   /** The headings a line after [blocks] is under, largest first. */

@@ -186,6 +186,8 @@ internal class RequirementReader(private val program: Int) {
    */
   private fun possible(group: RequirementGroup): Boolean {
     val own = items.filter { it.group == group.group }.groupBy { it.item }.values
+    // "Core Course (Required)" over several courses doesn't say whether it's one or all of them.
+    if (GroupRule.requiredOne(group.label.ifEmpty { group.section }) && own.size > 1) return false
     return when (val rule = group.rule) {
       is GroupRule.Courses -> rule.count <= own.size
       is GroupRule.Credits -> {
