@@ -38,6 +38,8 @@ internal class RequirementReader(private val program: Int) {
   fun table(section: String, asks: List<String>, lines: List<TableLine>) {
     val rows = alternatives(rows(lines))
     val firstGroup = groups.size
+    // The groups whose choice goes on past their items, to such as "Any DANCE course".
+    val wider = mutableSetOf<Int>()
     var open: Open? = null
     var total: Credits? = null
     val intro = clean(asks.joinToString(" "))
@@ -53,15 +55,17 @@ internal class RequirementReader(private val program: Int) {
       // A footnote's mark on its own line.
       if (row.code.all { it.isDigit() } && row.title.isEmpty()) continue
       val course = CourseRow.parse(row.code, row.title)
+      // A footnote that names a course, with the link the Guide's PDF prints after its code.
+      if (course != null && row.title.contains("(http")) continue
       if (course == null) {
-        // A note under a label that states a rule, before any course, such as "Only one linear
+        // A note under a label that asks for a number, before any course, such as "Only one linear
         // algebra course may count towards the major", belongs to that label.
         val rule = GroupRule.read(row.text)
         val above = open
         if (
           above != null &&
             above.items == 0 &&
-            above.group.rule != null &&
+            GroupRule.asks(above.group.label) &&
             rule == null &&
             row.credits == null &&
             !row.first.bold &&
@@ -86,6 +90,7 @@ internal class RequirementReader(private val program: Int) {
             !row.text.endsWith(":")
         ) {
           add(section, row.text, null, row.credits, row.first.page, row.first.column)
+          wider += above.group.group
           continue
         }
         if (index == 0 && intro.isNotEmpty()) start(intro, rule(asks), null, row.first)
@@ -149,8 +154,25 @@ internal class RequirementReader(private val program: Int) {
         groups[firstGroup].let { if (it.label == plain(intro)) it.copy(rule = null) else it }
     // A label over other labels asks for a number of the lists under them, which its words tell.
     val listed = items.map { it.group }.toSet()
-    for (i in firstGroup until groups.size) if (groups[i].group !in listed)
+    for (i in firstGroup until groups.size) if (
+      groups[i].group !in listed || groups[i].group in wider || !possible(groups[i])
+    )
       groups[i] = groups[i].copy(rule = null)
+  }
+
+  /**
+   * Whether [group]'s items are enough for its rule. When they aren't, it covers more than them.
+   */
+  private fun possible(group: RequirementGroup): Boolean {
+    val own = items.filter { it.group == group.group }.groupBy { it.item }.values
+    return when (val rule = group.rule) {
+      is GroupRule.Courses -> rule.count <= own.size
+      is GroupRule.Credits -> {
+        val most = own.map { item -> item.mapNotNull { it.credits?.max }.maxOrNull() }
+        most.any { it == null } || rule.count <= most.sumOf { it!! }
+      }
+      else -> true
+    }
   }
 
   /**
@@ -171,13 +193,18 @@ internal class RequirementReader(private val program: Int) {
 
   /**
    * Marks every group of one table that states no rule required when all the table's courses'
-   * credits add up to its total and no label asks for a choice. A label that asks for fewer of its
-   * courses than the total takes loses its rule: the two disagree.
+   * credits add up to its total and no heading or label speaks of a choice. A label that asks for
+   * fewer of its courses than the total takes loses its rule: the two disagree.
    */
   private fun allIfTheyAddUp(from: Int, total: Credits?) {
     if (total == null) return
     val own = groups.subList(from, groups.size)
-    if (own.any { it.credits != null || CHOICE.containsMatchIn(it.label) }) return
+    if (
+      own.any {
+        it.credits != null || it.rule == null && CHOICE.containsMatchIn("${it.section} ${it.label}")
+      }
+    )
+      return
     val numbers = own.map { it.group }.toSet()
     val credits = items.filter { it.group in numbers && it.alternative == 1 }.map { it.credits }
     if (credits.isEmpty() || credits.any { it == null }) return
@@ -243,18 +270,25 @@ internal class RequirementReader(private val program: Int) {
 
   private fun rows(lines: List<TableLine>): List<Row> {
     val rows = mutableListOf<MutableList<TableLine>>()
+    var starred = false
     for (line in lines) {
+      // A footnote's star, set a little higher than the row it marks.
+      if (line.code.isEmpty() && line.title == "*") {
+        starred = true
+        continue
+      }
       val above = rows.lastOrNull()?.let { join(it.map { l -> l.code }) }
       // A code cut off at a slash goes on in the next line however far down it is, as across a
       // page. A course under a whole course is a row of its own however close it's set.
       val cut = above?.endsWith("/") == true
       val whole =
         above != null &&
-          CourseRow.parse(above, "") != null &&
+          (starred || CourseRow.parse(above, "") != null) &&
           CourseRow.parse(line.code, line.title)?.joined.let { it == null || it == "or" } &&
           CourseRow.parse(line.code, line.title) != null
       if (above == null || !cut && (line.start || whole)) rows += mutableListOf(line)
       else rows.last() += line
+      starred = false
     }
     return rows.map { Row(it) }
   }
@@ -273,10 +307,11 @@ internal class RequirementReader(private val program: Int) {
     /** The start of a note that limits what counts. */
     private val CAP = Regex("^(?:only|no more than|up to)\\b", RegexOption.IGNORE_CASE)
 
-    /** Words of a label that leave a choice, though they give no number. */
+    /** Words that leave a choice, or ask for a number the reader wasn't sure of. */
     private val CHOICE =
       Regex(
-        "^(?:choose|select)\\b(?!.*\\b(?:one|two|three|four|five|\\d+)\\b)",
+        "\\b(?:choose|select|one|two|three|four|five|six|either|or|options?|sequences?|tracks?|" +
+          "paths?|sets?|areas?|electives?|each|at least|minimum|maximum|credits?)\\b",
         RegexOption.IGNORE_CASE,
       )
 

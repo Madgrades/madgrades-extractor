@@ -43,7 +43,8 @@ sealed interface GroupRule {
         "nine" to 9,
         "ten" to 10,
       )
-    private const val NUMBER = "(one|two|three|four|five|six|seven|eight|nine|ten|\\d{1,2})"
+    private const val NUMBER =
+      "(one|two|three|four|five|six|seven|eight|nine|ten|\\d{1,2}(?![.]?\\d))"
     private const val WORD = "(one|two|three|four|five|six|seven|eight|nine|ten)"
     private const val VERB = "(?:complete|select|choose|take)"
 
@@ -55,8 +56,8 @@ sealed interface GroupRule {
      */
     private val CREDITS =
       Regex(
-        "\\b$VERB\\s+(?:at least\\s+|a minimum of\\s+|any\\s+)?$NUMBER(?:\\s*[-–]\\s*\\d+)?" +
-          "(?:\\s+additional)?(?:\\s+(?!(?:courses?|and|or|$WORD)\\b)[a-z&]{1,8}){0,3}?\\s+credits?\\b"
+        "\\b$VERB\\s+(?:at least\\s+|(?:a\\s+)?minimum of\\s+|any\\s+)?$NUMBER(?:\\s*[-–]\\s*\\d+)?" +
+          "(?:\\s+additional)?(?:\\s+(?!(?:courses?|and|or|$WORD)\\b)[a-z&/-]{1,16}){0,3}?\\s+credits?\\b"
       )
 
     /**
@@ -81,10 +82,10 @@ sealed interface GroupRule {
     private val ALL =
       Regex(
         "^(?:$VERB\\s+)?(?:all|each)\\s+(?:of\\s+)?the following\\b|" +
-          "\\b$VERB\\s+the following(?!\\s+(?:options|sequences))\\b|" +
+          "\\b$VERB\\s+the following(?!\\s+(?:options|sequences|requirements))\\b|" +
           "\\b$VERB\\s+(?:both|all)\\s*(?:courses?\\s*)?(?:[:.)]|$)|" +
           "\\b$VERB\\s+all\\s+$WORD\\b|" +
-          "^(?:[a-z]+\\s+){0,3}required\\s+(?:[a-z]+\\s+){0,3}courses?\\s*:?$|" +
+          "^(?:[a-z]+\\s+){0,3}required\\s+(?:(?!elective)[a-z]+\\s+){0,3}courses?\\s*:?$|" +
           "^complete sequence:$"
       )
 
@@ -123,24 +124,70 @@ sealed interface GroupRule {
     private val EITHER =
       Regex("\\bcomplete\\s+either(?:\\s+(?:course|of the following))?\\s*(?:[:.)]|$)")
 
-    /** "Two courses from each of the five areas": a count of each list, not of the group. */
-    private val OF_EACH = Regex("\\b(?:from|in|of|for|within) each\\b(?! of the following courses)")
-
     /** "You may take only one Shakespeare course": a cap, not a number asked for. */
     private val MAY = Regex("\\bmay\\s+(?:only\\s+)?$VERB\\b")
 
     /**
-     * "a Senior Thesis sequence or additional courses from the Theme": a count shared with others.
+     * Words that make a sentence's number something other than how many of the listed courses to
+     * take: a choice beyond the list ("or one from below and one elective"), a total it adds up to
+     * ("to reach 24 credits"), a part of it ("including:"), one of many ("one course per area"),
+     * advice or a condition. A sentence with one states no rule, since a wrong one is worse.
      */
-    private val OR_MORE = Regex("\\bor\\s+(?:additional|other|more)\\s+courses?\\s+from\\b")
+    private val UNSURE =
+      Regex(
+        "\\bor\\s+(?:$WORD|\\d{1,2}(?!\\d|-)|$VERB|courses?|from|these|those|an?|any|other|" +
+          "another|more|additional|approved|equivalent)\\b|" +
+          "(?<=\\S )and\\s+(?:at least\\s+)?(?:$WORD|\\d{1,2}(?!\\d))(?!\\s+credits?)\\b|" +
+          "(?<=\\S )and\\s+$VERB\\b|" +
+          "\\bto\\s+(?:$WORD|\\d|reach|achieve|complete|meet|total|fulfill?|satisfy|bring|earn)|" +
+          "\\bin addition to\\b|\\binclud(?:e|es|ing)\\b(?!\\s+at least)|" +
+          "(?<!or |and )\\babove\\b|\\bbeyond\\b|\\bexcept\\b|\\bnot\\b|\\bnor\\b|\\bif\\b|\\bwho\\b|" +
+          "\\b(?:from|in|of|for|within) each\\b(?! of the following courses)|" +
+          "\\beach (?!of the following)|\\bper\\b|\\bevery\\b|\\bfrom $WORD\\b|\\bdifferent\\b|" +
+          "\\b(?:typically|usually|normally|often|most|should)\\b|" +
+          "\\b(?:recommend|suggest|encourag|prefer|fulfil|satisf)[a-z]*\\b|\\bcounts?\\b|" +
+          "\\b(?:hours|semesters|one semester)\\b|\\d\\s*[-–]\\s*\\d+\\s+(?:courses?|classes)\\b"
+      )
+
+    /** Words anywhere in a label that open its choice to more, or total the whole program. */
+    private val WIDER =
+      Regex(
+        "\\balso (?:select|choose|complete|take|count)\\b|\\bother departments?\\b|" +
+          "\\bcan be accepted\\b|\\bcumulative\\b|\\bor (?:additional|other|more) courses? from\\b"
+      )
+
+    private val SENTENCE_END = Regex("(?<=[a-z\\d)][.?!]) (?=[A-Z])")
+    private val ASIDE = Regex("\\([^()]*\\)")
 
     /**
      * The rule a group's [text] states, or null when it states none, or several that differ, such
-     * as "Complete one course from Set A and two courses from Set B".
+     * as "Complete one course from Set A and two courses from Set B", or when its words leave it
+     * unsure what the number counts.
      */
     fun read(text: String): GroupRule? {
-      val lower = text.lowercase().replace(Regex("\\s+"), " ").trim().replace(MAY, "may")
-      if (OF_EACH.containsMatchIn(lower) || OR_MORE.containsMatchIn(lower)) return null
+      val label = text.replace(Regex("\\s+"), " ").trim()
+      if (WIDER.containsMatchIn(label.lowercase())) return null
+      val stated =
+        label.split(SENTENCE_END).associateWith { stated(it) }.filterValues { it.isNotEmpty() }
+      if (stated.keys.any { unsure(it) }) return null
+      // "Select 0-4 credits" sets no minimum, so it states no rule.
+      return stated.values.flatten().distinct().singleOrNull()?.takeUnless { it.count == 0 }
+    }
+
+    /** Whether [text] asks for some of what it's over, sure or not. */
+    fun asks(text: String) = stated(text).isNotEmpty()
+
+    /** Whether [sentence], but for asides that state no rule, has words that make it [UNSURE]. */
+    private fun unsure(sentence: String): Boolean {
+      val said =
+        ASIDE.replace(sentence) { if (stated(it.value).isEmpty()) "" else it.value }.lowercase()
+      val either = EITHER.replace(said, "")
+      return UNSURE.containsMatchIn(either) || Regex("\\beither\\b").containsMatchIn(either)
+    }
+
+    /** The rules one [sentence] states. */
+    private fun stated(sentence: String): List<GroupRule> {
+      val lower = sentence.lowercase().trim().replace(MAY, "may")
       val led = CREDITS.findAll(lower).map { it.range to Credits(count(it)) }.toList()
       // "Complete 6 credits" is also "Complete 6"; the credits say what of.
       val courses =
@@ -148,12 +195,11 @@ sealed interface GroupRule {
           .filter { match -> led.none { (range, _) -> match.range.first in range } }
           .map { Courses(count(it)) }
       val either = if (EITHER.containsMatchIn(lower)) listOf(Courses(1)) else emptyList()
-      val counted = (led.map { it.second } + courses + either).distinct()
-      val unled = CREDITS_UNLED.flatMap { it.findAll(lower) }.map { Credits(count(it)) }.distinct()
-      val rules =
-        counted.ifEmpty { unled }.ifEmpty { listOf(All).filter { ALL.containsMatchIn(lower) } }
-      // "Select 0-4 credits" sets no minimum, so it states no rule.
-      return rules.singleOrNull()?.takeUnless { it.count == 0 }
+      val all = listOf(All).filter { ALL.containsMatchIn(lower) }
+      val counted = (led.map { it.second } + courses + either + all).distinct()
+      return counted.ifEmpty {
+        CREDITS_UNLED.flatMap { it.findAll(lower) }.map { Credits(count(it)) }.distinct()
+      }
     }
 
     /** The number a match names: its first group that matched, as a word or digits. */

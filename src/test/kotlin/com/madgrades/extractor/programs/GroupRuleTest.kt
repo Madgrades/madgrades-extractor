@@ -38,6 +38,54 @@ class GroupRuleTest {
   }
 
   @Test
+  fun `words that make a number count something else state no rule`() {
+    for (label in
+      listOf(
+        "Select two of following courses OR one from below and one from the elective options:",
+        "Complete 3 of the following OR 2 of the following and 1 elective:",
+        "Select 9 credits of other elective coursework either from the list below or courses above.",
+        "Two additional courses, chosen from courses numbered 400-679 (above) or these:",
+        "Complete a minimum of 28 credits. A minimum cumulative grade point average of 2.75 is required.",
+        "Electives to reach required six courses for at least 18 credits in MATH",
+        "Additional credits to complete 24 credits.",
+        "Complete 27 credits of Spanish courses, to include the requirements below:",
+        "Five courses, at least 12 credits, in computer sciences, including:",
+        "Complete all four of the following modules. Most students complete one or two each year.",
+        "Students typically take three or four elective courses.",
+        "Select a minimum of 27 advanced-level credits in German, to include the following:",
+        "Students who complete at least 4 credits of MOL BIOL 699 fulfill both requirements",
+        "Complete the following requirements:",
+        "Complete one to three courses from:",
+        "Complete the following three courses and one elective:",
+        "Complete one course from three of the four areas:",
+        "All of the following courses satisfy the requirement:",
+        "It is recommended that students complete one of the following:",
+        "Do not take both:",
+        "Complete 2.0 GPA",
+        "Required elective courses",
+      )) assertThat(GroupRule.read(label)).isNull()
+  }
+
+  @Test
+  fun `a count keeps its rule beside words that change nothing`() {
+    assertThat(GroupRule.read("Select minimum of 3 credits")).isEqualTo(GroupRule.Credits(3))
+    assertThat(GroupRule.read("AND one of the following advanced electives:"))
+      .isEqualTo(GroupRule.Courses(1))
+    assertThat(GroupRule.read("First Semester Physics (complete one of the following):"))
+      .isEqualTo(GroupRule.Courses(1))
+    assertThat(
+        GroupRule.read("Complete one of the following (or may be satisfied by placement exam):")
+      )
+      .isEqualTo(GroupRule.Courses(1))
+    assertThat(
+        GroupRule.read("Complete 12 elective credits, to include at least one 500 level course.")
+      )
+      .isEqualTo(GroupRule.Credits(12))
+    assertThat(GroupRule.read("Complete at least one course and three credits:"))
+      .isEqualTo(GroupRule.Courses(1))
+  }
+
+  @Test
   fun `counts that disagree state no rule`() {
     assertThat(GroupRule.read("Complete one course from Set A and complete two from Set B:"))
       .isNull()

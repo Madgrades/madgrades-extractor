@@ -22,7 +22,7 @@ internal data class CourseRow(val joined: String?, val courses: List<String>, va
     private val GOES_ON = Regex("""^(?:[.\-–]\d|[.,;:)])""")
 
     /** Words after a code that make the row a sentence, such as "ASIAN 699 or any course from". */
-    private val SENTENCE = Regex("""^(?:or|and|if|is|may|must|will|when|as)\b""")
+    private val SENTENCE = Regex("""^(?:or|and(?! [A-Z])|if|is|may|must|will|when|as)\b""")
 
     /**
      * A title whose first letter is followed by a digit, such as "I0ntroduction to Speech

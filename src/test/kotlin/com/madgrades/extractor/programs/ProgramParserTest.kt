@@ -164,6 +164,65 @@ class ProgramParserTest {
   }
 
   @Test
+  fun `one sequence of several isn't required for adding up to its total`() {
+    val programs =
+      read(
+        Section(
+          "INTRODUCTORY BIOLOGY",
+          listOf(
+            row("BOTANY 130", "General Botany", "5"),
+            row("ZOOLOGY 101", "Animals", "3"),
+            row("Total Credits", credits = "8"),
+          ),
+          asks = listOf("Complete one of the following sequences:"),
+        )
+      )
+    assertThat(programs.groups.map { it.rule }).containsExactly(null)
+  }
+
+  @Test
+  fun `a rule its courses can't meet covers more than them`() {
+    val courses =
+      listOf(
+        row("MATH 221", "Calculus 1", "5", indent = 11),
+        row("MATH 222", "Calculus 2", "4", indent = 11),
+      )
+    fun rule(label: String) =
+      parse("MINOR" to listOf(row(label)) + courses).groups.map { it.rule }.single()
+    assertThat(rule("Complete 28 credits:")).isNull()
+    assertThat(rule("Complete three courses:")).isNull()
+    assertThat(rule("Complete 9 credits:")).isEqualTo(GroupRule.Credits(9))
+  }
+
+  @Test
+  fun `a choice that goes on to any course of a subject states no rule`() {
+    val programs =
+      parse(
+        "ELECTIVES" to
+          listOf(
+            row("Complete one of the following:"),
+            row("DANCE 211", "Technique", "2", indent = 11),
+            row("Any THEATRE course", indent = 11),
+          )
+      )
+    assertThat(programs.groups.map { it.rule }).containsExactly(null, null)
+  }
+
+  @Test
+  fun `a footnote that names a course isn't one`() {
+    val programs =
+      parse(
+        "ELECTIVES" to
+          listOf(
+            row("Complete one of the following:"),
+            row("GEOSCI 430", "Structural Geology", "3", indent = 11),
+            row("GEOSCI 430", "(https://guide.wisc.edu/?P=GEOSCI%20430) may be taken"),
+          )
+      )
+    assertThat(programs.items).hasSize(1)
+  }
+
+  @Test
   fun `a bare or joins the courses around it`() {
     val programs =
       parse(
