@@ -16,11 +16,12 @@ data class ParsedRequisite(
  * - a list "A, B, or C" is one OR, and "A, B, and C" one AND;
  * - a bare course number takes the subject of the course before it;
  * - ", and" or ", or" that doesn't close a comma list joins two larger clauses;
- * - otherwise mixed connectors group left to right, so "A or B and C" is (A or B) and C, which is
- *   how UW writes them;
+ * - "A and B or graduate standing" is (A and B) or the standing;
+ * - other mixed connectors, such as "A or B and C" or "A and B or C", and any other wording that
+ *   careful readers group differently, are left unread so the page shows the Guide's own words;
  * - "Not open to students with credit for ..." is returned as exclusions, never part of the tree.
- * - "(A) and (B), graduate/professional standing, or declared in C" is (A and B), standing, or C
- *   when the list goes on with no courses, as UW's engineering and math requisites mean it;
+ * - "A and (B), graduate/professional standing, or declared in C" is (A and B), standing, or C when
+ *   the list goes on with no courses, as UW's engineering and math requisites mean it;
  * - a restriction such as "Not open to students declared in Art BS" or "no concurrent enrollment
  *   with GEN BUS 110" is kept as printed, and one after a period, semicolon or comma applies to the
  *   whole requisite.
@@ -45,6 +46,12 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
   /** Operands printed in parentheses. Compared by identity. */
   private val grouped = Collections.newSetFromMap(IdentityHashMap<Requisite, Boolean>())
 
+  /** Programs printed "declared in A, or B", whose ", or" may close a longer list. By identity. */
+  private val commaOrPrograms = Collections.newSetFromMap(IdentityHashMap<Requisite, Boolean>())
+
+  /** Whether the text's grouping can be read more than one way, so no reading is given. */
+  private var doubtful = false
+
   /**
    * Subjects by their letters alone, so `AAE 215` and `EMA 201`, as requisites sometimes print
    * them, read as `A A E 215` and `E M A 201`.
@@ -55,6 +62,7 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
       .groupBy { compact(it) }
       .filterValues { it.size == 1 }
       .mapValues { it.value.single() }
+  private val catalogCodes = aliases.values.toSet()
   private val numberPattern = Regex("""(\d{3})(?!\d)""")
 
   init {
@@ -79,18 +87,29 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     return aliases[respaced] ?: respaced
   }
 
+  /**
+   * A bare number after a cross-listed course, "STAT/MATH 309, 409", may be under any of its
+   * listings, so the first the catalog has is the course.
+   */
+  private fun canonical(subjects: List<String>, number: String): String =
+    subjects
+      .map { canonical(it, number) }
+      .let { codes ->
+        codes.firstOrNull { it in catalogCodes } ?: codes.first()
+      }
+
   private fun compact(subject: String) = subject.filter { it.isLetter() }
 
   /** Every course code the text mentions, with subjects carried to bare numbers. */
   fun mentions(text: String): List<String> {
     val found = linkedSetOf<String>()
-    var current: String? = null
+    var current: List<String>? = null
     var pos = 0
     while (pos < text.length) {
       val boundary = pos == 0 || !text[pos - 1].isLetterOrDigit()
       val ref = refPattern.matchAt(text, pos)
       if (ref != null && boundary) {
-        current = ref.groupValues[1].split("/").first().trim()
+        current = ref.groupValues[1].split("/").map { it.trim() }
         found += canonical(current, ref.groupValues[2])
         pos = ref.range.last + 1
         continue
@@ -110,6 +129,8 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     bare.clear()
     grouped.clear()
     priorAlternatives.clear()
+    commaOrPrograms.clear()
+    doubtful = false
     if (raw.isNullOrBlank())
       return ParsedRequisite(null, emptyList(), ParseStatus.NONE, emptyList())
     var text = raw.replace(WHITESPACE, " ").trim().trimEnd('.')
@@ -145,7 +166,11 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         mentions(it.groupValues[1]).isNotEmpty() || !NAMED_COURSE.containsMatchIn(it.groupValues[1])
       }
     if (notOpen != null) {
-      exclusions = mentions(notOpen.groupValues[1])
+      // "credit for E C E 739 prior to Fall 2024" excludes only that term's course, so it is kept
+      // as printed.
+      if (!PRIOR.containsMatchIn(notOpen.groupValues[1])) {
+        exclusions = mentions(notOpen.groupValues[1])
+      }
       if (exclusions.isEmpty()) {
         restriction = Requisite.Audience(notOpen.value.trim().trimStart('.').trim().trimEnd('.'))
       }
@@ -177,6 +202,11 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
           }
           tree
         }
+    if (doubtful) {
+      val printed = raw.replace(WHITESPACE, " ").trim()
+      val whole = Requisite.Unparsed(printed, mentions(text))
+      return ParsedRequisite(whole, exclusions, ParseStatus.UNPARSED, listOf(printed))
+    }
     val sentences = trees + restrictions
     val tree =
       normalize(if (sentences.size == 1) sentences.single() else combine(Op.AND, sentences))
@@ -244,6 +274,9 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     val atom: Requisite? = null,
     val subjects: List<String> = emptyList(),
     val number: String = "",
+    /** A number printed without its subject. */
+    val isBare: Boolean = false,
+    val concurrentOk: Boolean = false,
   )
 
   internal fun tokenize(text: String): List<Token> {
@@ -281,6 +314,20 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         c == ';' -> {
           // UW writes ";" between alternatives: "A and B; graduate standing; or declared in C".
           tokens += Token(Kind.COMMA, ";")
+          // With no "or" or "and" after a later ";", the text doesn't say which these are.
+          val rest = text.substring(pos)
+          val closing = SEMICOLON_WORD.find(rest)
+          if (closing != null && closing.range.first > 0 && closing.value.endsWith("and", true))
+            doubtful = true
+          if (rest.trim() != ";" && !SEMICOLON_WORD.containsMatchIn(rest)) doubtful = true
+          // "EMA 202; MATH 234; or consent of instructor" lists what is needed, not alternatives.
+          if (
+            SEMICOLON_WORD.matchAt(rest, 0) == null &&
+              refPattern.containsMatchIn(rest) &&
+              SEMICOLON_WORD.containsMatchIn(rest)
+          ) {
+            doubtful = true
+          }
           if (Regex("""\s*(or|and)\b""", RegexOption.IGNORE_CASE).matchAt(text, pos + 1) == null) {
             tokens += Token(Kind.OR, ";")
           }
@@ -344,18 +391,195 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
       }
       pos += word.length
     }
-    // A bare number takes the subject of the course before it.
-    var current: String? = null
-    return tokens.map { token ->
-      when {
-        token.kind == Kind.REF -> token.also { current = it.subjects.first() }
-        token.kind == Kind.NUM && current != null ->
-          token.copy(kind = Kind.REF, subjects = listOf(current!!))
-        token.kind == Kind.NUM -> token.copy(kind = Kind.UNK)
+    return markConcurrent(carrySubjects(tokens))
+  }
+
+  /**
+   * Gives a bare number the subject of the course before it. An old number, "NURSING 605 (or PHM
+   * PRAC 605 prior to Fall 2026), 811", lends its subject only to old numbers beside it.
+   */
+  private fun carrySubjects(tokens: List<Token>): List<Token> {
+    var current: List<String>? = null
+    var old: List<String>? = null
+    // The subject each open parenthesis was read under, to notice one changed inside it.
+    val outer = ArrayDeque<List<String>?>()
+    var changedInGroup = false
+    return tokens.mapIndexed { i, token ->
+      val isOld = tokens.getOrNull(i + 1)?.kind == Kind.TERM
+      when (token.kind) {
+        Kind.LP -> token.also { outer.addLast(current) }
+        Kind.RP ->
+          token.also {
+            val before = outer.removeLastOrNull()
+            if (before != null && before != current) changedInGroup = true
+          }
+        Kind.REF -> {
+          if (isOld) old = token.subjects
+          if (!isOld || current == null) {
+            current = token.subjects
+            changedInGroup = false
+          }
+          if (!isOld) old = null
+          token
+        }
+        Kind.NUM -> {
+          val subjects = if (isOld) old ?: current else current
+          if (subjects == null) {
+            token.copy(kind = Kind.UNK)
+          } else {
+            // In "(222 and COMP SCI 240), (222 and 320)" the subject of 320 isn't clear.
+            if (changedInGroup && !(isOld && old != null)) doubtful = true
+            token.copy(kind = Kind.REF, subjects = subjects, isBare = true)
+          }
+        }
         else -> token
       }
     }
   }
+
+  /**
+   * Reads each "or concurrent enrollment" that follows the courses it covers by marking those
+   * courses, so the tree has one node for a course that may be taken before or alongside.
+   */
+  private fun markConcurrent(input: List<Token>): List<Token> {
+    val out = mutableListOf<Token>()
+    var i = 0
+    while (i < input.size) {
+      val token = input[i]
+      val run = if (token.kind == Kind.CONC) courseRun(input, i + 1) else emptyList()
+      if (run.isNotEmpty() && !closedByOr(input, run)) doubtful = true
+      if (token.kind != Kind.CONC || (out.lastOrNull()?.kind != Kind.OR && run.size < 2)) {
+        out += token
+        i++
+        continue
+      }
+      val end = if (run.isEmpty()) i + 1 else run.last() + 1
+      val before = out.dropLastWhile { it.kind == Kind.OR || it.kind == Kind.COMMA }
+      val afterComma = out.getOrNull(out.size - 2)?.kind == Kind.COMMA
+      val covered =
+        if (out.lastOrNull()?.kind != Kind.OR) emptyList()
+        else if (run.isEmpty()) coveredByBare(before, afterComma, input.getOrNull(end))
+        else coveredByName(before, run.map { input[it] })
+      if (covered.isEmpty()) {
+        out += token
+        i++
+        if (run.size > 1) {
+          // "concurrent enrollment in A, 102, or 103" allows any of them at the same time.
+          out += Token(Kind.LP, "(")
+          out += input.subList(run.first(), end)
+          out += Token(Kind.RP, ")")
+          i = end
+        }
+        continue
+      }
+      while (out.size > before.size) out.removeAt(out.size - 1)
+      for (k in covered) out[k] = out[k].copy(concurrentOk = true)
+      // "A, B, or concurrent enrollment in B" loses the "or" that closed its list.
+      val closedList = run.isNotEmpty() || covered.size > 1
+      if (
+        closedList &&
+          input.getOrNull(end)?.kind.let { it == null || it == Kind.RP } &&
+          out.last().kind == Kind.REF &&
+          out.getOrNull(out.size - 2)?.kind == Kind.COMMA
+      ) {
+        out.add(out.size - 1, Token(Kind.OR, "or"))
+        // "A and B, 102, or concurrent enrollment in 102" may be A with either course.
+        val list = out.takeLastWhile { it.kind != Kind.LP }
+        if (list.any { it.kind == Kind.AND }) doubtful = true
+      } else if (closedList && before.size > 2 && before[before.size - 2].kind == Kind.COMMA) {
+        // "A, B, or concurrent enrollment in B, and C" has lost the word its list needs.
+        doubtful = true
+      }
+      i = end
+    }
+    return out
+  }
+
+  /** The courses of "A, 102, or 103" from [start]: a course, then bare numbers in its list. */
+  private fun courseRun(tokens: List<Token>, start: Int): List<Int> {
+    if (tokens.getOrNull(start)?.kind != Kind.REF) return emptyList()
+    val run = mutableListOf(start)
+    while (true) {
+      var next = run.last() + 1
+      while (tokens.getOrNull(next)?.kind.let { it == Kind.COMMA || it == Kind.OR }) next++
+      if (next == run.last() + 1 || tokens.getOrNull(next)?.isBare != true) return run
+      // "505 or concurrent enrollment in 505, or 705 or concurrent enrollment in 705" are two.
+      if (
+        tokens.getOrNull(next + 1)?.kind == Kind.OR && tokens.getOrNull(next + 2)?.kind == Kind.CONC
+      )
+        return run
+      run += next
+    }
+  }
+
+  /** Whether a [run] of courses is one course or a list joined by "or" and nothing after it. */
+  private fun closedByOr(tokens: List<Token>, run: List<Int>): Boolean {
+    val next = tokens.drop(run.last() + 1).dropWhile { it.kind == Kind.COMMA }.take(2)
+    if (next.size == 2 && next[0].kind == Kind.AND && next[1].isBare) return false
+    return run.size == 1 || tokens[run.last() - 1].kind == Kind.OR
+  }
+
+  /** In "A, B, or concurrent enrollment in B", the places in [before] of the courses [named]. */
+  private fun coveredByName(before: List<Token>, named: List<Token>): List<Int> {
+    if (before.lastOrNull()?.kind != Kind.REF && before.lastOrNull()?.kind != Kind.RP)
+      return emptyList()
+    val places = mutableMapOf<String, Int>()
+    for (k in before.indices.reversed()) {
+      val token = before[k]
+      if (token.kind == Kind.REF) places.putIfAbsent(codeOf(token), k)
+      else if (token.kind !in LIST_KINDS) break
+    }
+    return named.map { places[codeOf(it)] ?: return emptyList() }
+  }
+
+  /**
+   * The courses a bare "or concurrent enrollment" covers: the course or "A or B" just before it, or
+   * the whole list when it closes one, "A, B, C, or concurrent enrollment".
+   */
+  private fun coveredByBare(before: List<Token>, afterComma: Boolean, next: Token?): List<Int> {
+    if (before.lastOrNull()?.kind != Kind.REF) return emptyList()
+    val covered = mutableListOf(before.size - 1)
+    var k = before.size - 2
+    while (k > 0 && before[k].kind == Kind.OR && before[k - 1].kind == Kind.REF) {
+      covered += k - 1
+      k -= 2
+    }
+    val connector = before.getOrNull(k)?.kind
+    val closesList =
+      connector == Kind.COMMA ||
+        (connector == Kind.OR || connector == Kind.AND && afterComma) &&
+          before.getOrNull(k - 1)?.kind == Kind.COMMA
+    if (!closesList) {
+      // "A and B, or concurrent enrollment" may cover both, as may "A, B, and C or concurrent
+      // enrollment".
+      if (connector == Kind.AND) {
+        val listed = before.getOrNull(k - 1)?.kind == Kind.COMMA
+        val longList =
+          before.getOrNull(k - 2)?.isBare == true ||
+            before.getOrNull(k - 3)?.kind == Kind.COMMA && before.getOrNull(k - 2)?.kind == Kind.REF
+        if (afterComma || listed && longList) doubtful = true
+      }
+      return covered
+    }
+    if (!afterComma && connector == Kind.COMMA) {
+      // "Declared in A, B or concurrent enrollment" is about B alone.
+      val earlier = before.getOrNull(k - 1)
+      if (earlier?.kind != Kind.REF || earlier.concurrentOk) return covered
+      // "A, B or concurrent enrollment" is about both when it ends there, and unclear in a longer
+      // list.
+      if (next != null && next.kind != Kind.RP) doubtful = true
+    }
+    while (k >= 0 && before[k].kind != Kind.LP) {
+      // "A and B, C, or concurrent enrollment" may be A with either course.
+      if (before[k].kind == Kind.TERM || before[k].kind == Kind.AND) doubtful = true
+      if (before[k].kind == Kind.REF) covered += k
+      else if (before[k].kind != Kind.AND && before[k].kind !in LIST_KINDS) return emptyList()
+      k--
+    }
+    return covered
+  }
+
+  private fun codeOf(token: Token) = canonical(token.subjects, token.number)
 
   /**
    * Matches a phrase at [pos]: the token it makes (null for one that only qualifies) and its end.
@@ -401,7 +625,10 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
       val end = programEnd(text, start)
       val name = text.substring(start, end).trim().replace(LEADING_ARTICLE, "")
       val names = mutableListOf<String>()
-      for (part in PROGRAM_SPLIT.split(name).map { it.trim() }.filter { it.isNotEmpty() }) {
+      // A name's own commas aren't separators.
+      val joined = COMMA_NAME.replace(name) { it.value.replace(',', NAME_COMMA) }
+      val parts = PROGRAM_SPLIT.split(joined).map { it.trim().replace(NAME_COMMA, ',') }
+      for (part in parts.filter { it.isNotEmpty() }) {
         if (names.isNotEmpty() && DEGREE_SUFFIX.matches(part)) {
           names[names.size - 1] = names.last() + ", " + part
         } else {
@@ -410,6 +637,10 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
       }
       val verb = match.groupValues[1].lowercase().let { if (it == "decl in") "declared in" else it }
       val atom = Requisite.Program(verb, names)
+      // "declared in A with senior standing" is two conditions.
+      if (WITH_CONDITION.containsMatchIn(name) || numberPattern.containsMatchIn(name))
+        doubtful = true
+      if (names.size > 1 && CLOSING_OR.containsMatchIn(name)) commaOrPrograms += atom
       return Token(Kind.ATOM, text.substring(pos, end), atom) to end
     }
     AUDIENCE.matchAt(text, pos)?.let {
@@ -499,6 +730,7 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     private fun peek(offset: Int = 0): Token? = tokens.getOrNull(index + offset)
 
     fun expression(): Requisite {
+      val groupStart = index
       val operands = mutableListOf(operand())
       val separators = mutableListOf<Separator>()
       while (true) {
@@ -506,6 +738,20 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         if (token.kind == Kind.RP) break
         if (token.kind == Kind.TERM) {
           index++
+          // "(POLI SCI 106 or 186 taken prior to Fall 2017)" may be about both.
+          val group = tokens.subList(groupStart, index - 1)
+          val alone = peek().let { it == null || it.kind == Kind.RP }
+          val oneSubject = group.count { it.kind == Kind.REF && !it.isBare } == 1
+          val pair = group.takeLast(3)
+          val closePair =
+            pair.size == 3 && pair[0].kind == Kind.REF && pair[1].kind == Kind.OR && pair[2].isBare
+          if (
+            groupStart > 0 &&
+              group.size > 1 &&
+              (closePair || alone && oneSubject && group.all { it.kind in RUN_KINDS })
+          ) {
+            doubtful = true
+          }
           operands[operands.size - 1] =
             beforeTerm(operands.last(), token.text).also {
               if (it is Requisite.Course) priorAlternatives += it
@@ -557,6 +803,8 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         Kind.PLACE -> placement()
         Kind.GRADE -> {
           val next = operand()
+          // "grade of C in A and B" may be about both.
+          if (next is Requisite.Course && peek(1)?.kind == Kind.REF) doubtful = true
           withMinGrade(next, token.text)
             ?: juxtapose(
               Requisite.Unparsed("a grade of ${token.text} or better in", emptyList()),
@@ -622,10 +870,18 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
 
     private fun course(token: Token): Requisite.Course =
       Requisite.Course(
-          code = canonical(token.subjects.first(), token.number),
-          printed = "${token.subjects.joinToString("/")} ${token.number}",
+          code = codeOf(token),
+          printed = printedOf(token),
+          concurrentOk = token.concurrentOk,
         )
-        .also { if (token.text.trim().all { it.isDigit() }) bare += it }
+        .also { if (token.isBare) bare += it }
+
+    /** A bare number is under the one listing its code names, when it names one. */
+    private fun printedOf(token: Token): String {
+      val listing =
+        token.subjects.firstOrNull { token.isBare && canonical(it, token.number) == codeOf(token) }
+      return "${listing ?: token.subjects.joinToString("/")} ${token.number}"
+    }
 
     private fun concurrent(): Requisite {
       val next = peek()
@@ -635,35 +891,61 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
       var target = operand()
       // "concurrent enrollment in A or B" takes the run of courses.
       while (peek()?.kind == Kind.OR && peek(1)?.kind == Kind.REF) {
+        // "concurrent enrollment in A or MATH 222" may mean taking MATH 222 first.
+        doubtful = true
         index++
         target = combine(Op.OR, listOf(target, operand()))
+      }
+      // "concurrent enrollment in A and CHEM 103", or in "A, CHEM 103, or ...", may be about both.
+      if ((peek()?.kind == Kind.AND || peek()?.kind == Kind.COMMA) && peek(1)?.kind == Kind.REF) {
+        doubtful = true
       }
       return Requisite.Concurrent(listOf(target))
     }
 
     private fun placement(): Requisite {
-      val targets = mutableListOf<String>()
-      while (peek()?.kind == Kind.REF) {
-        val token = tokens[index]
-        targets += canonical(token.subjects.first(), token.number)
-        index++
-        if (
-          peek()?.kind == Kind.OR &&
-            peek(1)?.kind == Kind.REF &&
-            peek(1)!!.text.all { it.isDigit() }
-        ) {
-          index++
-        } else {
-          break
-        }
-      }
+      val run = courseRun(tokens, index)
+      if (run.isEmpty()) return Requisite.Placement(emptyList())
+      // "placement into MATH 221, 222, or 234" doesn't say whether the numbers are placements or
+      // courses, nor does "placement into SPANISH 226 or SPANISH 311".
+      val next = tokens.drop(run.last() + 1)
+      if (run.zipWithNext().any { (a, b) -> b - a > 2 }) doubtful = true
+      if (next.firstOrNull()?.kind == Kind.OR && next.getOrNull(1)?.kind == Kind.REF)
+        doubtful = true
+      if (run.any { tokens[it].concurrentOk }) doubtful = true
+      val targets = run.map { codeOf(tokens[it]) }
+      index = run.last() + 1
       return Requisite.Placement(targets)
     }
+  }
+
+  /**
+   * Whether the "and" at [k] joins one alternative of a list, as in "ZOOLOGY 101 and 102, BOTANY
+   * 130, or BIOCORE 381".
+   */
+  private fun pairsInList(
+    k: Int,
+    operands: List<Requisite>,
+    separators: List<Separator>,
+  ): Boolean {
+    val before = separators.getOrNull(k - 1)
+    if (before?.op == Op.OR) return true
+    if (before != null && !before.comma) return false
+    val after = separators.getOrNull(k + 1) ?: return false
+    // "PHYSICS 201, CHEM 103 and 104, or MATH 221" may or may not need PHYSICS 201 with the pair.
+    if (before == Separator(null, true) && after == Separator(Op.OR, true)) doubtful = true
+    val closing = separators.drop(k + 1).firstOrNull { it.op != null }?.op
+    if (after != Separator(null, true) || closing != Op.OR) return false
+    // "MATH 112 and 113, 114, or 171" could pair 112 with 113 or with any of them.
+    if (operands[k + 2] in bare) doubtful = true
+    return true
   }
 
   /** Groups a flat run of operands and separators into a tree. */
   private fun resolve(operands: List<Requisite>, separators: List<Separator>): Requisite {
     if (separators.isEmpty()) return operands.single()
+    // "A or equivalent, B or equivalent" doesn't say whether both are needed.
+    if (operands.count { it == Requisite.Equivalent } > 1) doubtful = true
     // 0. "MATH 217 or 221" binds tighter than a neighbouring "and": a bare number after a plain
     //    "or" is an alternative to the course before it, so "PHYSICS 103 and MATH 217 or 221" is
     //    103 and (217 or 221).
@@ -680,18 +962,29 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
             (next in bare || next in priorAlternatives) &&
             (previous is Requisite.Course || previous in tight)
         ) {
+          // "PHYSICS 201, 207 or 247 and MATH 222" may be a list of three.
+          if (
+            previous in bare && next in bare && separators.getOrNull(k - 1) == Separator(null, true)
+          )
+            doubtful = true
           ops[ops.size - 1] = combine(Op.OR, listOf(previous, next)).also { tight += it }
+        } else if (separator == Separator(Op.OR, false) && next in priorAlternatives) {
+          // "GEOG 371 and graduate standing (or FW ECOL 371 prior to Summer 2026)" doesn't put the
+          // old number beside the course it replaced.
+          doubtful = true
+          ops += next
+          seps += separator
         } else if (
           // Likewise "or ZOOLOGY/BIOLOGY 101 and 102" is one alternative, unless the number is
           // itself the first of "274 or 284".
           separator == Separator(Op.AND, false) &&
-            separators.getOrNull(k - 1) == Separator(Op.OR, false) &&
             !(separators.getOrNull(k + 1) == Separator(Op.OR, false) &&
               operands.getOrNull(k + 2).let { it != null && it in bare }) &&
             next is Requisite.Course &&
             next in bare &&
             previous is Requisite.Course &&
-            previous !in bare
+            previous !in bare &&
+            pairsInList(k, operands, separators)
         ) {
           ops[ops.size - 1] = combine(Op.AND, listOf(previous, next)).also { tight += it }
         } else {
@@ -723,6 +1016,23 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
             operands.subList(start, operands.size),
             separators.subList(start, separators.size),
           )
+        // "Junior standing and A, or B": the standing may go with B too.
+        if (
+          op == Op.OR &&
+            parts.drop(1).any { it.hasCourse() } &&
+            (parts.first() as? Requisite.All)?.args?.first()?.isStudentStatus() == true
+        ) {
+          doubtful = true
+        }
+        // "Declared in A, and KINES 314 or graduate standing": the standing may replace both.
+        if (
+          op == Op.AND &&
+            parts.first() is Requisite.Program &&
+            separators.last() == Separator(Op.OR, false) &&
+            operands.last().let { it.isStudentStatus() && it !is Requisite.Consent }
+        ) {
+          doubtful = true
+        }
         return combine(op, parts)
       }
     }
@@ -735,21 +1045,64 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
       if (op == null) {
         var j = i
         while (j < separators.size && separators[j].op == null) j++
-        val closing = if (j < separators.size) separators[j].op!! else Op.AND
+        val closing =
+          when {
+            j < separators.size -> separators[j].op!!
+            // "ACCT I S 302, declared in Accounting MSB, or the Exchange program": the program
+            // list's own ", or" closes this one too.
+            operands.last() in commaOrPrograms ->
+              Op.OR.also {
+                if ((operands.last() as Requisite.Program).names.size > 2) doubtful = true
+              }
+            else -> Op.AND
+          }
         val end = minOf(j, separators.size - 1)
         var first = units.removeAt(units.size - 1)
         val rest = operands.subList(i + 1, end + 2)
-        // "(A) and (B), graduate/professional standing, or member of Engineering Guest Students"
-        // lists the AND of the groups beside other kinds of requirement: (A and B), standing, or
-        // member. A list that goes on with courses stays the last group's.
-        if (first in grouped && rest.all { it.walk().none { node -> node is Requisite.Course } }) {
-          while (words.lastOrNull() == Separator(Op.AND, false) && units.last() in grouped) {
+        // "A and (B), graduate/professional standing, or member of Engineering Guest Students"
+        // lists the AND of the courses beside other kinds of requirement: (A and B), standing, or
+        // member. A list that goes on with courses stays the last operand's.
+        val goesOnWithCourses = rest.any { it.hasCourse() }
+        if (closing == Op.OR && !goesOnWithCourses) {
+          while (words.lastOrNull() == Separator(Op.AND, false)) {
             words.removeAt(words.size - 1)
             first = combine(Op.AND, listOf(units.removeAt(units.size - 1), first))
           }
         }
         val members = listOf(first) + rest
+        if (closing == Op.OR) {
+          // "Satisfied QR-A and A, B, or graduate standing": the standing may replace both.
+          val mixed = goesOnWithCourses && rest.any { it.isStudentStatus() }
+          if (mixed && words.lastOrNull()?.op == Op.AND) doubtful = true
+          // "A, (B or C), or graduate standing" has parentheses an "or" list wouldn't need.
+          val groups = members.dropLast(1).filter { it in grouped && it is Requisite.AnyOf }
+          if (groups.isNotEmpty() && members.count { it.hasCourse() } > 1) doubtful = true
+        }
         units += combine(closing, members)
+        // "A, B and C or D", with a course D, is written for both groupings too.
+        if (
+          closing == Op.AND &&
+            j < separators.size &&
+            !separators[end].comma &&
+            separators.getOrNull(end + 1)?.op == Op.OR &&
+            operands[end + 2].hasCourse()
+        ) {
+          doubtful = true
+        }
+        // "A, B, or C and D" could be any of the three with D, or C with D.
+        if (closing == Op.OR && separators.getOrNull(end + 1) == Separator(Op.AND, false))
+          doubtful = true
+        // A list left open is read as "and" only for a condition beside courses or conditions.
+        val leftOpen = j == separators.size && closing == Op.AND
+        if (leftOpen && (goesOnWithCourses || words.any { it.op == Op.OR })) doubtful = true
+        // "Senior standing, declared in A, and B, C, or D" nests one list in another.
+        if (
+          closing == Op.AND &&
+            separators.getOrNull(end + 1) == Separator(null, true) &&
+            operands.drop(end + 2).any { it.hasCourse() }
+        ) {
+          doubtful = true
+        }
         i = end + 1
         continue
       }
@@ -757,11 +1110,33 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
       units += operands[i + 1]
       i++
     }
-    // 3. Left to right.
+    // 3. Left to right, which is how UW writes courses: "A or B and C" is (A or B) and C. Among
+    // conditions, "graduate standing or junior standing and satisfied QR-B" could be either, as
+    // could "RP SE 300 and declared in A or classified as B".
+    val firstOr = words.indexOfFirst { it.op == Op.OR }
+    val firstAnd = words.indexOfFirst { it.op == Op.AND }
+    if (firstOr >= 0 && firstAnd >= 0) {
+      // Only "A and B or graduate standing" reads one way: UW writes "A or B and C" and "A and B
+      // or C" for both groupings.
+      val alternatives = units.drop(firstOr + 1)
+      if (firstOr < firstAnd || !alternatives.all { it.isStudentStatus() }) doubtful = true
+      if (!units[firstOr].hasCourse() && alternatives.first() !is Requisite.Consent) doubtful = true
+    }
+    if (units.any { it == Requisite.Equivalent } && (firstAnd >= 0 || units.size < operands.size)) {
+      doubtful = true
+    }
     var tree = units[0]
     for ((word, unit) in words.zip(units.drop(1))) tree = combine(word.op!!, listOf(tree, unit))
     return tree
   }
+
+  private fun Requisite.isStudentStatus() =
+    this is Requisite.Consent ||
+      this is Requisite.Standing ||
+      this is Requisite.Program ||
+      this is Requisite.Audience
+
+  private fun Requisite.hasCourse() = walk().any { it is Requisite.Course }
 
   private fun combine(op: Op, args: List<Requisite>): Requisite {
     val flat = args.flatMap { arg ->
@@ -805,7 +1180,7 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         val args = node.args.map { normalize(it) }
         val bare = args.filter { it is Requisite.Concurrent && it.args.isEmpty() }
         if (bare.isEmpty()) {
-          combine(Op.OR, args)
+          combine(Op.OR, mergeConcurrent(args))
         } else {
           val rest = args.filter { !(it is Requisite.Concurrent && it.args.isEmpty()) }
           if (rest.isEmpty()) Requisite.Concurrent(emptyList())
@@ -814,6 +1189,24 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
       }
       else -> node
     }
+
+  /** "A, concurrent enrollment in A, or B" is A, which may be taken at the same time, or B. */
+  private fun mergeConcurrent(args: List<Requisite>): List<Requisite> {
+    val alongside =
+      args.filterIsInstance<Requisite.Concurrent>().mapNotNull {
+        (it.args.singleOrNull() as? Requisite.Course)?.code
+      }
+    val merged =
+      alongside.intersect(args.filterIsInstance<Requisite.Course>().map { it.code }.toSet())
+    return args.mapNotNull { arg ->
+      when {
+        arg is Requisite.Course && arg.code in merged -> arg.copy(concurrentOk = true)
+        arg is Requisite.Concurrent &&
+          (arg.args.singleOrNull() as? Requisite.Course)?.code in merged -> null
+        else -> arg
+      }
+    }
+  }
 
   /**
    * In "(A or B) and C or concurrent enrollment", the concurrent option belongs to C, the course
@@ -947,11 +1340,24 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
 
     val DOCTORAL_MINOR = Regex("""doctoral minor\b""", I)
     val LEADING_ARTICLE = Regex("""^(the|an|a)\s+""", I)
-    val PROGRAM_SPLIT = Regex(""",?\s+or\s+|,\s*(?:or\s+|and\s+)?""")
+    /** Between programs, but not inside "Mathematics VISP (undergraduate or graduate)". */
+    val PROGRAM_SPLIT = Regex("""(?:,?\s+or\s+|,\s*(?:or\s+|and\s+)?)(?![^()]*\))""")
+    const val NAME_COMMA = '\u0000'
+    val COMMA_NAME =
+      Regex(
+        """Arabic, Persian, and Turkish|Finance, Investment,? and Banking|""" +
+          """Applied Mathematics, (?:Physics and Engineering|Engineering and Physics)"""
+      )
+    val SEMICOLON_WORD = Regex(""";\s*(?:or|and)\b""", I)
+    val WITH_CONDITION =
+      Regex("""\bwith (?:senior|junior|sophomore|freshman|graduate)\b.*\bstanding\b""", I)
+    val CLOSING_OR = Regex(""",\s*or\s""", I)
+    val RUN_KINDS = setOf(Kind.REF, Kind.COMMA, Kind.OR)
+    val LIST_KINDS = setOf(Kind.COMMA, Kind.OR, Kind.LP, Kind.RP)
     val PROGRAM_SEPARATOR = Regex(""",?\s+(and|or)\s+|,\s*""")
     val DEGREE_SUFFIX =
       Regex(
-        """B\.?[AS]\.?|BBA|BSE|BSN|BM|M\.?[AS]\.?|MFA|ME|MSPE|Ph\.?D\.?|certificate|program|""" +
+        """B\.?[AS]\.?|BBA|BSE|BSN|BM|M\.?[AS]\.?|MFA|MBA|MM|DMA|ME|MEng|MSPE|Ph\.?D\.?|certificate|program|""" +
           """doctoral minor""",
         I,
       )
@@ -963,7 +1369,7 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         I,
       )
     val DOES_NOT_FULFILL =
-      Regex("""\.?\s*[^.]*\bdoes not (?:fulfill|satisfy) the requisite\.?""", I)
+      Regex("""[.;]?\s*[^.;]*\bdoes not (?:fulfill|satisfy) the (?:pre)?requisite\.?""", I)
     val NOT_OPEN =
       Regex(
         """\.?\s*(?:(?:Not open to|Not available to) students? (?:with credit (?:for|in)|""" +
