@@ -186,7 +186,8 @@ sealed interface GroupRule {
         "\\bany (?!of\\b)(?:[a-z&]+ ){1,4}courses? numbered\\b|" +
           "\\balso (?:select|choose|complete|take|counts?)\\b|\\bother (?:[a-z]+ )?departments?\\b|" +
           "\\bcan be accepted\\b|\\bcumulative\\b|\\bsubstitut|\\bpetition|\\bexhaustive\\b|" +
-          "\\bor (?:an )?equivalent\\b|\\bsee advisor\\b|\\balternative|"\\bsuch as\\b|\\bexamples include|\\bpartial list\\b|\\bwebsite\\b|\\bfor example\\b|\\bsuggested courses\\b|\\bwill be considered\\b|" +
+          "\\bor (?:an )?equivalent\\b|\\bsee advisor\\b|\\balternative|" +
+          "\\bsuch as\\b|\\bexamples include|\\bpartial list\\b|\\bwebsite\\b|\\bfor example\\b|\\bsuggested courses\\b|\\bwill be considered\\b|" +
           "\\b(?:additional|other|more) courses? (?:from|may|can|are|will)\\b|^or (?:an?|any|other)"
       )
 
