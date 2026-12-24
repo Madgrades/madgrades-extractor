@@ -72,7 +72,11 @@ internal class RequirementReader(private val program: Int) {
             row.text.length > LONG_LABEL &&
             (row.text.endsWith(".") || CAP.containsMatchIn(row.text))
         ) {
-          val noted = above.group.copy(label = "${above.group.label} ${plain(row.text)}")
+          val noted =
+            above.group.copy(
+              label = "${above.group.label} ${plain(row.text)}",
+              rule = above.group.rule.takeUnless { GroupRule.widens(row.text) },
+            )
           groups[groups.size - 1] = noted
           open = Open(noted, above.indent)
           continue
@@ -93,6 +97,8 @@ internal class RequirementReader(private val program: Int) {
           wider += above.group.group
           continue
         }
+        // "Up to 3 credits from courses below can go toward the required 12" widens the list above.
+        if (above != null && TOWARD.containsMatchIn(row.text)) wider += above.group.group
         if (index == 0 && intro.isNotEmpty()) start(intro, rule(asks), null, row.first)
         start(row.text, rule, row.credits, row.first)
         continue
@@ -182,7 +188,13 @@ internal class RequirementReader(private val program: Int) {
    * to where the group's courses are, with no label between, the row is one of them set wrong.
    */
   private fun ends(open: Open, row: Row, below: List<Row>): Boolean {
-    val first = open.itemIndent ?: return false
+    val first =
+      open.itemIndent
+        // "Any Political Science course numbered 100-199" with credits is a requirement by itself.
+        ?: return open.group.credits != null &&
+          row.credits != null &&
+          row.first.indent <= open.indent &&
+          ANY_NUMBERED.containsMatchIn(open.group.label)
     val left = row.first.indent < first - INDENT_SLACK
     if (!left) return open.group.credits != null && !open.credited && row.credits != null
     val next = below.firstOrNull { CourseRow.parse(it.code, it.title)?.joined == null }
@@ -303,6 +315,11 @@ internal class RequirementReader(private val program: Int) {
           "(?:sequences|options|tracks|areas|categories|groups|lists|sets|paths|themes)\\b",
         RegexOption.IGNORE_CASE,
       )
+
+    private val TOWARD =
+      Regex("\\b(?:can|may) (?:go|count|be applied) toward", RegexOption.IGNORE_CASE)
+
+    private val ANY_NUMBERED = Regex("\\bany\\b.*\\bcourses? numbered\\b", RegexOption.IGNORE_CASE)
 
     /** The start of a note that limits what counts. */
     private val CAP = Regex("^(?:only|no more than|up to)\\b", RegexOption.IGNORE_CASE)

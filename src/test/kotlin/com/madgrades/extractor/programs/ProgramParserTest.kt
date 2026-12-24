@@ -223,6 +223,35 @@ class ProgramParserTest {
   }
 
   @Test
+  fun `any course in a range with credits of its own is a requirement by itself`() {
+    val programs =
+      parse(
+        "MINOR" to
+          listOf(
+            row("Complete any Political Science course numbered 100-199 (one course)", "", "3"),
+            row("POLI SCI 205", "American Politics", "3"),
+          )
+      )
+    assertThat(programs.groups.map { it.rule }).containsExactly(null, null)
+    assertThat(programs.items.single().group).isEqualTo(2)
+  }
+
+  @Test
+  fun `a note that lets courses below count too leaves the list above no rule`() {
+    val programs =
+      parse(
+        "DEPTH" to
+          listOf(
+            row("Complete one course from the following:"),
+            row("AN SCI 515", "Meat", "3", indent = 11),
+            row("Up to 3 credits from courses listed below can go toward the required credits:"),
+            row("AN SCI 399", "Problems", "1-3", indent = 11),
+          )
+      )
+    assertThat(programs.groups.map { it.rule }).containsExactly(null, null)
+  }
+
+  @Test
   fun `a bare or joins the courses around it`() {
     val programs =
       parse(

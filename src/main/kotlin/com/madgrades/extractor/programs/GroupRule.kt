@@ -143,7 +143,7 @@ sealed interface GroupRule {
           "\\bin addition to\\b|\\binclud(?:e|es|ing)\\b(?!\\s+at least)|" +
           "(?<!or |and )\\babove\\b|\\bbeyond\\b|\\bexcept\\b|\\bnot\\b|\\bnor\\b|\\bif\\b|\\bwho\\b|" +
           "\\b(?:from|in|of|for|within) each\\b(?! of the following courses)|" +
-          "\\beach (?!of the following)|\\bper\\b|\\bevery\\b|\\bfrom $WORD\\b|\\bdifferent\\b|" +
+          "\\beach (?!of the following)|\\bper\\b|\\bevery\\b|\\b(?:from|in) $WORD\\b|\\bdifferent\\b|" +
           "\\b(?:typically|usually|normally|often|most|should)\\b|" +
           "\\b(?:recommend|suggest|encourag|prefer|fulfil|satisf)[a-z]*\\b|\\bcounts?\\b|" +
           "\\b(?:hours|semesters|one semester)\\b|\\d\\s*[-–]\\s*\\d+\\s+(?:courses?|classes)\\b"
@@ -152,7 +152,8 @@ sealed interface GroupRule {
     /** Words anywhere in a label that open its choice to more, or total the whole program. */
     private val WIDER =
       Regex(
-        "\\balso (?:select|choose|complete|take|count)\\b|\\bother departments?\\b|" +
+        "\\bany (?!of\\b)(?:[a-z&]+ ){1,4}courses? numbered\\b|" +
+          "\\balso (?:select|choose|complete|take|count)\\b|\\bother departments?\\b|" +
           "\\bcan be accepted\\b|\\bcumulative\\b|\\bor (?:additional|other|more) courses? from\\b"
       )
 
@@ -173,6 +174,9 @@ sealed interface GroupRule {
       // "Select 0-4 credits" sets no minimum, so it states no rule.
       return stated.values.flatten().distinct().singleOrNull()?.takeUnless { it.count == 0 }
     }
+
+    /** Whether a note's [text] lets courses count that aren't in the list it's about. */
+    fun widens(text: String) = WIDER.containsMatchIn(text.lowercase())
 
     /** Whether [text] asks for some of what it's over, sure or not. */
     fun asks(text: String) = stated(text).isNotEmpty()

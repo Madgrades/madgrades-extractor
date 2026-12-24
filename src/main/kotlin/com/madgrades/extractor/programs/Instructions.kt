@@ -14,14 +14,20 @@ object Instructions {
       RegexOption.IGNORE_CASE,
     )
 
+  /** A name of one of several lists to pick from, on a line of its own: "Sequence 2". */
+  private val ONE_OF_SEVERAL =
+    Regex("^(?:Sequence|Option|Track|Path|Plan|Set) (?:[A-Z]|\\d|One|Two|Three|Four)\\b.{0,40}$")
+
   private val FOOTNOTE = Regex("^\\d{1,2}(?: |$)|^\\*")
 
   /**
    * Whether [text] asks for courses or credits. A paragraph printed [after] a table can be one of
-   * its footnotes, so there only one ending in a colon is about the next table.
+   * its footnotes, so there only one ending in a colon, or naming the next list, is about the next
+   * table.
    */
   fun ask(text: String, after: Boolean): Boolean =
-    text.length <= LONGEST &&
-      ASKS.containsMatchIn(text) &&
-      (!after || text.trimEnd().endsWith(":") && !FOOTNOTE.containsMatchIn(text))
+    ONE_OF_SEVERAL.matches(text) ||
+      text.length <= LONGEST &&
+        ASKS.containsMatchIn(text) &&
+        (!after || text.trimEnd().endsWith(":") && !FOOTNOTE.containsMatchIn(text))
 }
