@@ -128,8 +128,8 @@ sealed interface GroupRule {
     private val MAY = Regex("\\bmay\\s+(?:only\\s+)?$VERB\\b")
 
     /**
-     * Phrases that change nothing about how many of the listed courses to take. They are set aside
-     * before looking for [UNSURE] words, so any wording not known here states no rule.
+     * Phrases that change nothing about how many of the listed courses to take, though they hold
+     * words that otherwise do. They are set aside before looking for [UNSURE] words.
      */
     private val KNOWN =
       listOf(
@@ -186,7 +186,7 @@ sealed interface GroupRule {
         "\\bany (?!of\\b)(?:[a-z&]+ ){1,4}courses? numbered\\b|" +
           "\\balso (?:select|choose|complete|take|counts?)\\b|\\bother (?:[a-z]+ )?departments?\\b|" +
           "\\bcan be accepted\\b|\\bcumulative\\b|\\bsubstitut|\\bpetition|\\bexhaustive\\b|" +
-          "\\bsuch as\\b|\\bexamples include|\\bpartial list\\b|\\bwebsite\\b|\\bfor example\\b|\\bsuggested courses\\b|\\bwill be considered\\b|" +
+          "\\bor (?:an )?equivalent\\b|\\bsee advisor\\b|\\balternative|"\\bsuch as\\b|\\bexamples include|\\bpartial list\\b|\\bwebsite\\b|\\bfor example\\b|\\bsuggested courses\\b|\\bwill be considered\\b|" +
           "\\b(?:additional|other|more) courses? (?:from|may|can|are|will)\\b|^or (?:an?|any|other)"
       )
 
