@@ -5,16 +5,42 @@ import org.junit.jupiter.api.Test
 
 class GroupRuleTest {
   @Test
-  fun `courses listed with no label are all required`() {
-    assertThat(GroupRule.read("")).isEqualTo(GroupRule.All)
+  fun `a list with no label states no rule`() {
+    assertThat(GroupRule.read("")).isNull()
   }
 
   @Test
-  fun `courses listed with no label follow a rule their heading states`() {
-    assertThat(GroupRule.read("", "Foundation Course (complete one of the following):"))
-      .isEqualTo(GroupRule.Courses(1))
-    assertThat(GroupRule.read("", "BASIC COMPUTER SCIENCES")).isEqualTo(GroupRule.All)
-    assertThat(GroupRule.read("Capstone", "Electives (complete two)")).isNull()
+  fun `reads courses called required`() {
+    assertThat(GroupRule.read("Required courses:")).isEqualTo(GroupRule.All)
+    assertThat(GroupRule.read("Other Required Foundation Courses")).isEqualTo(GroupRule.All)
+    assertThat(GroupRule.read("Required Courses (4 courses)")).isEqualTo(GroupRule.Courses(4))
+  }
+
+  @Test
+  fun `a cap isn't a number asked for`() {
+    assertThat(GroupRule.read("You may take only one Shakespeare course:")).isNull()
+  }
+
+  @Test
+  fun `a count of each of several lists says nothing of one`() {
+    assertThat(GroupRule.read("Complete one course from each area:")).isNull()
+  }
+
+  @Test
+  fun `a count that courses outside the list can meet states no rule`() {
+    assertThat(
+        GroupRule.read(
+          "Complete at least two courses. Students may complete either a Senior Thesis sequence " +
+            "or additional courses from the Theme requirements."
+        )
+      )
+      .isNull()
+  }
+
+  @Test
+  fun `counts that disagree state no rule`() {
+    assertThat(GroupRule.read("Complete one course from Set A and complete two from Set B:"))
+      .isNull()
   }
 
   @Test

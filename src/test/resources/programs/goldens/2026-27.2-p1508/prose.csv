@@ -1,0 +1,22 @@
+line,page,column,start,text
+75,1508,2,true,"Students in the Data Science major apply computational, mathematical,"
+76,1508,2,false,and statistical thinking to data-rich problems in a wide variety of fields
+77,1508,2,false,"in a responsible and ethical manner. This includes the ability to manage,"
+78,1508,2,false,"process, model, gain meaning and knowledge, and present data. Data"
+79,1508,2,false,science is one of the fastest growing career sectors in Wisconsin and
+80,1508,2,false,across the nation.
+81,1508,2,true,"By its very nature, the field of data science is one that teaches novel and"
+82,1508,2,false,cutting-edge ways to engage in the “continual sifting and winnowing by
+83,1508,2,false,which alone the truth can be found.”
+269,1510,2,true,"Students must complete 18 credits of upper-level major electives,"
+270,1510,2,false,including at least one course from each of the following categories:
+271,1510,2,false,"Linear Algebra, Advanced Computing, Statistical Modeling, and"
+272,1510,2,false,"Machine Learning, plus additional electives to reach the minimum"
+273,1510,2,false,credits.
+274,1510,2,true,"Additional courses taken within Advanced Computing, Statistical"
+275,1510,2,false,"Modeling, and Machine Learning may count towards other electives."
+276,1510,2,true,Students are only allowed to count one course from each of
+277,1510,2,false,"probability (MATH 331, STAT/MATH 309, STAT 311, or STAT/"
+278,1510,2,false,"MATH 431), inference (STAT/MATH 310 or STAT 312), and linear"
+279,1510,2,false,"algebra (MATH 320, MATH 340, MATH 341, MATH 345, or"
+280,1510,2,false,MATH 375) towards the major.

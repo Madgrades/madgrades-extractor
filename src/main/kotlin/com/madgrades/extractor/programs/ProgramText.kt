@@ -1,17 +1,42 @@
 package com.madgrades.extractor.programs
 
 import com.madgrades.extractor.catalog.CatalogLine
+import kotlin.math.roundToInt
 
 /** A table of contents line as printed, with its indent from the column's left edge in points. */
 data class ProgramTocLine(val page: Int, val indent: Int, val text: String)
 
-/** A heading line as printed. [line] numbers the PDF's lines in reading order from 1. */
-data class HeadingLine(val line: Int, val page: Int, val column: Int, val text: String)
+/**
+ * A heading line as printed, set in type of [size] points: a larger heading's section holds the
+ * smaller ones after it. [line] numbers the PDF's lines in reading order from 1.
+ */
+data class HeadingLine(
+  val line: Int,
+  val page: Int,
+  val column: Int,
+  val size: Int,
+  val text: String,
+)
+
+/**
+ * A line of prose as printed, such as "Complete two courses from:" above a table. [start] is
+ * whether a paragraph starts with it.
+ */
+data class ProseLine(
+  val line: Int,
+  val page: Int,
+  val column: Int,
+  val start: Boolean,
+  val text: String,
+)
 
 /**
  * One printed line of a `Code Title Credits` table, its words put in the cell under whose header
  * they start. [table] numbers the edition's tables from 1, [row] the table's lines from 1, and
- * [line] the PDF's lines in reading order from 1.
+ * [line] the PDF's lines in reading order from 1. [indent] is how far in from the column's left
+ * edge it starts, in points: courses set further in than the label above them are that label's.
+ * [bold] marks an area's label, and [start] a line that starts a row rather than wrapping the one
+ * above.
  */
 data class TableLine(
   val line: Int,
@@ -19,15 +44,22 @@ data class TableLine(
   val row: Int,
   val page: Int,
   val column: Int,
+  val indent: Int,
+  val bold: Boolean,
+  val start: Boolean,
   val code: String,
   val title: String,
   val credits: String,
 )
 
-/** What an undergraduate Guide PDF prints that the programs are read from, nothing interpreted. */
+/**
+ * What an undergraduate Guide PDF prints that the programs are read from, nothing interpreted.
+ * [prose] is only that of the sections that hold a table.
+ */
 data class RawPrograms(
   val toc: List<ProgramTocLine>,
   val headings: List<HeadingLine>,
+  val prose: List<ProseLine>,
   val tables: List<TableLine>,
 )
 
@@ -44,6 +76,17 @@ object ProgramText {
 
   /** Cells of a table row are at least this far apart; words of a sentence are closer. */
   private const val CELL_GAP = 4f
+
+  /** Lines further apart than this many times their type's size are separate paragraphs. */
+  private const val PARAGRAPH_GAP = 1.5f
+
+  /** Text smaller than this share of the body's is a footnote's mark, and not a line of it. */
+  private const val MARK_SCALE = 0.9f
+
+  private val MARK = Regex("""^[\d, ]+$""")
+
+  /** A row starts at most this far left of the Code header. */
+  private const val ROW_SLACK = 0.5f
 
   /** A title starts at most this far left of its header. */
   private const val TITLE_SLACK = 2f
@@ -73,13 +116,18 @@ object ProgramText {
     val tocPages = generateSequence(first) { it + 1 }.takeWhile { it in leaders }.toSet()
     val toc = mutableListOf<ProgramTocLine>()
     val headings = mutableListOf<HeadingLine>()
+    val prose = mutableListOf<ProseLine>()
     val tables = mutableListOf<TableLine>()
+    var previous: CatalogLine? = null
     var header: Header? = null
     var table = 0
     var row = 0
+    val body = lines.groupingBy { it.size }.eachCount().maxByOrNull { it.value }?.key ?: 0f
     for ((index, line) in lines.withIndex()) {
       val number = index + 1
       val source = line.source
+      // A footnote's mark set above its line is a line of its own.
+      if (line.size < body * MARK_SCALE && MARK.matches(line.text)) continue
       if (source.page in tocPages) {
         val edge = left[source.page to source.column] ?: 0f
         if (!line.heading) {
@@ -89,7 +137,8 @@ object ProgramText {
         continue
       }
       if (line.heading) {
-        headings += HeadingLine(number, source.page, source.column, line.text)
+        headings +=
+          HeadingLine(number, source.page, source.column, line.size.roundToInt(), line.text)
         header = null
         continue
       }
@@ -110,14 +159,25 @@ object ProgramText {
         val code = words.size - columns
         header =
           Header(
+            words[code].x - edge,
             words[code + 1].x - edge,
             if (columns == 3) words[code + 2].x - edge else Float.MAX_VALUE,
           )
         continue
       }
-      val open = header ?: continue
+      val open = header
+      val above = previous
+      previous = line
+      if (open == null) {
+        val start =
+          prose.lastOrNull()?.line != number - 1 || above == null || startsParagraph(above, line)
+        prose += ProseLine(number, source.page, source.column, start, line.text)
+        continue
+      }
       val cells = listOf(StringBuilder(), StringBuilder(), StringBuilder())
-      var prose = false
+      // Rows start no further left than the Code header; a paragraph after the table does.
+      val outside = words.isNotEmpty() && words.first().x - edge < open.code - ROW_SLACK
+      var paragraph = outside
       var last = -1
       for ((i, word) in words.withIndex()) {
         val x = word.x - edge
@@ -128,35 +188,86 @@ object ProgramText {
             else -> 0
           }
         // Text running on into the credits cell at a word's spacing is a paragraph after the table.
-        if (cell == 2 && last == 1 && word.x - words[i - 1].end < CELL_GAP) prose = true
+        if (cell == 2 && last == 1 && word.x - words[i - 1].end < CELL_GAP) paragraph = true
         last = cell
         if (cells[cell].isNotEmpty()) cells[cell].append(' ')
         cells[cell].append(word.text)
       }
-      // A long title's last word can run past the Credits header's edge, as "1899" in
-      // "...Experience
-      // Since 1899" does; one such word is the title's, not a paragraph.
+      // A long title can run past the Credits header's edge, as "1899" in "...Experience Since
+      // 1899"
+      // does: what one word, or any number on a course's row, prints there is the title's.
       val runOn = cells[2].toString()
-      if (prose && ' ' !in runOn && !CREDITS.matches(runOn)) {
+      val course = CourseRow.starts("${cells[0]}", "${cells[1]}")
+      if (paragraph && !outside && (course || ' ' !in runOn) && !CREDITS.matches(runOn)) {
         cells[1].append(' ').append(runOn)
         cells[2].clear()
-        prose = false
+        paragraph = false
       }
-      if (prose) {
+      if (paragraph) {
         header = null
+        prose += ProseLine(number, source.page, source.column, true, line.text)
         continue
       }
       val (code, title, credits) = cells
       row++
       tables +=
-        TableLine(number, table, row, source.page, source.column, "$code", "$title", "$credits")
+        TableLine(
+          number,
+          table,
+          row,
+          source.page,
+          source.column,
+          (words.first().x - edge).roundToInt(),
+          line.bold,
+          row == 1 || above == null || startsRow(above, line, "$code"),
+          "$code",
+          "$title",
+          "$credits",
+        )
       if (line.text.startsWith("Total Credits")) header = null
     }
-    return RawPrograms(toc, headings, tables)
+    return RawPrograms(toc, headings, besideTables(prose, headings, tables), tables)
+  }
+
+  private fun apart(above: CatalogLine, line: CatalogLine) =
+    line.y - above.y > line.size * PARAGRAPH_GAP
+
+  /**
+   * Whether [line] starts a paragraph after [above]: it's set apart, or, at the top of another
+   * column, [above] ended its sentence.
+   */
+  private fun startsParagraph(above: CatalogLine, line: CatalogLine) =
+    if (above.source == line.source) apart(above, line)
+    else above.text.trimEnd().lastOrNull()?.let { it in ".:;!?" } != false
+
+  /**
+   * Whether [line] starts a table row after [above]: it's set apart, or, at the top of another
+   * column, it starts in the [code] cell and not mid-sentence.
+   */
+  private fun startsRow(above: CatalogLine, line: CatalogLine, code: String) =
+    if (above.source == line.source) apart(above, line)
+    else code.isNotEmpty() && (!code.first().isLowerCase() || code.startsWith("or "))
+
+  /**
+   * The lines of [prose] in a section that also holds a table, such as "Complete courses from two
+   * of these areas:" above headings with a table each. A section ends at the next heading of its
+   * size or larger.
+   */
+  private fun besideTables(
+    prose: List<ProseLine>,
+    headings: List<HeadingLine>,
+    tables: List<TableLine>,
+  ): List<ProseLine> {
+    val starts = tables.filter { it.row == 1 }.map { it.line }
+    return prose.filter { line ->
+      val own = headings.lastOrNull { it.line < line.line } ?: return@filter false
+      val end = headings.firstOrNull { it.line > line.line && it.size >= own.size }?.line
+      starts.any { it > own.line && (end == null || it < end) }
+    }
   }
 
   /** A credits cell's text, such as `3` or `1-6`. */
   private val CREDITS = Regex("""^\d{1,2}(?:-\d{1,2})?$""")
 
-  private data class Header(val title: Float, val credits: Float)
+  private data class Header(val code: Float, val title: Float, val credits: Float)
 }

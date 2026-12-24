@@ -27,7 +27,7 @@ class ProgramsCommandTest {
 
     assertThat(code).isEqualTo(0)
     assertThat(raw.resolve("2026-27.2").listDirectoryEntries().map { it.name })
-      .containsExactly("toc.csv", "headings.csv", "table_lines.csv")
+      .containsExactly("toc.csv", "headings.csv", "prose.csv", "table_lines.csv")
     ProgramRun.clean(raw, temp.resolve("clean"))
     assertThat(temp.resolve("clean/2026-27.2").listDirectoryEntries().map { it.name })
       .containsExactly(

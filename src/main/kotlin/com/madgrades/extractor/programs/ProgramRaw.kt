@@ -6,8 +6,9 @@ import java.nio.file.Path
 import org.apache.commons.csv.CSVFormat
 
 /**
- * The raw layer of an undergraduate Guide edition: `toc.csv`, `headings.csv` and `table_lines.csv`,
- * each line as printed with its page and column. The clean step reads programs from them alone.
+ * The raw layer of an undergraduate Guide edition: `toc.csv`, `headings.csv`, `prose.csv` and
+ * `table_lines.csv`, each line as printed with its page and column. The clean step reads programs
+ * from them alone.
  */
 object ProgramRaw {
   fun write(raw: RawPrograms, dir: Path) {
@@ -18,14 +19,47 @@ object ProgramRaw {
       dir.resolve("toc.csv").toFile(),
     )
     CsvWriter.write(
-      listOf(listOf("line", "page", "column", "text")) +
+      listOf(listOf("line", "page", "column", "size", "text")) +
         raw.headings.map {
-          listOf(it.line.toString(), it.page.toString(), it.column.toString(), it.text)
+          listOf(
+            it.line.toString(),
+            it.page.toString(),
+            it.column.toString(),
+            it.size.toString(),
+            it.text,
+          )
         },
       dir.resolve("headings.csv").toFile(),
     )
     CsvWriter.write(
-      listOf(listOf("line", "table", "row", "page", "column", "code", "title", "credits")) +
+      listOf(listOf("line", "page", "column", "start", "text")) +
+        raw.prose.map {
+          listOf(
+            it.line.toString(),
+            it.page.toString(),
+            it.column.toString(),
+            it.start.toString(),
+            it.text,
+          )
+        },
+      dir.resolve("prose.csv").toFile(),
+    )
+    CsvWriter.write(
+      listOf(
+        listOf(
+          "line",
+          "table",
+          "row",
+          "page",
+          "column",
+          "indent",
+          "bold",
+          "start",
+          "code",
+          "title",
+          "credits",
+        )
+      ) +
         raw.tables.map {
           listOf(
             it.line.toString(),
@@ -33,6 +67,9 @@ object ProgramRaw {
             it.row.toString(),
             it.page.toString(),
             it.column.toString(),
+            it.indent.toString(),
+            it.bold.toString(),
+            it.start.toString(),
             it.code,
             it.title,
             it.credits,
@@ -56,6 +93,16 @@ object ProgramRaw {
           it.getValue("line").toInt(),
           it.getValue("page").toInt(),
           it.getValue("column").toInt(),
+          it.getValue("size").toInt(),
+          it.getValue("text"),
+        )
+      },
+      records(dir.resolve("prose.csv")).map {
+        ProseLine(
+          it.getValue("line").toInt(),
+          it.getValue("page").toInt(),
+          it.getValue("column").toInt(),
+          it.getValue("start").toBoolean(),
           it.getValue("text"),
         )
       },
@@ -66,6 +113,9 @@ object ProgramRaw {
           it.getValue("row").toInt(),
           it.getValue("page").toInt(),
           it.getValue("column").toInt(),
+          it.getValue("indent").toInt(),
+          it.getValue("bold").toBoolean(),
+          it.getValue("start").toBoolean(),
           it.getValue("code"),
           it.getValue("title"),
           it.getValue("credits"),

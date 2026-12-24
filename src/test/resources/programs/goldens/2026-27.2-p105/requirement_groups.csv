@@ -1,14 +1,16 @@
 program,group,section,label,rule,rule_count,credits_min,credits_max,page,column
-2,1,CORE REQUIREMENTS Mathematics and Statistics,Complete one of the following:,courses,1,4,5,105,2
-2,2,CORE REQUIREMENTS Mathematics and Statistics,Complete one of the following:,courses,1,3,4,105,2
-2,3,Chemistry,General Chemistry (Complete one of the following):,courses,1,5,10,106,1
-2,4,Chemistry,Organic Chemistry,,,,,106,1
-2,5,Physics,First Semester Physics (Complete one of the following):,courses,1,4,5,106,1
-2,6,Physics,Second Semester Physics (complete one of the following):,courses,1,4,5,106,1
-2,7,Introductory Biology,Complete one sequence:,courses,1,10,13,106,1
-2,8,Introductory Biology,Option A:,,,10,10,106,1
-2,9,Introductory Biology,Option B:,,,13,13,106,1
-2,10,Introductory Biology,Option C:,,,10,10,106,1
-2,11,Foundation Course (complete one of the following):,,courses,1,,,106,2
-2,12,Required Evolutionary Biology Course,,all,,,,106,2
-2,13,A. Cellular and Molecular Biology,,all,,,,106,2
+2,1,REQUIREMENTS FOR THE NAMED OPTION,"A minimum of 15 credits must be completed in the major that are not used elsewhere. Students must complete a minimum of 31 credits of Biological Science courses within the Introductory Biology, Foundation Course, Upper-Level Breadth in the Major, Capstone, and Evolutionary Biology Seminar requirements. Unless specifically stated otherwise, courses may not be used to meet multiple requirements of the major.",,,,,105,2
+2,2,Mathematics and Statistics,Complete one of the following:,courses,1,4,5,105,2
+2,3,Mathematics and Statistics,Complete one of the following:,courses,1,3,4,105,2
+2,4,Chemistry,General Chemistry (Complete one of the following):,courses,1,5,10,106,1
+2,5,Chemistry,Organic Chemistry,,,,,106,1
+2,6,Physics,First Semester Physics (Complete one of the following):,courses,1,4,5,106,1
+2,7,Physics,Second Semester Physics (complete one of the following):,courses,1,4,5,106,1
+2,8,Introductory Biology,Complete one sequence:,,,10,13,106,1
+2,9,Introductory Biology,Option A:,,,10,10,106,1
+2,10,Introductory Biology,Option B:,,,13,13,106,1
+2,11,Introductory Biology,Option C:,,,10,10,106,1
+2,12,Foundation Course (complete one of the following):,,courses,1,,,106,2
+2,13,UPPER-LEVEL BREADTH IN THE MAJOR,"Minimum of 13 credits required as follows and must include one approved lab course. Approved lab courses are identified as approved in parentheses after the course title in the list below. A course taken to meet the Foundation requirement may not also count as Upper-Level Breadth in the Major. • Complete at least two credits from either category A or B. • Complete at least two credits from category C. • Complete at least two credits from category D. • Additional courses needed to reach 13 credits of Upper-Level Breadth in the Major may be taken from any category (A, B, C, D, E).",,,,,106,2
+2,14,Required Evolutionary Biology Course,,all,,,,106,2
+2,15,A. Cellular and Molecular Biology,,,,,,106,2

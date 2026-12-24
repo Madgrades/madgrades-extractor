@@ -4,27 +4,180 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.jupiter.api.Test
 
 class ProgramParserTest {
-  private fun parse(vararg lines: Pair<String, List<TableLine>>): Programs {
-    val headings = mutableListOf(HeadingLine(1, 10, 1, "Economics, BA"))
+  private fun parse(vararg sections: Pair<String, List<TableLine>>) =
+    read(*sections.map { (heading, rows) -> Section(heading, rows) }.toTypedArray())
+
+  /** A table under a [heading] set [size] points, with the paragraphs [asks] between them. */
+  private data class Section(
+    val heading: String,
+    val rows: List<TableLine>,
+    val asks: List<String> = emptyList(),
+    val size: Int = 14,
+  )
+
+  private fun read(vararg sections: Section): Programs {
+    val headings = mutableListOf(HeadingLine(1, 10, 1, 18, "Economics, BA"))
+    val prose = mutableListOf<ProseLine>()
     val tables = mutableListOf<TableLine>()
-    var line = 2
-    lines.forEachIndexed { table, (heading, rows) ->
-      headings += HeadingLine(line++, 10, 1, heading)
-      rows.forEachIndexed { row, it ->
+    var line = 3
+    sections.forEachIndexed { table, section ->
+      headings += HeadingLine(line++, 10, 1, section.size, section.heading)
+      section.asks.forEach { prose += ProseLine(line++, 10, 1, true, it) }
+      section.rows.forEachIndexed { row, it ->
         tables += it.copy(line = line++, table = table + 1, row = row + 1)
       }
+      line++
     }
     return ProgramParser.parse(
       RawPrograms(
         listOf(ProgramTocLine(1, 15, "Economics, BA ........ 10")),
         headings,
+        prose,
         tables,
       )
     )
   }
 
-  private fun row(code: String, title: String = "", credits: String = "") =
-    TableLine(0, 0, 0, 10, 1, code, title, credits)
+  /** A line that starts a row. */
+  private fun row(code: String, title: String = "", credits: String = "", indent: Int = 0) =
+    TableLine(0, 0, 0, 10, 1, indent, false, true, code, title, credits)
+
+  /** A line that goes on with the row above. */
+  private fun wrapped(code: String, title: String = "") = row(code, title).copy(start = false)
+
+  /** Each group's label and rule, with the courses of its items. */
+  private fun Programs.lists() = groups.map { group ->
+    Triple(
+      group.label,
+      group.rule,
+      items.filter { it.group == group.group }.map { it.courses.joinToString(" & ") },
+    )
+  }
+
+  @Test
+  fun `ends a choice at a course set further left`() {
+    val programs =
+      parse(
+        "ELECTIVES" to
+          listOf(
+            row("Select one of the following:", credits = "3"),
+            row("ECON 330", "Money and Banking", indent = 11),
+            row("ECON 390", "Topics", indent = 11),
+            row("ECON 400", "Econometrics", "4"),
+          )
+      )
+    assertThat(programs.lists())
+      .containsExactly(
+        Triple(
+          "Select one of the following:",
+          GroupRule.Courses(1),
+          listOf("ECON 330", "ECON 390"),
+        ),
+        Triple("", null, listOf("ECON 400")),
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `keeps a course set too far left in the middle of a list`() {
+    val programs =
+      parse(
+        "ELECTIVES" to
+          listOf(
+            row("Complete 24 credits from the following:", credits = "24"),
+            row("BOTANY 300", "Plant Anatomy", indent = 11),
+            row("BOTANY 460", "General Ecology", "4"),
+            row("BOTANY 500", "Plant Physiology", indent = 11),
+          )
+      )
+    assertThat(programs.lists())
+      .containsExactly(
+        Triple(
+          "Complete 24 credits from the following:",
+          GroupRule.Credits(24),
+          listOf("BOTANY 300", "BOTANY 460", "BOTANY 500"),
+        )
+      )
+  }
+
+  @Test
+  fun `takes a rule from the paragraph above a table`() {
+    val programs =
+      read(
+        Section(
+          "ELECTIVES",
+          listOf(row("ECON 330", "Money and Banking", "3"), row("ECON 390", "Topics", "3")),
+          asks = listOf("Complete one course from:"),
+        )
+      )
+    assertThat(programs.lists())
+      .containsExactly(
+        Triple("Complete one course from:", GroupRule.Courses(1), listOf("ECON 330", "ECON 390"))
+      )
+  }
+
+  @Test
+  fun `a paragraph that picks between sequences gives the courses of one no rule`() {
+    val programs =
+      read(
+        Section(
+          "Sequence 1",
+          listOf(row("BOTANY 130", "General Botany", "5"), row("ZOOLOGY 101", "Animals", "3")),
+          asks = listOf("Complete one of the following sequences:"),
+        )
+      )
+    assertThat(programs.groups.map { it.rule }).containsExactly(null)
+  }
+
+  @Test
+  fun `a paragraph above several lists gives the first no rule`() {
+    val programs =
+      read(
+        Section(
+          "MAJOR REQUIREMENTS",
+          listOf(
+            row("ECON 301", "Intermediate Microeconomics", "4"),
+            row("Complete one of the following:", credits = "3"),
+            row("ECON 330", "Money and Banking", indent = 11),
+            row("ECON 390", "Topics", indent = 11),
+          ),
+          asks = listOf("Complete a minimum of 43 credits."),
+        )
+      )
+    assertThat(programs.groups.map { it.rule })
+      .containsExactly(null, GroupRule.Courses(1))
+      .inOrder()
+  }
+
+  @Test
+  fun `courses whose credits add up to the total are all required`() {
+    val rows =
+      listOf(
+        row("ECON 301", "Intermediate Microeconomics", "4"),
+        row("ECON 302", "Intermediate Macroeconomics", "4"),
+      )
+    val total = row("Total Credits", credits = "8")
+    assertThat(parse("CORE" to rows + total).groups.map { it.rule }).containsExactly(GroupRule.All)
+    assertThat(parse("CORE" to rows).groups.map { it.rule }).containsExactly(null)
+    val choice = listOf(row("Choose from the following courses:")) + rows + total
+    assertThat(parse("CORE" to choice).groups.map { it.rule }).containsExactly(null)
+  }
+
+  @Test
+  fun `a bare or joins the courses around it`() {
+    val programs =
+      parse(
+        "CORE" to
+          listOf(
+            row("CBE 320", "Transport Phenomena", "4"),
+            row("or"),
+            row("M E 363", "Fluid Dynamics"),
+          )
+      )
+    assertThat(programs.items.map { Triple(it.item, it.alternative, it.courses) })
+      .containsExactly(Triple(1, 1, listOf("CBE 320")), Triple(1, 2, listOf("M E 363")))
+      .inOrder()
+  }
 
   @Test
   fun `leaves out advice, honors and college-wide tables`() {
@@ -48,7 +201,7 @@ class ProgramParserTest {
             row("Data Ethics: choose one from the following"),
             row("L I S 461", "Data and Algorithms: Ethics and", "3-4"),
             row("or E C E/", "Ethics of Data for Engineers"),
-            row("I SY E 570"),
+            wrapped("I SY E 570"),
           )
       )
     assertThat(programs.groups.map { it.label })
@@ -93,7 +246,7 @@ class ProgramParserTest {
       )
     val programs =
       ProgramParser.parse(
-        RawPrograms(toc.map { ProgramTocLine(1, 0, it) }, emptyList(), emptyList())
+        RawPrograms(toc.map { ProgramTocLine(1, 0, it) }, emptyList(), emptyList(), emptyList())
       )
     assertThat(programs.programs.map { it.name to it.school })
       .containsExactly(
@@ -152,17 +305,16 @@ class ProgramParserTest {
         RawPrograms(
           listOf(ProgramTocLine(1, 15, "Economics, BA ........ 10")),
           listOf(
-            HeadingLine(1, 10, 1, "Economics, BA"),
-            HeadingLine(2, 10, 1, "REQUIREMENTS"),
-            HeadingLine(3, 10, 1, "REQUIREMENTS FOR THE MAJOR"),
+            HeadingLine(1, 10, 1, 18, "Economics, BA"),
+            HeadingLine(2, 10, 1, 14, "REQUIREMENTS"),
+            HeadingLine(3, 10, 1, 14, "REQUIREMENTS FOR THE MAJOR"),
           ),
+          emptyList(),
           listOf(
             row("ECON 301", "Intermediate Microeconomics", "4").copy(line = 4, table = 1, row = 1)
           ),
         )
       )
-    // Headings on consecutive lines are one block, the program's name and its first section here.
-    assertThat(programs.groups.map { it.section })
-      .containsExactly("Economics, BA REQUIREMENTS FOR THE MAJOR")
+    assertThat(programs.groups.map { it.section }).containsExactly("REQUIREMENTS FOR THE MAJOR")
   }
 }
