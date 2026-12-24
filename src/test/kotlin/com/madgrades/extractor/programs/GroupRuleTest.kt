@@ -165,4 +165,46 @@ class GroupRuleTest {
     assertThat(GroupRule.read("4 The following study abroad courses fulfill the requirement"))
       .isNull()
   }
+
+  @Test
+  fun `reads a name with its rule in brackets, whatever numbers the name holds`() {
+    assertThat(GroupRule.read("Engr Comm 1 (choose one)")).isEqualTo(GroupRule.Courses(1))
+    assertThat(GroupRule.read("Part 3 (2 courses)")).isEqualTo(GroupRule.Courses(2))
+    assertThat(GroupRule.read("300-level ART HIST (three required)"))
+      .isEqualTo(GroupRule.Courses(3))
+    assertThat(GroupRule.read("Capstone Course (required)")).isEqualTo(GroupRule.All)
+    assertThat(GroupRule.read("Electives (required)")).isNull()
+    assertThat(GroupRule.read("Option 5 (must be taken concurrently)")).isNull()
+    assertThat(GroupRule.read("Two courses (one required)")).isNull()
+  }
+
+  @Test
+  fun `reads headings and labels over courses that are all required`() {
+    assertThat(GroupRule.read("REQUIRED HEALTH PROMOTION CORE, 31 CREDITS"))
+      .isEqualTo(GroupRule.All)
+    assertThat(GroupRule.read("MACHINE LEARNING AND DATA SCIENCE REQUIRED COURSES"))
+      .isEqualTo(GroupRule.All)
+    assertThat(GroupRule.read("REQUIRED STUDIO COURSES - GRAPHIC DESIGN OPTION"))
+      .isEqualTo(GroupRule.All)
+    assertThat(GroupRule.read("Required Area Elective")).isEqualTo(GroupRule.All)
+    assertThat(GroupRule.read("Required Area Electives")).isNull()
+    assertThat(GroupRule.read("Complete these lecture courses:")).isEqualTo(GroupRule.All)
+  }
+
+  @Test
+  fun `reads one course that must come from a list, and additional courses from it`() {
+    assertThat(
+        GroupRule.read(
+          "An economics course must be taken as part of the liberal studies electives and " +
+            "selected from the following list:"
+        )
+      )
+      .isEqualTo(GroupRule.Courses(1))
+    assertThat(GroupRule.read("Select ONE of the following four courses:"))
+      .isEqualTo(GroupRule.Courses(1))
+    assertThat(GroupRule.read("Select two additional courses from the following:"))
+      .isEqualTo(GroupRule.Courses(2))
+    assertThat(GroupRule.read("Select two courses. Additional courses from the list may count"))
+      .isNull()
+  }
 }

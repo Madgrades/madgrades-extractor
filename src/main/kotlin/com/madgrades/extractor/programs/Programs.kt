@@ -194,11 +194,43 @@ object ProgramParser {
           if (i > 0 && asks.isNotEmpty() && told.add(block.line))
             reader.note(block.text, asks.map { it.text }, asks.first().page, asks.first().column)
         } else {
-          reader.table(block.text, asks.map { it.text }, lines)
+          val over = around.getOrNull(i - 1)?.takeIf { i > 1 }
+          reader.table(
+            block.text,
+            asks.map { it.text },
+            lines,
+            over?.let { over(it, blocks, paragraphs, tables, block) },
+          )
         }
       }
       if (around.isEmpty()) reader.table("", emptyList(), lines)
     }
+  }
+
+  /**
+   * The rule [above], a heading with no table of its own, gives the one table under [block], a
+   * heading below it. "One course from each of the following areas:" is one from each heading's
+   * table. "Select one course from the following:" is about the table when it is the only one.
+   */
+  private fun over(
+    above: Block,
+    blocks: List<Block>,
+    paragraphs: List<Paragraph>,
+    tables: List<List<TableLine>>,
+    block: Block,
+  ): GroupRule? {
+    fun end(of: Block) =
+      blocks.firstOrNull { it.line > of.line && it.size >= of.size }?.line ?: Int.MAX_VALUE
+    fun within(of: Block) = tables.filter { it.first().line in of.line until end(of) }
+    val first = blocks.first { it.line > above.line }.line
+    if (within(block).size != 1 || within(above).any { it.first().line < first }) return null
+    val asks = paragraphs.filter {
+      it.line in above.line until first &&
+        (GroupRule.asks(it.text) || GroupRule.oneFromEach(it.text))
+    }
+    val ask = asks.lastOrNull()?.text?.trim()?.takeIf { it.endsWith(":") } ?: return null
+    if (GroupRule.oneFromEach(ask)) return GroupRule.Courses(1)
+    return if (asks.size == 1 && within(above).size == 1) GroupRule.read(ask) else null
   }
 
   /** The headings a line after [blocks] is under, largest first. */

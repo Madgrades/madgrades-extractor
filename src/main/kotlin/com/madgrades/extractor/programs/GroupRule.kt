@@ -77,7 +77,8 @@ sealed interface GroupRule {
 
     /**
      * "Complete all of the following:", "Complete the following courses:", "Data Modeling: complete
-     * both", "Other Required Foundation Courses".
+     * both", "Other Required Foundation Courses", "Required Health Promotion Core, 31 Credits",
+     * "Capstone Course (required)", "Complete these lecture courses:", "Must take:".
      */
     private val ALL =
       Regex(
@@ -85,7 +86,11 @@ sealed interface GroupRule {
           "\\b$VERB\\s+the following(?!\\s+(?:options|sequences|requirements))\\b|" +
           "\\b$VERB\\s+(?:both|all)\\s*(?:courses?\\s*)?(?:[:.)]|$)|" +
           "\\b$VERB\\s+all\\s+$WORD\\b|" +
-          "^(?:[a-z]+\\s+){0,3}required\\s+(?:(?!elective)[a-z]+\\s+){0,3}courses?\\s*:?$|" +
+          "^(?:[a-z]+\\s+){0,5}required\\s+(?:(?!elective)[a-z]+\\s+){0,3}" +
+          "(?:courses?(?:\\s+-\\s+[a-z ]+\\s+option)?|core,\\s+\\d+\\s+credits)\\s*:?$|" +
+          "^required(?:\\s+[a-z]+){1,2}\\s+elective$|" +
+          "^(?!.*(?:elective|option))[^()]{3,50}\\s\\(required\\)\\s*:?$|" +
+          "\\b$VERB\\s+these(?:\\s+[a-z]+)?\\s+courses:$|^must take:$|" +
           "^complete sequence:$"
       )
 
@@ -109,6 +114,7 @@ sealed interface GroupRule {
           "\\(\\s*(?:$VERB\\s+(?:only\\s+)?$NUMBER|$NUMBER\\s+(?:courses?|of the following))" +
             "(?:\\s+(?:required|from the following|of the following))?\\s*[,)]"
         ),
+        Regex("\\(\\s*$NUMBER\\s+required\\s*\\)"),
         Regex("\\b$NUMBER\\s+courses?\\s+(?:is|are)\\s+required\\b"),
         Regex("[—–-]\\s*$NUMBER\\s+courses?\\b"),
         Regex("^$NUMBER\\s+courses?\\s+(?:required|from)\\b"),
@@ -123,6 +129,16 @@ sealed interface GroupRule {
      */
     private val EITHER =
       Regex("\\bcomplete\\s+either(?:\\s+(?:course|of the following))?\\s*(?:[:.)]|$)")
+
+    /** "An economics course must be taken ... and selected from the following list:". */
+    private val ONE_LISTED =
+      Regex("^an? [a-z ]+ course must be taken (?:[a-z ]+ )?from the following list:$")
+
+    /**
+     * A name with the whole of its rule in brackets after it: "Engr Comm 1 (choose one)", "Part 2
+     * (1 course)", "300-level ART HIST (three required)". A number in the name counts nothing.
+     */
+    private val NAMED = Regex("^([^():.,;]{3,50}) (\\([^()]{3,30}\\)):?$")
 
     /** "You may take only one Shakespeare course": a cap, not a number asked for. */
     private val MAY = Regex("\\bmay\\s+(?:only\\s+)?$VERB\\b")
@@ -145,6 +161,7 @@ sealed interface GroupRule {
           "with a grade of [a-d]{1,2}",
           "(?:for|and|at|with)(?: a)?(?: total of| minimum of| at least)? $NUMBER credits?(?: total)?",
           "from at least $WORD subjects",
+          "of the following $WORD(?= courses?)",
           "(?:at|in|of) the \\d00",
           "after completing [a-z ]*\\d{3} and [a-z ]*\\d{3},",
           "by placement or by completing the course",
@@ -188,7 +205,13 @@ sealed interface GroupRule {
           "\\bcan be accepted\\b|\\bcumulative\\b|\\bsubstitut|\\bpetition|\\bexhaustive\\b|" +
           "\\bor (?:an )?equivalent\\b|\\bsee advisor\\b|\\balternative|" +
           "\\bsuch as\\b|\\bexamples include|\\bpartial list\\b|\\bwebsite\\b|\\bfor example\\b|\\bsuggested courses\\b|\\bwill be considered\\b|" +
-          "\\b(?:additional|other|more) courses? (?:from|may|can|are|will)\\b|^or (?:an?|any|other)"
+          "(?<!\\b$WORD )\\b(?:additional|other|more) courses? (?:from|may|can|are|will)\\b|^or (?:an?|any|other)"
+      )
+
+    private val ONE_FROM_EACH =
+      Regex(
+        "\\b(?:one|1) course(?: and (?:at least )?$NUMBER credits)? from each " +
+          "(?:of the following )?(?:areas?|categor(?:y|ies)|groups?)(?: \\([^()]*\\))?:$"
       )
 
     private val SENTENCE_END = Regex("(?<=[a-z\\d)][.?!]) (?=[A-Z])")
@@ -202,12 +225,24 @@ sealed interface GroupRule {
     fun read(text: String): GroupRule? {
       val label = text.replace(Regex("\\s+"), " ").trim()
       if (WIDER.containsMatchIn(label.lowercase())) return null
+      if (ONE_LISTED.matches(label.lowercase())) return Courses(1)
+      NAMED.matchEntire(label.lowercase())?.let {
+        val (name, bracket) = it.destructured
+        val rule = stated(bracket).singleOrNull()
+        if (rule != null && stated(name).isEmpty() && !UNSURE.containsMatchIn(name)) return rule
+      }
       val stated =
         label.split(SENTENCE_END).associateWith { stated(it) }.filterValues { it.isNotEmpty() }
       if (stated.keys.any { unsure(it) }) return null
       // "Select 0-4 credits" sets no minimum, so it states no rule.
       return stated.values.flatten().distinct().singleOrNull()?.takeUnless { it.count == 0 }
     }
+
+    /**
+     * Whether an introduction's [text] asks for one course from each of the lists that follow, each
+     * under a heading of its own: "15 credits and one course from each of the following areas:".
+     */
+    fun oneFromEach(text: String) = ONE_FROM_EACH.containsMatchIn(text.lowercase())
 
     /** Whether a note's [text] lets courses count that aren't in the list it's about. */
     fun widens(text: String) = WIDER.containsMatchIn(text.lowercase())

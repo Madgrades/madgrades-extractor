@@ -268,6 +268,46 @@ class ProgramParserTest {
     assertThat(programs.groups.map { it.rule }).containsExactly(null)
   }
 
+  private fun table(vararg codes: String) = codes.map { row(it, "Title", "3") }
+
+  @Test
+  fun `one course from each area is one from each heading's table`() {
+    val programs =
+      read(
+        Section(
+          "RELATED AREAS",
+          emptyList(),
+          listOf("15 credits and one course from each of the following areas:"),
+        ),
+        Section("Psychology", table("PSYCH 202", "HDFS 262"), size = 12),
+        Section("Statistics", table("STAT 301", "STAT 371"), size = 12),
+        Section("ELECTIVES", table("ECON 301", "ECON 302")),
+      )
+    assertThat(programs.groups.associate { it.section to it.rule })
+      .containsExactly(
+        "RELATED AREAS",
+        null,
+        "Psychology",
+        GroupRule.Courses(1),
+        "Statistics",
+        GroupRule.Courses(1),
+        "ELECTIVES",
+        null,
+      )
+  }
+
+  @Test
+  fun `a choice above a heading is about its table when it's the only one`() {
+    val ask = listOf("Select one course from the following:")
+    val history = Section("HISTORY COURSES", table("HISTORY 101", "HISTORY 102"), size = 12)
+    val one = read(Section("EUROPEAN HISTORY", emptyList(), ask), history)
+    assertThat(one.groups.map { it.rule }).containsExactly(null, GroupRule.Courses(1)).inOrder()
+
+    val asian = Section("ASIAN COURSES", table("ASIAN 101", "ASIAN 102"), size = 12)
+    val two = read(Section("NON-WESTERN HISTORY", emptyList(), ask), history, asian)
+    assertThat(two.groups.map { it.rule }).containsExactly(null, null, null)
+  }
+
   @Test
   fun `a bare or joins the courses around it`() {
     val programs =
