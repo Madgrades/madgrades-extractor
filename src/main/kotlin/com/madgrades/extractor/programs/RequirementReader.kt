@@ -1,0 +1,364 @@
+package com.madgrades.extractor.programs
+
+/**
+ * Reads a [program]'s requirement tables, one after another, into numbered groups, items and
+ * ranges.
+ */
+internal class RequirementReader(private val program: Int) {
+  val groups = mutableListOf<RequirementGroup>()
+  val items = mutableListOf<RequirementItem>()
+  val ranges = mutableListOf<RequirementRange>()
+
+  /** A row of a table: its first line and those it wraps onto. */
+  private class Row(val lines: List<TableLine>, or: Boolean = false) {
+    val first = lines.first()
+
+    /** The cells across, a line at a time, as a label prints them. */
+    val text = clean(lines.joinToString(" ") { "${it.code} ${it.title}" })
+    val code = (if (or) "or " else "") + join(lines.map { it.code })
+    val title = clean(lines.joinToString(" ") { it.title })
+    val creditsText = clean(lines.joinToString(" ") { it.credits })
+    val credits = Credits.parse(creditsText)
+  }
+
+  /** The group being read, and where its courses start across the page. */
+  private inner class Open(val group: RequirementGroup, val indent: Int) {
+    var itemIndent: Int? = null
+    var items = 0
+    var alternatives = 0
+    var credited = false
+  }
+
+  /** Adds a group for what [asks] of a section whose own headings hold the tables. */
+  fun note(section: String, asks: List<String>, page: Int, column: Int) {
+    add(section, asks.joinToString(" "), null, null, page, column)
+  }
+
+  /** Reads a table under [section], whose instructions right above it are [asks]. */
+  fun table(section: String, asks: List<String>, lines: List<TableLine>) {
+    val rows = alternatives(rows(lines))
+    val firstGroup = groups.size
+    // The groups whose choice goes on past their items, to such as "Any DANCE course".
+    val wider = mutableSetOf<Int>()
+    var open: Open? = null
+    var total: Credits? = null
+    val intro = clean(asks.joinToString(" "))
+    fun start(label: String, rule: GroupRule?, credits: Credits?, line: TableLine) =
+      Open(add(section, label, rule, credits, line.page, line.column), line.indent).also {
+        open = it
+      }
+    for ((index, row) in rows.withIndex()) {
+      if (row.code.startsWith("Total Credits") || row.text.startsWith("Total Credits")) {
+        total = row.credits
+        break
+      }
+      // A footnote's mark on its own line.
+      if (row.code.all { it.isDigit() } && row.title.isEmpty()) continue
+      val course = CourseRow.parse(row.code, row.title)
+      // A footnote that names a course, with the link the Guide's PDF prints after its code.
+      if (course != null && row.title.contains("(http")) continue
+      if (course == null) {
+        // A note under a label that asks for a number, before any course, such as "Only one linear
+        // algebra course may count towards the major", belongs to that label.
+        val rule = GroupRule.read(row.text)
+        val above = open
+        if (
+          above != null &&
+            above.items == 0 &&
+            GroupRule.asks(above.group.label) &&
+            rule == null &&
+            row.credits == null &&
+            !row.first.bold &&
+            row.text.length > LONG_LABEL &&
+            (row.text.endsWith(".") || CAP.containsMatchIn(row.text))
+        ) {
+          val noted =
+            above.group.copy(
+              label = "${above.group.label} ${plain(row.text)}",
+              rule = above.group.rule.takeUnless { GroupRule.widens(row.text) },
+            )
+          groups[groups.size - 1] = noted
+          open = Open(noted, above.indent)
+          continue
+        }
+        // A row among a label's courses set as they are, such as "Any DANCE course", is one more
+        // choice. Where courses are set as far left as their label, such a row is the next label.
+        val next = rows.getOrNull(index + 1)
+        if (
+          above != null &&
+            above.itemIndent == row.first.indent &&
+            (next == null || next.first.indent <= row.first.indent) &&
+            (above.indent < row.first.indent || ANY_COURSE.containsMatchIn(row.text)) &&
+            rule == null &&
+            !row.first.bold &&
+            !row.text.endsWith(":")
+        ) {
+          add(section, row.text, null, row.credits, row.first.page, row.first.column)
+          wider += above.group.group
+          continue
+        }
+        // "Up to 3 credits from courses below can go toward the required 12" widens the list above.
+        // So does a note such as "Additional art history courses will be considered".
+        if (
+          above != null &&
+            (TOWARD.containsMatchIn(row.text) || rule == null && GroupRule.widens(row.text))
+        )
+          wider += above.group.group
+        if (index == 0 && intro.isNotEmpty()) start(intro, rule(asks), null, row.first)
+        start(row.text, rule, row.credits, row.first)
+        continue
+      }
+      val indent = row.first.indent
+      val current = open
+      val group =
+        when {
+          current == null ->
+            start(
+              intro,
+              if (asks.isEmpty()) GroupRule.read(section) else rule(asks),
+              null,
+              row.first,
+            )
+          course.joined != null && current.items > 0 -> current
+          ends(current, row, rows.drop(index + 1)) -> start("", null, null, row.first)
+          else -> current
+        }
+      if (course.joined == null || group.items == 0) {
+        group.items++
+        group.alternatives = 1
+        group.itemIndent = group.itemIndent ?: indent
+        group.credited = group.credited || row.credits != null
+      }
+      when {
+        course.joined == "or" &&
+          group.items > 0 &&
+          items.lastOrNull()?.group == group.group.group -> group.alternatives++
+        course.joined == "&" && items.lastOrNull()?.group == group.group.group -> {
+          val above = items.removeAt(items.size - 1)
+          items +=
+            above.copy(
+              courses = above.courses + course.courses,
+              title = clean("${above.title} ${course.title}"),
+              credits = above.credits ?: row.credits,
+            )
+          continue
+        }
+      }
+      items +=
+        RequirementItem(
+          program,
+          group.group.group,
+          group.items,
+          group.alternatives,
+          course.courses,
+          course.title,
+          row.credits,
+          row.first.page,
+          row.first.column,
+        )
+    }
+    allIfTheyAddUp(firstGroup, total)
+    // Instructions above a table with several lists ask for a number of them all, not of the first.
+    val lists = items.filter { it.group > firstGroup }.map { it.group }.distinct()
+    if (asks.isNotEmpty() && lists.size > 1 && lists.first() == firstGroup + 1)
+      groups[firstGroup] =
+        groups[firstGroup].let { if (it.label == plain(intro)) it.copy(rule = null) else it }
+    // A label over other labels asks for a number of the lists under them, which its words tell.
+    val listed = items.map { it.group }.toSet()
+    for (i in firstGroup until groups.size) if (
+      groups[i].group !in listed || groups[i].group in wider || !possible(groups[i])
+    )
+      groups[i] = groups[i].copy(rule = null)
+  }
+
+  /**
+   * Whether [group]'s items are enough for its rule. When they aren't, it covers more than them.
+   */
+  private fun possible(group: RequirementGroup): Boolean {
+    val own = items.filter { it.group == group.group }.groupBy { it.item }.values
+    return when (val rule = group.rule) {
+      is GroupRule.Courses -> rule.count <= own.size
+      is GroupRule.Credits -> {
+        val most = own.map { item -> item.mapNotNull { it.credits?.max }.maxOrNull() }
+        most.any { it == null } || rule.count <= most.sumOf { it!! }
+      }
+      else -> true
+    }
+  }
+
+  /**
+   * Whether a course's [row] is no longer one of [open]'s: it's set further left than they are, or
+   * it has credits of its own after courses that share the ones printed beside their label, as a
+   * required course after "Select one of the following: 3" does. When the rows [below] it go back
+   * to where the group's courses are, with no label between, the row is one of them set wrong.
+   */
+  private fun ends(open: Open, row: Row, below: List<Row>): Boolean {
+    val first =
+      open.itemIndent
+        // "Any Political Science course numbered 100-199" with credits is a requirement by itself.
+        ?: return open.group.credits != null &&
+          row.credits != null &&
+          row.first.indent <= open.indent &&
+          ANY_NUMBERED.containsMatchIn(open.group.label)
+    val left = row.first.indent < first - INDENT_SLACK
+    if (!left) return open.group.credits != null && !open.credited && row.credits != null
+    val next = below.firstOrNull { CourseRow.parse(it.code, it.title)?.joined == null }
+    return next == null ||
+      CourseRow.parse(next.code, next.title) == null ||
+      next.first.indent < first - INDENT_SLACK
+  }
+
+  /**
+   * Marks every group of one table that states no rule required when all the table's courses'
+   * credits add up to its total and no heading or label speaks of a choice. A label that asks for
+   * fewer of its courses than the total takes loses its rule: the two disagree.
+   */
+  private fun allIfTheyAddUp(from: Int, total: Credits?) {
+    if (total == null) return
+    val own = groups.subList(from, groups.size)
+    if (
+      own.any {
+        it.credits != null || it.rule == null && CHOICE.containsMatchIn("${it.section} ${it.label}")
+      }
+    )
+      return
+    val numbers = own.map { it.group }.toSet()
+    val credits = items.filter { it.group in numbers && it.alternative == 1 }.map { it.credits }
+    if (credits.isEmpty() || credits.any { it == null }) return
+    if (credits.sumOf { it!!.min } != total.min || credits.sumOf { it!!.max } != total.max) return
+    for (i in own.indices) {
+      val listed = items.filter { it.group == own[i].group }.distinctBy { it.item }.size
+      if (listed == 0) continue
+      val rule = own[i].rule
+      // "Select one of the following:" over courses that must all be taken to reach the total.
+      if (rule == null) own[i] = own[i].copy(rule = GroupRule.All)
+      else if (rule is GroupRule.Courses && rule.count < listed) own[i] = own[i].copy(rule = null)
+    }
+  }
+
+  /**
+   * The one rule [asks] state, or null when none or several do. One that picks between sequences or
+   * other lists, each under a heading of its own, says nothing of the courses in one of them.
+   */
+  private fun rule(asks: List<String>) =
+    asks
+      .filter { GroupRule.asks(it) || GroupRule.widens(it) }
+      .map { it to GroupRule.read(it) }
+      .singleOrNull()
+      ?.takeUnless { (ask, _) -> OF_LISTS.containsMatchIn(ask) }
+      ?.second
+
+  private fun add(
+    section: String,
+    label: String,
+    rule: GroupRule?,
+    credits: Credits?,
+    page: Int,
+    column: Int,
+  ): RequirementGroup {
+    val group =
+      RequirementGroup(program, groups.size + 1, section, plain(label), rule, credits, page, column)
+    groups += group
+    for (m in RANGE.findAll(label)) {
+      ranges +=
+        RequirementRange(
+          program,
+          group.group,
+          m.groupValues[1],
+          m.groupValues[2].toInt(),
+          m.groupValues[3].takeIf { it.isNotEmpty() }?.toInt(),
+        )
+    }
+    return group
+  }
+
+  /** [rows] with a bare "or" between two courses read as part of the second one's row. */
+  private fun alternatives(rows: List<Row>): List<Row> {
+    fun bare(row: Row?) = row != null && row.text.trim().lowercase() == "or"
+    return rows.mapIndexedNotNull { i, row ->
+      val course = CourseRow.parse(row.code, row.title)
+      when {
+        bare(row) -> null
+        bare(rows.getOrNull(i - 1)) && course != null && course.joined == null ->
+          Row(row.lines, or = true)
+        else -> row
+      }
+    }
+  }
+
+  private fun rows(lines: List<TableLine>): List<Row> {
+    val rows = mutableListOf<MutableList<TableLine>>()
+    var starred = false
+    for (line in lines) {
+      // A footnote's star, set a little higher than the row it marks.
+      if (line.code.isEmpty() && line.title == "*") {
+        starred = true
+        continue
+      }
+      val above = rows.lastOrNull()?.let { join(it.map { l -> l.code }) }
+      // A code cut off at a slash goes on in the next line however far down it is, as across a
+      // page. A course under a whole course is a row of its own however close it's set.
+      val cut = above?.endsWith("/") == true
+      val whole =
+        above != null &&
+          (starred || CourseRow.parse(above, "") != null) &&
+          CourseRow.parse(line.code, line.title)?.joined.let { it == null || it == "or" } &&
+          CourseRow.parse(line.code, line.title) != null
+      if (above == null || !cut && (line.start || whole)) rows += mutableListOf(line)
+      else rows.last() += line
+      starred = false
+    }
+    return rows.map { Row(it) }
+  }
+
+  companion object {
+    /** A label at least this long is a sentence. */
+    private const val LONG_LABEL = 40
+
+    private val OF_LISTS =
+      Regex(
+        "\\b(?:one|two|three|four|five) of (?:the following|these|those)\\s+(?:\\w+\\s+){0,2}" +
+          "(?:sequences|options|tracks|areas|categories|groups|lists|sets|paths|themes)\\b",
+        RegexOption.IGNORE_CASE,
+      )
+
+    private val TOWARD =
+      Regex("\\b(?:can|may) (?:go|count|be applied) toward", RegexOption.IGNORE_CASE)
+
+    private val ANY_NUMBERED = Regex("\\bany\\b.*\\bcourses? numbered\\b", RegexOption.IGNORE_CASE)
+
+    /** The start of a note that limits what counts. */
+    private val CAP = Regex("^(?:only|no more than|up to)\\b", RegexOption.IGNORE_CASE)
+
+    /** Words that leave a choice, or ask for a number the reader wasn't sure of. */
+    private val CHOICE =
+      Regex(
+        "\\b(?:choose|select|one|two|three|four|five|six|either|or|options?|sequences?|tracks?|" +
+          "paths?|sets?|areas?|electives?|each|at least|minimum|maximum|credits?)\\b",
+        RegexOption.IGNORE_CASE,
+      )
+
+    /** A row that lets any course of some kind count. */
+    private val ANY_COURSE =
+      Regex("^(?:any|all|other|additional|courses numbered)\\b", RegexOption.IGNORE_CASE)
+
+    /** A link's address, which the Guide's PDF prints after its words. */
+    private val ADDRESS = Regex(""" ?\((?:https?://|mailto:)[^)]*\)""")
+
+    private fun plain(label: String) = label.replace(ADDRESS, "").trim()
+
+    /** Courses this many points apart across the page are at the same indent. */
+    private const val INDENT_SLACK = 4
+
+    private val RANGE =
+      Regex(
+        """(${CourseRow.SUBJECT}) courses? numbered (\d{3})(?:\s*[-–]\s*(\d{3})| (?:or|and) (?:above|higher))"""
+      )
+
+    private fun clean(text: String) = text.replace(Regex("\\s+"), " ").trim()
+
+    /** A code cell's lines joined, one cut at a slash or hyphen going on in the next. */
+    private fun join(lines: List<String>) =
+      clean(lines.joinToString(" ")).replace(Regex(" ?/ ?"), "/").replace("- ", "-")
+  }
+}

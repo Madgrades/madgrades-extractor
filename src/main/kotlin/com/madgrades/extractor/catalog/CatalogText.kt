@@ -19,19 +19,26 @@ data class Word(val text: String, val x: Float, val end: Float)
 /**
  * One line of a catalog PDF in reading order. [heading] marks text set larger than the page's body
  * text, such as a subject's name where its courses start. [words] places the line's words, for
- * reading tables by column.
+ * reading tables by column. [size] is its largest type in points, [bold] whether it starts in a
+ * bold font and [y] its baseline from the page's top.
  */
 data class CatalogLine(
   val text: String,
   val source: LineSource,
   val heading: Boolean = false,
   val words: List<Word> = emptyList(),
+  val size: Float = 0f,
+  val bold: Boolean = false,
+  val y: Float = 0f,
 )
 
 /** Reads a CourseLeaf catalog PDF as lines in reading order, a column at a time. */
 object CatalogText {
   /** Below this, two runs of text on a line are separate words, not separate columns. */
   private const val MIN_COLUMN_GAP = 6f
+
+  /** At most this many lines run across the gutter of a page of two columns. */
+  private const val MAX_OVERRUNS = 4
 
   /** Glyphs whose baselines differ by at most this share a line. */
   private const val LINE_Y_TOLERANCE = 1.5f
@@ -60,6 +67,7 @@ object CatalogText {
     val y: Float,
     val size: Float,
     val spaceWidth: Float,
+    val bold: Boolean = false,
   )
 
   /**
@@ -79,8 +87,10 @@ object CatalogText {
     if (body.isEmpty()) return emptyList()
     val bodySize = body.map { it.size }.sorted()[body.size / 2]
     val at = if (split) columnSplit(body, pageWidth) else null
+    val overrun = if (split && at == null) overrunColumns(body, pageWidth) else null
     val columns =
-      if (at == null) listOf(0 to body)
+      if (overrun != null) overrun
+      else if (at == null) listOf(0 to body)
       else
         listOf(
           1 to body.filter { it.x + it.width / 2 < at },
@@ -93,6 +103,9 @@ object CatalogText {
           source = LineSource(page, column),
           heading = line.maxOf { it.size } >= bodySize * HEADING_SCALE,
           words = words(line),
+          size = line.maxOf { it.size },
+          bold = line.first().bold,
+          y = line.first().y,
         )
       }
     }
@@ -144,6 +157,32 @@ object CatalogText {
     return best
       ?.let { (it.first + it.last) / 2f }
       ?.takeIf { split -> glyphs.any { it.x > split } && glyphs.any { it.x + it.width < split } }
+  }
+
+  /**
+   * The two columns of a page whose gutter a few lines run across, such as a web address too long
+   * to wrap: the split is found without those lines, and each goes whole to the column it starts
+   * in. Null when more than [MAX_OVERRUNS] do, as on a page of one column.
+   */
+  private fun overrunColumns(glyphs: List<Glyph>, pageWidth: Float): List<Pair<Int, List<Glyph>>>? {
+    // Glyphs come in the order they're drawn, so a run is one column's even where it's drawn over
+    // the other's text.
+    val runs = mutableListOf<MutableList<Glyph>>()
+    for (glyph in glyphs) {
+      val last = runs.lastOrNull()?.last()
+      val gap = if (last == null) 0f else glyph.x - (last.x + last.width)
+      if (last != null && abs(last.y - glyph.y) <= LINE_Y_TOLERANCE && gap in -1f..MIN_COLUMN_GAP)
+        runs.last() += glyph
+      else runs += mutableListOf(glyph)
+    }
+    val (across, within) =
+      runs.partition { run ->
+        run.first().x < pageWidth / 2 && run.last().let { it.x + it.width } > pageWidth / 2
+      }
+    if (across.size !in 1..MAX_OVERRUNS) return null
+    val at = columnSplit(within.flatten(), pageWidth) ?: return null
+    val (left, right) = (within + across).partition { run -> run.first().x < at }
+    return listOf(1 to left.flatten(), 2 to right.flatten())
   }
 
   /** Groups glyphs into lines by baseline, top to bottom, each sorted left to right. */
@@ -216,6 +255,7 @@ object CatalogText {
             y = position.yDirAdj,
             size = position.fontSizeInPt,
             spaceWidth = position.widthOfSpace.takeIf { it > 0 && !it.isNaN() } ?: 2f,
+            bold = position.font?.name.orEmpty().contains("Bold"),
           )
         }
       lines += layOut(currentPageNo + pageOffset, glyphs, currentPage.mediaBox.width, split)

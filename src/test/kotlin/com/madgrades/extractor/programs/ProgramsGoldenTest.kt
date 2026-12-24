@@ -62,6 +62,7 @@ class ProgramsGoldenTest {
     for ((dir, name) in
       listOf(
         raw to "headings.csv",
+        raw to "prose.csv",
         raw to "table_lines.csv",
         clean to "programs.csv",
         clean to "requirement_groups.csv",

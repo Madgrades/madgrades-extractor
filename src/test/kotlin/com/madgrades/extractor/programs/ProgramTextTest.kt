@@ -59,4 +59,29 @@ class ProgramTextTest {
       )
       .inOrder()
   }
+
+  @Test
+  fun `keeps an alternative whose long title runs past the Credits header in its table`() {
+    val lines =
+      listOf(
+        line(1, "Code" to 36f, "Title" to 120f, "Credits" to 540f),
+        line(
+          1,
+          "or" to 47f,
+          "LAND" to 59f,
+          "ARC/" to 85f,
+          "Urbanism:" to 120f,
+          "Engagement" to 477f,
+          "in" to 529f,
+          "the" to 543f,
+        ),
+        line(1, "CHICLA" to 59f, "475" to 95f, "City" to 120f),
+      )
+    assertThat(cells(lines))
+      .containsExactly(
+        listOf("or LAND ARC/", "Urbanism: Engagement in the", ""),
+        listOf("CHICLA 475", "City", ""),
+      )
+      .inOrder()
+  }
 }

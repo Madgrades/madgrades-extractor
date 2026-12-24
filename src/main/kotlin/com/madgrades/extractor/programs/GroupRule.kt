@@ -13,7 +13,7 @@ sealed interface GroupRule {
   /** How many courses or credits it asks for, or null for every course. */
   val count: Int?
 
-  /** Every course of the group: courses listed with no label, or "Complete the following:". */
+  /** Every course of the group: "Complete the following:". */
   data object All : GroupRule {
     override val name = "all"
     override val count: Int? = null
@@ -43,62 +43,212 @@ sealed interface GroupRule {
         "nine" to 9,
         "ten" to 10,
       )
-    private const val NUMBER = "(one|two|three|four|five|six|seven|eight|nine|ten|\\d{1,2})"
+    private const val NUMBER =
+      "(one|two|three|four|five|six|seven|eight|nine|ten|\\d{1,2}(?![.]?\\d))"
     private const val WORD = "(one|two|three|four|five|six|seven|eight|nine|ten)"
     private const val VERB = "(?:complete|select|choose|take)"
 
-    /** "Select 9 credits", "Complete at least 6 credits", "choose 3-6 credits". */
+    /**
+     * "Select 9 credits", "Complete at least 6 credits", "choose 3-6 credits", "Select a minimum of
+     * 6 additional MARKETNG credits", "Complete 5 elective credits". Up to three words may stand
+     * between the number and "credits", but not a course or another number, as in "Complete at
+     * least one course and three credits".
+     */
     private val CREDITS =
       Regex(
-        "\\b$VERB\\s+(?:at least\\s+|a minimum of\\s+)?$NUMBER(?:\\s*[-–]\\s*\\d+)?" +
-          "(?:\\s+additional)?\\s+credits?\\b"
+        "\\b$VERB\\s+(?:at least\\s+|(?:a\\s+)?minimum of\\s+|any\\s+)?$NUMBER(?:\\s*[-–]\\s*\\d+)?" +
+          "(?:\\s+additional)?(?:\\s+(?!(?:courses?|and|or|$WORD)\\b)[a-z&/-]{1,16}){0,3}?\\s+credits?\\b"
+      )
+
+    /**
+     * Credits a label asks for without a verb before them, at its start or after its name: "18
+     * credits, chosen from:", "Directed Study—3 credits from:", "Two credits minimum required",
+     * "(Minimum of 3 credits)". Elsewhere in a sentence, as in "a maximum of 6 credits from" or "to
+     * reach the minimum of 45 credits", they cap the group or total the program. They are read
+     * after a number of courses, so "Complete four courses for at least 12 credits from" stays
+     * four.
+     */
+    private val CREDITS_UNLED =
+      listOf(
+        Regex("(?:^|[—–:]\\s*)$NUMBER\\s+credits?,?\\s+(?:chosen\\s+)?from\\b"),
+        Regex("^$NUMBER\\s+credits?\\s+minimum\\b"),
+        Regex("\\(\\s*minimum of\\s+$NUMBER\\s+credits?\\s*\\)"),
       )
 
     /**
      * "Complete all of the following:", "Complete the following courses:", "Data Modeling: complete
-     * both".
+     * both", "Other Required Foundation Courses".
      */
     private val ALL =
       Regex(
         "^(?:$VERB\\s+)?(?:all|each)\\s+(?:of\\s+)?the following\\b|" +
-          "\\b$VERB\\s+the following(?!\\s+(?:options|sequences))\\b|" +
-          "\\b$VERB\\s+(?:both|all)\\s*(?:courses?\\s*)?(?:[:.]|$)"
+          "\\b$VERB\\s+the following(?!\\s+(?:options|sequences|requirements))\\b|" +
+          "\\b$VERB\\s+(?:both|all)\\s*(?:courses?\\s*)?(?:[:.)]|$)|" +
+          "\\b$VERB\\s+all\\s+$WORD\\b|" +
+          "^(?:[a-z]+\\s+){0,3}required\\s+(?:(?!elective)[a-z]+\\s+){0,3}courses?\\s*:?$|" +
+          "^complete sequence:$"
       )
 
     /**
      * "Complete one of the following:", "Complete at least one from the following:", "Complete
-     * two:", "(complete one)", "One of the following:", "Two Core ECON courses:". A label starting
-     * with a bare digit is a footnote mark or a course number, so only a word starts one.
+     * two:", "(complete one)", "One of the following:", "Two Core ECON courses:", "Complete any two
+     * of the following", "Complete a minimum of three", "(complete either)", "Human Geography (1
+     * course)", "Perspectives (Two courses):", "(One course from the following)", "Introductory
+     * Psychology—one course:", "3 courses required", "1 course from the following:", "Plus two
+     * from:", "At least one of the following courses:", "Required 1 course". A label starting with
+     * a bare digit is a footnote mark or a course number, so a digit starts one only before
+     * "course".
      */
     private val COURSES =
       listOf(
-        Regex("\\b$VERB\\s+(?:at least\\s+)?$NUMBER\\b"),
-        Regex("^$WORD\\s+(?:of the following|(?:[a-z&/ ]+\\s)?courses?\\b)"),
+        Regex("\\b$VERB\\s+(?:at least\\s+|(?:a\\s+)?minimum of\\s+|only\\s+|any\\s+)?$NUMBER\\b"),
+        Regex(
+          "^$WORD\\s+(?:of the following|(?:(?!(?:and|or|set)\\b)[a-z&/]+\\s+){0,4}courses?\\b)"
+        ),
+        Regex(
+          "\\(\\s*(?:$VERB\\s+(?:only\\s+)?$NUMBER|$NUMBER\\s+(?:courses?|of the following))" +
+            "(?:\\s+(?:required|from the following|of the following))?\\s*[,)]"
+        ),
+        Regex("\\b$NUMBER\\s+courses?\\s+(?:is|are)\\s+required\\b"),
+        Regex("[—–-]\\s*$NUMBER\\s+courses?\\b"),
+        Regex("^$NUMBER\\s+courses?\\s+(?:required|from)\\b"),
+        Regex("^(?:plus|and)\\s+$WORD\\s+(?:from|of the following)\\b"),
+        Regex("^at least\\s+$WORD\\s+of the following\\b"),
+        Regex("\\brequired\\s+$NUMBER\\s+courses?\\b"),
       )
 
     /**
-     * The rule a group's [label] states, or null when it states none. Courses listed with no label
-     * are all required, unless the [section] heading above them states a rule, as in "Foundation
-     * Course (complete one of the following):".
+     * "(complete either)", "complete either course": one of the two. "Choose either the Fashion
+     * Sequence or the Textiles" picks between sequences, not courses.
      */
-    fun read(label: String, section: String = ""): GroupRule? =
-      if (label.isBlank()) stated(section) ?: All else stated(label)
+    private val EITHER =
+      Regex("\\bcomplete\\s+either(?:\\s+(?:course|of the following))?\\s*(?:[:.)]|$)")
 
-    private fun stated(text: String): GroupRule? {
-      val lower = text.lowercase().replace(Regex("\\s+"), " ").trim()
-      CREDITS.find(lower)?.let {
-        // "Select 0-4 credits" sets no minimum, so it states no rule.
-        val credits = count(it.groupValues[1])
-        return if (credits > 0) Credits(credits) else null
-      }
-      COURSES.firstNotNullOfOrNull { it.find(lower) }
-        ?.let {
-          val courses = count(it.groupValues[1])
-          return if (courses > 0) Courses(courses) else null
-        }
-      return if (ALL.containsMatchIn(lower)) All else null
+    /** "You may take only one Shakespeare course": a cap, not a number asked for. */
+    private val MAY = Regex("\\bmay\\s+(?:only\\s+)?$VERB\\b")
+
+    /**
+     * Phrases that change nothing about how many of the listed courses to take, though they hold
+     * words that otherwise do. They are set aside before looking for [UNSURE] words.
+     */
+    private val KNOWN =
+      listOf(
+          "(?:to )?include at least $WORD [^:.]*?courses?",
+          "at least",
+          "introduction to",
+          "only $WORD",
+          "(?:a )?minimum of",
+          "(?:all )?(?:students|majors|you)(?: in [a-z &]+?)? (?:must|are required to)",
+          "(?:is|are) required",
+          "must be from",
+          "(?:or|and) (?:above|higher|better|more|below)",
+          "with a grade of [a-d]{1,2}",
+          "(?:for|and|at|with)(?: a)?(?: total of| minimum of| at least)? $NUMBER credits?(?: total)?",
+          "from at least $WORD subjects",
+          "(?:at|in|of) the \\d00",
+          "after completing [a-z ]*\\d{3} and [a-z ]*\\d{3},",
+          "by placement or by completing the course",
+        )
+        .map { Regex("\\b$it(?![a-z\\d])") }
+
+    /**
+     * Words that make a sentence's number something other than how many of the listed courses to
+     * take: a choice beyond the list ("or one from below and one elective"), a total it adds up to
+     * ("to reach 24 credits"), a part of it ("including:"), one of many ("one course per area"),
+     * advice or a condition. A sentence with one states no rule, since a wrong one is worse.
+     */
+    private val UNSURE =
+      Regex(
+        "\\b(?:or|and|plus|then)\\s+(?:$WORD|\\d{1,2}(?!\\d|-)|$VERB|courses?|from|these|those|" +
+          "an?|any|other|another|more|additional|approved|equivalent)\\b|" +
+          "\\b(?:to|if|unless|until|when|while|before|after|during|who|whose|that|which|than|but|" +
+          "is|are|was|be|been|will|would|may|might|can|cannot|could|should|must|have|has|had|do|" +
+          "does|did|not|no|nor|never|none|neither|only|also|except|exceptions?|excluding|without|" +
+          "with|plus|minus|beyond|besides|above|per|every|either|otherwise|instead|includ[a-z]*|" +
+          "maximum|most|more|less|fewer|up|some|several|half|twice|once|times|hours|semesters|" +
+          "one semester|different|optional|typically|usually|normally|often|counts?|such|like|" +
+          "examples?|sample|partial|popular|tracks?|areas|groups?|categories|category|sets?|themes?|" +
+          "(?:recommend|suggest|encourag|prefer|fulfil|satisf|substitut|petition|waive)[a-z]*)\\b|" +
+          "\\b(?:any|the) [a-z&]+ department\\b|\\bfocus area:?$|\\bemphasis:?$|\\ba (?:semester|year)\\b|" +
+          "\\bin (?:residence|the major|the program|the degree)\\b|" +
+          "\\bfollowing(?: [a-z]+)? (?:or|/) |\\b(?:outside|previously|conditionally|prerequisite)\\b|" +
+          "\\beach (?!of the following)|\\bin addition\\b|\\b(?:from|in|of) $WORD\\b|" +
+          "\\d\\s*[-–]\\s*\\d+\\s+(?:courses?|classes)\\b"
+      )
+
+    /** A number of courses or credits. A second one, as in "one lecture, two labs", is unsure. */
+    private val AMOUNT =
+      Regex("\\b(?:$WORD|(?<!-)\\d{1,2}(?![\\d.-]))(?! of the)\\b|\\b$NUMBER of the\\b")
+
+    /** Words anywhere in a label that open its choice to more, or total the whole program. */
+    private val WIDER =
+      Regex(
+        "\\bany (?!of\\b)(?:[a-z&]+ ){1,4}courses? numbered\\b|" +
+          "\\balso (?:select|choose|complete|take|counts?)\\b|\\bother (?:[a-z]+ )?departments?\\b|" +
+          "\\bcan be accepted\\b|\\bcumulative\\b|\\bsubstitut|\\bpetition|\\bexhaustive\\b|" +
+          "\\bor (?:an )?equivalent\\b|\\bsee advisor\\b|\\balternative|" +
+          "\\bsuch as\\b|\\bexamples include|\\bpartial list\\b|\\bwebsite\\b|\\bfor example\\b|\\bsuggested courses\\b|\\bwill be considered\\b|" +
+          "\\b(?:additional|other|more) courses? (?:from|may|can|are|will)\\b|^or (?:an?|any|other)"
+      )
+
+    private val SENTENCE_END = Regex("(?<=[a-z\\d)][.?!]) (?=[A-Z])")
+    private val ASIDE = Regex("\\([^()]*\\)")
+
+    /**
+     * The rule a group's [text] states, or null when it states none, or several that differ, such
+     * as "Complete one course from Set A and two courses from Set B", or when its words leave it
+     * unsure what the number counts.
+     */
+    fun read(text: String): GroupRule? {
+      val label = text.replace(Regex("\\s+"), " ").trim()
+      if (WIDER.containsMatchIn(label.lowercase())) return null
+      val stated =
+        label.split(SENTENCE_END).associateWith { stated(it) }.filterValues { it.isNotEmpty() }
+      if (stated.keys.any { unsure(it) }) return null
+      // "Select 0-4 credits" sets no minimum, so it states no rule.
+      return stated.values.flatten().distinct().singleOrNull()?.takeUnless { it.count == 0 }
     }
 
-    private fun count(word: String) = WORDS[word] ?: word.toInt()
+    /** Whether a note's [text] lets courses count that aren't in the list it's about. */
+    fun widens(text: String) = WIDER.containsMatchIn(text.lowercase())
+
+    /** Whether [text] asks for some of what it's over, sure or not. */
+    fun asks(text: String) = stated(text).isNotEmpty()
+
+    /** Whether [sentence], but for asides that state no rule, has words that make it [UNSURE]. */
+    private fun unsure(sentence: String): Boolean {
+      val said =
+        ASIDE.replace(sentence) { if (stated(it.value).isEmpty()) "" else it.value }
+          .lowercase()
+          .replace(Regex("^(?:and|plus|then) "), "")
+      val rest =
+        KNOWN.fold(EITHER.replace(said, "").replace(MAY, "")) { it, known ->
+          known.replace(it, " ")
+        }
+      return UNSURE.containsMatchIn(rest) || AMOUNT.findAll(rest).count() > 1
+    }
+
+    /** The rules one [sentence] states. */
+    private fun stated(sentence: String): List<GroupRule> {
+      val lower = sentence.lowercase().trim().replace(MAY, "may")
+      val led = CREDITS.findAll(lower).map { it.range to Credits(count(it)) }.toList()
+      // "Complete 6 credits" is also "Complete 6"; the credits say what of.
+      val courses =
+        COURSES.flatMap { it.findAll(lower) }
+          .filter { match -> led.none { (range, _) -> match.range.first in range } }
+          .map { Courses(count(it)) }
+      val either = if (EITHER.containsMatchIn(lower)) listOf(Courses(1)) else emptyList()
+      val all = listOf(All).filter { ALL.containsMatchIn(lower) }
+      val counted = (led.map { it.second } + courses + either + all).distinct()
+      return counted.ifEmpty {
+        CREDITS_UNLED.flatMap { it.findAll(lower) }.map { Credits(count(it)) }.distinct()
+      }
+    }
+
+    /** The number a match names: its first group that matched, as a word or digits. */
+    private fun count(match: MatchResult): Int {
+      val word = match.groupValues.drop(1).first { it.isNotEmpty() }
+      return WORDS[word] ?: word.toInt()
+    }
   }
 }
