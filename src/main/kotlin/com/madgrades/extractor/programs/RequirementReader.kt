@@ -98,7 +98,12 @@ internal class RequirementReader(private val program: Int) {
           continue
         }
         // "Up to 3 credits from courses below can go toward the required 12" widens the list above.
-        if (above != null && TOWARD.containsMatchIn(row.text)) wider += above.group.group
+        // So does a note such as "Additional art history courses will be considered".
+        if (
+          above != null &&
+            (TOWARD.containsMatchIn(row.text) || rule == null && GroupRule.widens(row.text))
+        )
+          wider += above.group.group
         if (index == 0 && intro.isNotEmpty()) start(intro, rule(asks), null, row.first)
         start(row.text, rule, row.credits, row.first)
         continue
@@ -237,7 +242,8 @@ internal class RequirementReader(private val program: Int) {
    */
   private fun rule(asks: List<String>) =
     asks
-      .mapNotNull { ask -> GroupRule.read(ask)?.let { ask to it } }
+      .filter { GroupRule.asks(it) || GroupRule.widens(it) }
+      .map { it to GroupRule.read(it) }
       .singleOrNull()
       ?.takeUnless { (ask, _) -> OF_LISTS.containsMatchIn(ask) }
       ?.second

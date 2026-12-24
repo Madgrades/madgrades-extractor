@@ -18,7 +18,8 @@ import picocli.CommandLine.Parameters
   description =
     [
       "Reads undergraduate Guide PDFs, each named for its edition like 2025-26.1.pdf, into " +
-        "<edition>/toc.csv, <edition>/headings.csv and <edition>/table_lines.csv (every line of " +
+        "<edition>/toc.csv, <edition>/headings.csv, <edition>/prose.csv (the text of sections with a " +
+        "table) and <edition>/table_lines.csv (every line of " +
         "every Code Title Credits table, its words put under the header they start below)."
     ],
 )

@@ -252,6 +252,23 @@ class ProgramParserTest {
   }
 
   @Test
+  fun `an unsure paragraph beside a sure one leaves the table no rule`() {
+    val programs =
+      read(
+        Section(
+          "LABORATORY COURSE",
+          listOf(row("MCDB 505", "Laboratory", "2"), row("MCDB 506", "Laboratory", "2")),
+          asks =
+            listOf(
+              "Complete 2 credits minimum:",
+              "Students who complete at least 4 credits of Independent Study fulfill both:",
+            ),
+        )
+      )
+    assertThat(programs.groups.map { it.rule }).containsExactly(null)
+  }
+
+  @Test
   fun `a bare or joins the courses around it`() {
     val programs =
       parse(

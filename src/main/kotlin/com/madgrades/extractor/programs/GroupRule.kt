@@ -128,6 +128,30 @@ sealed interface GroupRule {
     private val MAY = Regex("\\bmay\\s+(?:only\\s+)?$VERB\\b")
 
     /**
+     * Phrases that change nothing about how many of the listed courses to take. They are set aside
+     * before looking for [UNSURE] words, so any wording not known here states no rule.
+     */
+    private val KNOWN =
+      listOf(
+          "(?:to )?include at least $WORD [^:.]*?courses?",
+          "at least",
+          "introduction to",
+          "only $WORD",
+          "(?:a )?minimum of",
+          "(?:all )?(?:students|majors|you)(?: in [a-z &]+?)? (?:must|are required to)",
+          "(?:is|are) required",
+          "must be from",
+          "(?:or|and) (?:above|higher|better|more|below)",
+          "with a grade of [a-d]{1,2}",
+          "(?:for|and|at|with)(?: a)?(?: total of| minimum of| at least)? $NUMBER credits?(?: total)?",
+          "from at least $WORD subjects",
+          "(?:at|in|of) the \\d00",
+          "after completing [a-z ]*\\d{3} and [a-z ]*\\d{3},",
+          "by placement or by completing the course",
+        )
+        .map { Regex("\\b$it(?![a-z\\d])") }
+
+    /**
      * Words that make a sentence's number something other than how many of the listed courses to
      * take: a choice beyond the list ("or one from below and one elective"), a total it adds up to
      * ("to reach 24 credits"), a part of it ("including:"), one of many ("one course per area"),
@@ -135,26 +159,35 @@ sealed interface GroupRule {
      */
     private val UNSURE =
       Regex(
-        "\\bor\\s+(?:$WORD|\\d{1,2}(?!\\d|-)|$VERB|courses?|from|these|those|an?|any|other|" +
-          "another|more|additional|approved|equivalent)\\b|" +
-          "(?<=\\S )and\\s+(?:at least\\s+)?(?:$WORD|\\d{1,2}(?!\\d))(?!\\s+credits?)\\b|" +
-          "(?<=\\S )and\\s+$VERB\\b|" +
-          "\\bto\\s+(?:$WORD|\\d|reach|achieve|complete|meet|total|fulfill?|satisfy|bring|earn)|" +
-          "\\bin addition to\\b|\\binclud(?:e|es|ing)\\b(?!\\s+at least)|" +
-          "(?<!or |and )\\babove\\b|\\bbeyond\\b|\\bexcept\\b|\\bnot\\b|\\bnor\\b|\\bif\\b|\\bwho\\b|" +
-          "\\b(?:from|in|of|for|within) each\\b(?! of the following courses)|" +
-          "\\beach (?!of the following)|\\bper\\b|\\bevery\\b|\\b(?:from|in) $WORD\\b|\\bdifferent\\b|" +
-          "\\b(?:typically|usually|normally|often|most|should)\\b|" +
-          "\\b(?:recommend|suggest|encourag|prefer|fulfil|satisf)[a-z]*\\b|\\bcounts?\\b|" +
-          "\\b(?:hours|semesters|one semester)\\b|\\d\\s*[-–]\\s*\\d+\\s+(?:courses?|classes)\\b"
+        "\\b(?:or|and|plus|then)\\s+(?:$WORD|\\d{1,2}(?!\\d|-)|$VERB|courses?|from|these|those|" +
+          "an?|any|other|another|more|additional|approved|equivalent)\\b|" +
+          "\\b(?:to|if|unless|until|when|while|before|after|during|who|whose|that|which|than|but|" +
+          "is|are|was|be|been|will|would|may|might|can|cannot|could|should|must|have|has|had|do|" +
+          "does|did|not|no|nor|never|none|neither|only|also|except|exceptions?|excluding|without|" +
+          "with|plus|minus|beyond|besides|above|per|every|either|otherwise|instead|includ[a-z]*|" +
+          "maximum|most|more|less|fewer|up|some|several|half|twice|once|times|hours|semesters|" +
+          "one semester|different|optional|typically|usually|normally|often|counts?|such|like|" +
+          "examples?|sample|partial|popular|tracks?|areas|groups?|categories|category|sets?|themes?|" +
+          "(?:recommend|suggest|encourag|prefer|fulfil|satisf|substitut|petition|waive)[a-z]*)\\b|" +
+          "\\b(?:any|the) [a-z&]+ department\\b|\\bfocus area:?$|\\bemphasis:?$|\\ba (?:semester|year)\\b|" +
+          "\\bin (?:residence|the major|the program|the degree)\\b|" +
+          "\\bfollowing(?: [a-z]+)? (?:or|/) |\\b(?:outside|previously|conditionally|prerequisite)\\b|" +
+          "\\beach (?!of the following)|\\bin addition\\b|\\b(?:from|in|of) $WORD\\b|" +
+          "\\d\\s*[-–]\\s*\\d+\\s+(?:courses?|classes)\\b"
       )
+
+    /** A number of courses or credits. A second one, as in "one lecture, two labs", is unsure. */
+    private val AMOUNT =
+      Regex("\\b(?:$WORD|(?<!-)\\d{1,2}(?![\\d.-]))(?! of the)\\b|\\b$NUMBER of the\\b")
 
     /** Words anywhere in a label that open its choice to more, or total the whole program. */
     private val WIDER =
       Regex(
         "\\bany (?!of\\b)(?:[a-z&]+ ){1,4}courses? numbered\\b|" +
-          "\\balso (?:select|choose|complete|take|count)\\b|\\bother departments?\\b|" +
-          "\\bcan be accepted\\b|\\bcumulative\\b|\\bor (?:additional|other|more) courses? from\\b"
+          "\\balso (?:select|choose|complete|take|counts?)\\b|\\bother (?:[a-z]+ )?departments?\\b|" +
+          "\\bcan be accepted\\b|\\bcumulative\\b|\\bsubstitut|\\bpetition|\\bexhaustive\\b|" +
+          "\\bsuch as\\b|\\bexamples include|\\bpartial list\\b|\\bwebsite\\b|\\bfor example\\b|\\bsuggested courses\\b|\\bwill be considered\\b|" +
+          "\\b(?:additional|other|more) courses? (?:from|may|can|are|will)\\b|^or (?:an?|any|other)"
       )
 
     private val SENTENCE_END = Regex("(?<=[a-z\\d)][.?!]) (?=[A-Z])")
@@ -184,9 +217,14 @@ sealed interface GroupRule {
     /** Whether [sentence], but for asides that state no rule, has words that make it [UNSURE]. */
     private fun unsure(sentence: String): Boolean {
       val said =
-        ASIDE.replace(sentence) { if (stated(it.value).isEmpty()) "" else it.value }.lowercase()
-      val either = EITHER.replace(said, "")
-      return UNSURE.containsMatchIn(either) || Regex("\\beither\\b").containsMatchIn(either)
+        ASIDE.replace(sentence) { if (stated(it.value).isEmpty()) "" else it.value }
+          .lowercase()
+          .replace(Regex("^(?:and|plus|then) "), "")
+      val rest =
+        KNOWN.fold(EITHER.replace(said, "").replace(MAY, "")) { it, known ->
+          known.replace(it, " ")
+        }
+      return UNSURE.containsMatchIn(rest) || AMOUNT.findAll(rest).count() > 1
     }
 
     /** The rules one [sentence] states. */
