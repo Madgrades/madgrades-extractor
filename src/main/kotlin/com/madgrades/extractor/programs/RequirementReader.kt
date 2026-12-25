@@ -295,6 +295,7 @@ internal class RequirementReader(private val program: Int) {
     val group =
       RequirementGroup(program, groups.size + 1, section, plain(label), rule, credits, page, column)
     groups += group
+    if (EXCEPTION.containsMatchIn(label)) return group
     for (m in RANGE.findAll(label)) {
       ranges +=
         RequirementRange(
@@ -388,6 +389,14 @@ internal class RequirementReader(private val program: Int) {
 
     /** Courses this many points apart across the page are at the same indent. */
     private const val INDENT_SLACK = 4
+
+    /** Words that leave out some of a range's courses, which its numbers alone would let count. */
+    private val EXCEPTION =
+      Regex(
+        "\\b(?:except|exclud\\w+|other than|cannot|may not|do not|not (?:already|otherwise)|" +
+          "being used|replaced)\\b",
+        RegexOption.IGNORE_CASE,
+      )
 
     private val RANGE =
       Regex(

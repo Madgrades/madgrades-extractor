@@ -123,11 +123,13 @@ object ProgramParser {
       RegexOption.IGNORE_CASE,
     )
 
-  /** Headings of rules about credits and grades rather than of courses to take. */
+  /**
+   * Headings of rules about credits and grades, or of admission, rather than of courses to take.
+   */
   private val NOT_COURSES =
     Regex(
       "\\b(?:RESIDENC[EY]|QUALITY OF WORK|FOOTNOTES?|GRADUATION|DEGREE AUDIT|NOTES?|REGULATIONS|" +
-        "TRANSFER)\\b",
+        "TRANSFER|PREREQUISITES)\\b|^APPLICATION$",
       RegexOption.IGNORE_CASE,
     )
 
@@ -243,6 +245,7 @@ object ProgramParser {
     val paragraphs = said.filter { p ->
       blocks.lastOrNull { it.line < p.line }.let { it == null || holdsTable(it, blocks, tables) }
     }
+    val headings = blocks.indices.map { around(blocks.take(it + 1)) }
     // What [around]'s heading [i] asks, up to the next heading or the line [start].
     fun asks(around: List<Block>, i: Int, start: Int): List<Paragraph> {
       val block = around[i]
@@ -260,7 +263,8 @@ object ProgramParser {
     fun tellAround(around: List<Block>, start: Int) {
       for (i in 1 until around.size - 1) {
         val asks = asks(around, i, start)
-        if (asks.isNotEmpty() && told.add(around[i].line)) note(around[i].text, asks)
+        if (asks.isNotEmpty() && told.add(around[i].line))
+          note(named(around.take(i + 1), headings), asks)
       }
     }
     fun tellBefore(line: Int) {
@@ -327,8 +331,7 @@ object ProgramParser {
       !holdsTable(block, blocks, tables) &&
         holdsTable(section, blocks, tables) &&
         around.none { NOT_THE_MAJOR.containsMatchIn(it.text) } &&
-        !NOT_COURSES.containsMatchIn(block.text) &&
-        around.none { EVERYONE.containsMatchIn(it.text) } &&
+        around.none { EVERYONE.containsMatchIn(it.text) || NOT_COURSES.containsMatchIn(it.text) } &&
         own.none { NOT_ASKED.containsMatchIn(it.text) } &&
         !besideItsName(block.text, own.map { it.text }) &&
         own.sumOf { it.text.length } <= Instructions.LONGEST &&
@@ -348,8 +351,9 @@ object ProgramParser {
   }
 
   /**
-   * The name of the last of the headings [around] a table. One the program prints again under
-   * another heading, such as "Language Courses" for each region, is told apart by that heading.
+   * The name of the last of the headings [around] a table or its words. One the program prints
+   * again under another heading, such as "Language Courses" for each region, is told apart by that
+   * heading.
    */
   private fun named(around: List<Block>, all: Collection<List<Block>>): String {
     val block = around.last()

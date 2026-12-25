@@ -489,6 +489,42 @@ class ProgramParserTest {
   }
 
   @Test
+  fun `words of a heading printed again are told apart too`() {
+    fun courses() =
+      Section("COURSES", emptyList(), asks = listOf("Minimum of 13 credits required."), size = 12)
+    val programs =
+      read(
+        Section("PLANT OPTION", emptyList(), size = 16),
+        courses(),
+        Section("A. Ecology", listOf(row("BOTANY 460", "Ecology", "4")), size = 10),
+        Section("ANIMAL OPTION", emptyList(), size = 16),
+        courses(),
+        Section("B. Zoology", listOf(row("ZOOLOGY 101", "Animals", "3")), size = 10),
+      )
+    assertThat(programs.groups.map { it.section })
+      .containsExactly(
+        "PLANT OPTION: COURSES",
+        "A. Ecology",
+        "ANIMAL OPTION: COURSES",
+        "B. Zoology",
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `a range with exceptions isn't one`() {
+    val programs =
+      parse(
+        "ELECTIVES" to
+          listOf(
+            row("GEOSCI courses numbered 300-692, except GEOSCI 331"),
+            row("ECON courses numbered 400 or above"),
+          )
+      )
+    assertThat(programs.ranges.map { it.subject }).containsExactly("ECON")
+  }
+
+  @Test
   fun `a university heading doesn't name a program's section`() {
     fun table(code: String) = listOf(row(code, "Design", "4"))
     val programs =
