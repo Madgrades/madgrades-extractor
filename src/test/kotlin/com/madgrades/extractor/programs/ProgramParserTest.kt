@@ -1136,6 +1136,74 @@ class ProgramParserTest {
       .inOrder()
   }
 
+  /** Two lists with one footnote on a row of each, and any headings [between] them. */
+  private fun sharedNote(vararg between: HeadingLine) =
+    ProgramParser.parse(
+      RawPrograms(
+        listOf(ProgramTocLine(1, 15, "Economics, BA ........ 10")),
+        listOf(
+          HeadingLine(1, 10, 1, 18, "Economics, BA"),
+          HeadingLine(2, 10, 1, 14, "REQUIREMENTS FOR THE MAJOR"),
+          HeadingLine(3, 10, 1, 12, "Theory"),
+          *between,
+          HeadingLine(7, 10, 1, 12, "Policy"),
+          HeadingLine(20, 10, 1, 14, "FOOTNOTES"),
+        ),
+        listOf(ProseLine(22, 10, 1, true, "This course meets only one area.")),
+        listOf(
+          row("ECON 301", "Microeconomics").copy(line = 5, table = 1, row = 1),
+          row("ECON 330", "Money and Banking").copy(line = 9, table = 2, row = 1),
+        ),
+        listOf(
+          MarkLine(4, 10, 1, false, "1"),
+          MarkLine(8, 10, 1, false, "1"),
+          MarkLine(21, 10, 1, true, "1"),
+        ),
+      )
+    )
+
+  @Test
+  fun `tells a footnote on rows of several lists under the heading around them`() {
+    assertThat(sharedNote().groups.map { it.section to it.label })
+      .containsExactly(
+        "REQUIREMENTS FOR THE MAJOR" to "ECON 301, ECON 330: This course meets only one area.",
+        "Theory" to "",
+        "Policy" to "",
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `tells a footnote on rows with no heading in common after the first of them`() {
+    val programs = sharedNote(HeadingLine(6, 10, 1, 18, "CURRICULUM"))
+    assertThat(programs.groups.map { it.section to it.label })
+      .containsExactly(
+        "Theory" to "",
+        "Theory" to "ECON 301, ECON 330: This course meets only one area.",
+        "Policy" to "",
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `names a part with the lettered heading it's under`() {
+    val courses = listOf(row("ECON 101", "Microeconomics"))
+    val programs =
+      read(
+        Section("B. INDEPENDENT STUDY", courses, size = 12),
+        Section("C. UPPER-LEVEL COURSES", emptyList(), size = 12),
+        Section("Part 1. Engineering", courses, size = 10),
+        Section("Part 2. Science", courses, size = 10),
+      )
+    assertThat(programs.groups.map { it.section })
+      .containsExactly(
+        "B. INDEPENDENT STUDY",
+        "C. UPPER-LEVEL COURSES: Part 1. Engineering",
+        "C. UPPER-LEVEL COURSES: Part 2. Science",
+      )
+      .inOrder()
+  }
+
   @Test
   fun `a footnote is about the marks since the last one of its number`() {
     val programs =

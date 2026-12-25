@@ -32,17 +32,17 @@ program,group,item,alternative,courses,title,credits_min,credits_max,page,column
 2,16,4,1,BIOCORE 381 & BIOCORE 383,"Evolution, Ecology, and Genetics and Cellular Biology",6,6,87,1
 2,16,5,1,GENETICS 466,Principles of Genetics,3,3,87,1
 2,16,6,1,GENETICS 468,General Genetics 2,3,3,87,1
-2,18,1,1,AGRONOMY/HORT 338,Plant Breeding and Biotechnology,3,3,87,1
-2,18,2,1,AGRONOMY/BOTANY/HORT 339,Plant Biotechnology: Principles and Techniques I,4,4,87,1
-2,18,3,1,AGRONOMY/BOTANY/HORT 340,Plant Cell Culture and Genetic Engineering,3,3,87,1
-2,18,4,1,BIOCHEM 501,Introduction to Biochemistry,3,3,87,1
-2,18,5,1,BIOCHEM 507,General Biochemistry I,3,3,87,1
-2,18,6,1,BIOCHEM 508,General Biochemistry II,3,4,87,1
-2,18,7,1,BIOCHEM 570,Computational Modeling of Biological Systems,3,3,87,1
-2,18,8,1,BIOCHEM/BOTANY 621,Plant Biochemistry,3,3,87,1
-2,18,9,1,BOTANY/ENTOM/PL PATH 505,Plant-Microbe Interactions: Molecular and Ecological Aspects,3,3,87,1
-2,18,10,1,GENETICS 466,Principles of Genetics,3,3,87,1
-2,18,11,1,GENETICS 467,General Genetics 1,3,3,87,1
+2,19,1,1,AGRONOMY/HORT 338,Plant Breeding and Biotechnology,3,3,87,1
+2,19,2,1,AGRONOMY/BOTANY/HORT 339,Plant Biotechnology: Principles and Techniques I,4,4,87,1
+2,19,3,1,AGRONOMY/BOTANY/HORT 340,Plant Cell Culture and Genetic Engineering,3,3,87,1
+2,19,4,1,BIOCHEM 501,Introduction to Biochemistry,3,3,87,1
+2,19,5,1,BIOCHEM 507,General Biochemistry I,3,3,87,1
+2,19,6,1,BIOCHEM 508,General Biochemistry II,3,4,87,1
+2,19,7,1,BIOCHEM 570,Computational Modeling of Biological Systems,3,3,87,1
+2,19,8,1,BIOCHEM/BOTANY 621,Plant Biochemistry,3,3,87,1
+2,19,9,1,BOTANY/ENTOM/PL PATH 505,Plant-Microbe Interactions: Molecular and Ecological Aspects,3,3,87,1
+2,19,10,1,GENETICS 466,Principles of Genetics,3,3,87,1
+2,19,11,1,GENETICS 467,General Genetics 1,3,3,87,1
 2,20,1,1,BIOCORE 486,Principles of Physiology Laboratory,2,2,87,1
 2,20,2,1,BOTANY 300,Plant Anatomy,4,4,87,1
 2,20,3,1,BOTANY 305,Plant Morphology and Evolution,4,4,87,1
