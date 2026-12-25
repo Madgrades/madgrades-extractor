@@ -99,7 +99,8 @@ class RequisiteParserTest {
       `2026-27.2 ECON/PHILOS 524` | `Sophomore standing and 3 credits of PHILOS or ECON` | `(STANDING:sophomore AND CREDITS:3 PHILOS or ECON)`
       `2026-27.2 JOURN 201` | `Freshman, sophomore, or junior standing only` | `STANDING:freshman|sophomore|junior!`
       `2026-27.2 SOIL SCI 430` | `CHEM 103, 108, 109, 115, or graduate/professional student standing` | `(CHEM 103 OR CHEM 108 OR CHEM 109 OR CHEM 115 OR STANDING:graduate/professional)`
-      `2026-27.2 ANTHRO 801` | `Declared in Anthropology MA, MS, PHD, or doctoral minor` | `PROGRAM:Anthropology MA, MS, PHD, doctoral minor`
+      `2026-27.2 ED PSYCH 744` | `Declared in School Psychology MS, EDS, or PhD` | `PROGRAM:School Psychology MS, EDS, or PhD`
+      `2026-27.2 ANTHRO 801` | `Declared in Anthropology MA, MS, PHD, or doctoral minor` | `PROGRAM:Anthropology MA, MS, PHD, or doctoral minor`
       `2026-27.2 ART 176` | `Not open to students declared in Art BS or Art BFA` | `AUDIENCE:Not open to students declared in Art BS or Art BFA`
       `2026-27.2 ENGL 307` | `Junior standing or ENGL 207. Students may not be concurrently enrolled with ENGL 407, 408, 409, 410, 469, 508, or 695` | `((STANDING:junior OR ENGL 207) AND AUDIENCE:Students may not be concurrently enrolled with ENGL 407, 408, 409, 410, 469, 508, or 695)`
       `2026-27.2 GEN BUS 360` | `Satisfied Communications A; no concurrent enrollment with GEN BUS 110 or 120` | `(GENED:COMM-A AND AUDIENCE:no concurrent enrollment with GEN BUS 110 or 120)`
@@ -251,6 +252,7 @@ class RequisiteParserTest {
         "MATH 221; junior standing; and declared in Statistics BS",
         "Placement into MATH 221 or concurrent enrollment",
         "Declared in Kinesiology, and KINES 314 or graduate/professional standing",
+        "Sophomore standing, POLI SCI 104 or 140",
         "MATH 221, (PHYSICS 201 or 207), and declared in Statistics or graduate standing, or member " +
           "of Engineering Guest Students",
         "MATH 211 and (ECON 101 and 102) or ECON 111. Not open to graduate students",
@@ -454,6 +456,17 @@ class RequisiteParserTest {
     assertThat(json).contains("\"id\":\"consent:instructor\"")
     assertThat(json).contains("\"ids\":[\"placement:math-221\"]")
     assertThat(json).contains("\"ids\":[\"program:data-science-bs\"]")
+  }
+
+  @Test
+  fun `a program has one id whether its degrees are joined by commas or by or`() {
+    val id = "program:music-performance-mm-dma"
+    assertThat(RequisiteIds.program("Music: Performance MM or DMA")).isEqualTo(id)
+    assertThat(RequisiteIds.program("Music: Performance, MM, DMA")).isEqualTo(id)
+    assertThat(RequisiteIds.program("Anthropology MA, MS, PHD, or doctoral minor"))
+      .isEqualTo("program:anthropology-ma-ms-phd-doctoral-minor")
+    assertThat(RequisiteIds.program("Professional or Personal Enrichment Program"))
+      .isEqualTo("program:professional-or-personal-enrichment-program")
   }
 
   @Test
