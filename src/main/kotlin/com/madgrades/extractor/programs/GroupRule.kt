@@ -215,7 +215,7 @@ sealed interface GroupRule {
           "\\bcan be accepted\\b|\\bcumulative\\b|\\bsubstitut|\\bpetition|\\bexhaustive\\b|" +
           "\\bor (?:an )?equivalent\\b|\\bsee advisor\\b|\\balternative|" +
           "\\bsuch as\\b|\\bexamples include|\\bpartial list\\b|\\bwebsite\\b|\\bfor example\\b|\\bsuggested courses\\b|\\bwill be considered\\b|" +
-          "\\b(?:additional|other|more) courses? (?:from|may|can|are|will)\\b|^or (?:an?|any|other)"
+          "\\b(?:additional|other|more) courses? (?:from|may|can|are|will)\\b|^or (?:an?|any|other|higher)\\b"
       )
 
     /** "Select two additional courses from the following" adds to the lists above, not to this. */

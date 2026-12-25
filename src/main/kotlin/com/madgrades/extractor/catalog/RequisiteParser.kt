@@ -1318,6 +1318,8 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
           """(?:with|in) [^.;]*?(?=$CLAUSE_END_LOOKAHEAD)|""" +
           """students required to take the [\w ]+? cannot enroll until [^.;]*? is satisfied|""" +
           """first[- ]year(?: transfer)? students(?: only)?|""" +
+          // What a placement test let a student skip, "MATH 112 and placed out of MATH 113".
+          """placed out of [A-Z]+(?: [A-Z&]+)* \d{3}\b|""" +
           """(?:graduate|undergraduate) students only(?:\s*\([^)]*\))?|open to [a-z/ -]+ students only)""",
         I,
       )

@@ -436,17 +436,14 @@ class ProgramParserTest {
   }
 
   @Test
-  fun `leaves out a heading with no table that can't be told in a label`() {
+  fun `leaves out a heading with no table that asks for no courses`() {
     fun words(heading: String, vararg asks: String) =
       Section(heading, emptyList(), asks = asks.toList(), size = 12)
     val programs =
       read(
         Section("REQUIREMENTS FOR THE MAJOR", emptyList(), size = 16),
         Section("CORE", listOf(row("ECON 301", "Microeconomics", "4")), size = 12),
-        words("ETHICS", "Complete one:", "• PHILOS 241", "• PHILOS 243"),
         words("RESIDENCY AND QUALITY OF WORK", "15 credits in ECON taken on campus."),
-        // A table's row whose first column holds the heading's words.
-        words("Studies Electives", "Studies Complete 40 credits of liberal studies Electives"),
         words(
           "DISTINCTION",
           "Students may earn distinction in the major by completing 15 credits.",
@@ -454,14 +451,156 @@ class ProgramParserTest {
         words("FACULTY ENGAGEMENT", "Take 6 credits while on the UW-Madison campus."),
         words("MATH", "We strongly recommend that all students complete MATH 112."),
         words("NOTES", "Up to 3 credits can count twice."),
-        words(
-          "AREA",
-          "Complete seven courses in one of two ways: 1. All on Europe. 2. Two regions.",
-        ),
+        words("Additional Requirements:", "Students must earn a 2.000 GPA in certificate courses."),
+        words("CONCENTRATIONS", "Students may wish to select a sequence of related courses."),
+        words("LIBERAL STUDIES", "Complete one course with the Social Science designation."),
         words("ABOUT", "Economics is the study of choice."),
         Section("RESIDENCE", emptyList(), asks = listOf("Take 15 credits on campus."), size = 16),
       )
     assertThat(programs.groups.map { it.section }).containsExactly("CORE")
+  }
+
+  @Test
+  fun `tells a list with no table in one label, and a course as a course`() {
+    fun words(heading: String, vararg asks: String) =
+      Section(heading, emptyList(), asks = asks.toList(), size = 12)
+    val programs =
+      read(
+        // No table is in this section, but it's named for requirements.
+        Section("RELATED COURSE REQUIREMENTS", emptyList(), size = 16),
+        words("PSYCHOLOGY", "Complete 12 credits to include PSYCH 405."),
+        Section("REQUIREMENTS FOR THE MAJOR", emptyList(), size = 16),
+        Section("CORE", listOf(row("ECON 301", "Microeconomics", "4")), size = 12),
+        words(
+          "SEQUENCE",
+          "Majors must complete both:",
+          "• Students are encouraged to take HISTORY 201 early.",
+          "• HISTORY 600",
+        ),
+        words("CLASS REQUIREMENT", "BOTANY/ENVIR ST/F&W ECOL/ZOOLOGY 516 Conservation Biology"),
+      )
+    assertThat(programs.groups.map { it.section to it.label })
+      .containsExactly(
+        "PSYCHOLOGY" to "Complete 12 credits to include PSYCH 405.",
+        "CORE" to "",
+        "SEQUENCE" to
+          "Majors must complete both: • Students are encouraged to take HISTORY 201 early. " +
+            "• HISTORY 600",
+        "CLASS REQUIREMENT" to "",
+      )
+      .inOrder()
+    val course = programs.items.last()
+    assertThat(course.group).isEqualTo(4)
+    assertThat(course.courses).containsExactly("BOTANY/ENVIR ST/F&W ECOL/ZOOLOGY 516")
+    assertThat(course.title).isEqualTo("Conservation Biology")
+  }
+
+  @Test
+  fun `a line that names a table's list is its label`() {
+    val programs =
+      read(
+        Section(
+          "Historical Studies",
+          listOf(row("HISTORY 101", "American History", "3")),
+          asks = listOf("Complete three requirements.", "United States History Courses"),
+        )
+      )
+    assertThat(programs.lists())
+      .containsExactly(
+        Triple("Complete three requirements.", null, emptyList<String>()),
+        Triple("United States History Courses", null, listOf("HISTORY 101")),
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `a row that runs on below its table is read whole`() {
+    val table = listOf(row("NAV SCI 101", "Naval Science", "3"), row("Add NAV SCI 575 if taking"))
+    val lines = table.mapIndexed { i, it -> it.copy(line = 3 + i, table = 1, row = i + 1) }
+    val programs =
+      ProgramParser.parse(
+        RawPrograms(
+          listOf(ProgramTocLine(1, 15, "Naval Science, BNS ........ 10")),
+          listOf(HeadingLine(1, 10, 1, 18, "Naval Science, BNS")),
+          listOf(ProseLine(5, 10, 1, true, "a 9th semester.")),
+          lines,
+        )
+      )
+    assertThat(programs.groups.map { it.label })
+      .containsExactly("", "Add NAV SCI 575 if taking a 9th semester.")
+      .inOrder()
+  }
+
+  @Test
+  fun `a list is required when the lists beside it leave its credits to the total`() {
+    val rows =
+      listOf(
+        row("Core"),
+        row("ECON 301", "Microeconomics", "4"),
+        row("ECON 302", "Macroeconomics", "4"),
+        row("Complete one of the following:", credits = "3"),
+        row("STAT 301", "Statistics", indent = 11),
+        row("STAT 371", "Statistics", indent = 11),
+      )
+    fun rules(total: String) =
+      parse("MAJOR" to rows + row("Total Credits", credits = total)).groups.map { it.rule }
+    assertThat(rules("11")).containsExactly(GroupRule.All, GroupRule.Courses(1)).inOrder()
+    assertThat(rules("7")).containsExactly(null, GroupRule.Courses(1)).inOrder()
+  }
+
+  @Test
+  fun `credits that add up don't make a list required when its words leave a choice`() {
+    val rows =
+      listOf(
+        row("ECON 301", "Microeconomics", "3"),
+        row("ECON 302", "Macroeconomics", "3"),
+        row("ECON 310", "Statistics", "3"),
+        row("Total Credits", credits = "9"),
+      )
+    fun rule(label: String) = parse("MAJOR" to listOf(row(label)) + rows).groups.first().rule
+    assertThat(rule("Core")).isEqualTo(GroupRule.All)
+    assertThat(rule("Complete two:")).isNull()
+    assertThat(rule("At least 6 credits:")).isNull()
+    val orHigher =
+      listOf(
+        row("Math"),
+        row("MATH 112", "College Algebra", "3"),
+        row("Or higher (not MATH 141) unless exempt through placement exam"),
+        row("Total Credits", credits = "3"),
+      )
+    assertThat(parse("MAJOR" to orHigher).groups.map { it.rule }).containsExactly(null, null)
+  }
+
+  @Test
+  fun `words over a table of recommended courses are told without them`() {
+    val programs =
+      read(
+        Section("REQUIREMENTS", listOf(row("ECON 301", "Microeconomics", "4")), size = 16),
+        Section("Science Electives", emptyList(), asks = listOf("Complete 12 credits."), size = 12),
+        Section("Recommended Electives", listOf(row("CHEM 341", "Chemistry", "3")), size = 10),
+      )
+    assertThat(programs.groups.map { it.section to it.label })
+      .containsExactly("REQUIREMENTS" to "", "Science Electives" to "Complete 12 credits.")
+      .inOrder()
+    assertThat(programs.items.flatMap { it.courses }).hasSize(1)
+  }
+
+  @Test
+  fun `a text that names no credits or courses is a requirement only when short`() {
+    fun labels(text: String) =
+      read(
+          Section("REQUIREMENTS", listOf(row("ECON 301", "Microeconomics", "4")), size = 16),
+          Section("Exam", emptyList(), asks = listOf(text), size = 12),
+        )
+        .groups
+        .map { it.label }
+        .drop(1)
+    val exam = "All students must take the Fundamentals of Engineering exam."
+    assertThat(labels(exam)).containsExactly(exam)
+    val long = exam + " The state asks for it.".repeat(12)
+    assertThat(labels(long)).isEmpty()
+    assertThat(labels("$long Take 3 credits.")).hasSize(1)
+    assertThat(labels("Students must earn a grade of C.")).isEmpty()
   }
 
   @Test

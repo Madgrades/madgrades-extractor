@@ -1,36 +1,36 @@
-line,page,column,start,text
-60,105,2,true,The Evolutionary Biology Named Option allows biology majors to
-61,105,2,false,concentrate their studies in evolution and to have this reflected on their
-62,105,2,false,transcript. Since there is no evolutionary biology major available at UW–
-63,105,2,false,"Madison, this is the only mechanism to indicate specialization in this"
-64,105,2,false,"rapidly growing and popular field. In taking this named option, students"
-65,105,2,false,will be able to fulfill their intermediate/advanced biology requirement
-66,105,2,false,"with courses that emphasize evolutionary biology, ranging from required"
-67,105,2,false,courses in fundamental evolutionary biology to more advanced optional
-68,105,2,false,courses that cover a wide range of evolutionary biology topics. They will
-69,105,2,false,also take a seminar course in evolutionary biology.
-70,105,2,true,Who should enroll in this option? Students with broad interest in the
-71,105,2,false,biological sciences who want to:
-72,105,2,true,• Prepare for graduate study in evolutionary biology or related fields
-73,105,2,true,"• Prepare for professional studies (e.g. medical school, veterinary"
-74,105,2,false,"school, dentistry)"
-75,105,2,true,• Concentrate their biological studies in evolutionary biology
-79,105,2,true,A minimum of 15 credits must be completed in the major that are not used
-80,105,2,false,elsewhere. Students must complete a minimum of 31 credits of Biological
-81,105,2,false,"Science courses within the Introductory Biology, Foundation Course,"
-82,105,2,false,"Upper-Level Breadth in the Major, Capstone, and Evolutionary Biology"
-83,105,2,false,"Seminar requirements. Unless specifically stated otherwise, courses may"
-84,105,2,false,not be used to meet multiple requirements of the major.
-149,106,2,true,Students may use BIOCORE 381 and BIOCORE 383 toward both
-150,106,2,false,Introductory Biology and Foundation.
-157,106,2,true,Minimum of 13 credits required as follows and must include one
-158,106,2,false,approved lab course. Approved lab courses are identified as approved in
-159,106,2,false,parentheses after the course title in the list below. A course taken to meet
-160,106,2,false,the Foundation requirement may not also count as Upper-Level Breadth in
-161,106,2,false,the Major.
-162,106,2,true,• Complete the Evolutionary Biology course listed below.
-163,106,2,true,• Complete at least two credits from either category A or B.
-164,106,2,true,• Complete at least two credits from category C.
-165,106,2,true,• Complete at least two credits from category D.
-166,106,2,true,• Additional courses needed to reach 13 credits of Upper-Level Breadth
-167,106,2,false,"in the Major may be taken from any category (A, B, C, D, E)."
+line,page,column,start,name,text
+60,105,2,true,,The Evolutionary Biology Named Option allows biology majors to
+61,105,2,false,,concentrate their studies in evolution and to have this reflected on their
+62,105,2,false,,transcript. Since there is no evolutionary biology major available at UW–
+63,105,2,false,,"Madison, this is the only mechanism to indicate specialization in this"
+64,105,2,false,,"rapidly growing and popular field. In taking this named option, students"
+65,105,2,false,,will be able to fulfill their intermediate/advanced biology requirement
+66,105,2,false,,"with courses that emphasize evolutionary biology, ranging from required"
+67,105,2,false,,courses in fundamental evolutionary biology to more advanced optional
+68,105,2,false,,courses that cover a wide range of evolutionary biology topics. They will
+69,105,2,false,,also take a seminar course in evolutionary biology.
+70,105,2,true,,Who should enroll in this option? Students with broad interest in the
+71,105,2,false,,biological sciences who want to:
+72,105,2,true,,• Prepare for graduate study in evolutionary biology or related fields
+73,105,2,true,,"• Prepare for professional studies (e.g. medical school, veterinary"
+74,105,2,false,,"school, dentistry)"
+75,105,2,true,,• Concentrate their biological studies in evolutionary biology
+79,105,2,true,,A minimum of 15 credits must be completed in the major that are not used
+80,105,2,false,,elsewhere. Students must complete a minimum of 31 credits of Biological
+81,105,2,false,,"Science courses within the Introductory Biology, Foundation Course,"
+82,105,2,false,,"Upper-Level Breadth in the Major, Capstone, and Evolutionary Biology"
+83,105,2,false,,"Seminar requirements. Unless specifically stated otherwise, courses may"
+84,105,2,false,,not be used to meet multiple requirements of the major.
+149,106,2,true,,Students may use BIOCORE 381 and BIOCORE 383 toward both
+150,106,2,false,,Introductory Biology and Foundation.
+157,106,2,true,,Minimum of 13 credits required as follows and must include one
+158,106,2,false,,approved lab course. Approved lab courses are identified as approved in
+159,106,2,false,,parentheses after the course title in the list below. A course taken to meet
+160,106,2,false,,the Foundation requirement may not also count as Upper-Level Breadth in
+161,106,2,false,,the Major.
+162,106,2,true,,• Complete the Evolutionary Biology course listed below.
+163,106,2,true,,• Complete at least two credits from either category A or B.
+164,106,2,true,,• Complete at least two credits from category C.
+165,106,2,true,,• Complete at least two credits from category D.
+166,106,2,true,,• Additional courses needed to reach 13 credits of Upper-Level Breadth
+167,106,2,false,,"in the Major may be taken from any category (A, B, C, D, E)."

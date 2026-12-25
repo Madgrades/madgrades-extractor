@@ -34,6 +34,16 @@ internal class RequirementReader(private val program: Int) {
     add(section, asks.joinToString(" "), null, null, page, column)
   }
 
+  /** Adds [text] to the last group's label when that is a row cut off mid-sentence. */
+  fun goOn(text: String) {
+    val last = groups.lastOrNull() ?: return
+    if (
+      last.label.isEmpty() || last.label.last() in ".:;" || items.lastOrNull()?.group == last.group
+    )
+      return
+    groups[groups.size - 1] = last.copy(label = plain("${last.label} $text"), rule = null)
+  }
+
   /** Gives the groups from index [from] on the section [name], once their rules are read. */
   fun rename(from: Int, name: String) {
     for (i in from until groups.size) groups[i] = groups[i].copy(section = name)
@@ -245,31 +255,47 @@ internal class RequirementReader(private val program: Int) {
   }
 
   /**
-   * Marks every group of one table that states no rule required when all the table's courses'
-   * credits add up to its total and no heading or label speaks of a choice. A label that asks for
-   * fewer of its courses than the total takes loses its rule: the two disagree.
+   * Marks each group of one table that states no rule required when what all its groups take adds
+   * up to the table's [total]: every credit of such a group is needed to reach it. A label that
+   * asks for fewer of its courses than that loses its rule: the two disagree.
    */
   private fun allIfTheyAddUp(from: Int, total: Credits?) {
     if (total == null) return
     val own = groups.subList(from, groups.size)
-    if (
-      own.any {
-        it.credits != null || it.rule == null && CHOICE.containsMatchIn("${it.section} ${it.label}")
+    fun reached(takes: List<Credits?>) =
+      takes.all { it != null } &&
+        takes.sumOf { it!!.min } == total.min &&
+        takes.sumOf { it!!.max } == total.max
+    val disagree = mutableSetOf<Int>()
+    // "Select one of the following:" over courses that must all be taken to reach the total.
+    if (own.all { it.credits == null } && reached(own.map { takes(it.copy(rule = null)) }))
+      for (i in own.indices) {
+        val rule = own[i].rule
+        val listed = items.filter { it.group == own[i].group }.distinctBy { it.item }.size
+        if (rule is GroupRule.Courses && rule.count < listed) {
+          own[i] = own[i].copy(rule = null)
+          disagree += i
+        }
       }
-    )
-      return
-    val numbers = own.map { it.group }.toSet()
-    val credits = items.filter { it.group in numbers && it.alternative == 1 }.map { it.credits }
-    if (credits.isEmpty() || credits.any { it == null }) return
-    if (credits.sumOf { it!!.min } != total.min || credits.sumOf { it!!.max } != total.max) return
+    if (!reached(own.map { takes(it) })) return
     for (i in own.indices) {
-      val listed = items.filter { it.group == own[i].group }.distinctBy { it.item }.size
-      if (listed == 0) continue
-      val rule = own[i].rule
-      // "Select one of the following:" over courses that must all be taken to reach the total.
-      if (rule == null) own[i] = own[i].copy(rule = GroupRule.All)
-      else if (rule is GroupRule.Courses && rule.count < listed) own[i] = own[i].copy(rule = null)
+      if (own[i].credits != null || items.none { it.group == own[i].group }) continue
+      if (own[i].rule == null && i !in disagree && !PICKS.containsMatchIn(own[i].label))
+        own[i] = own[i].copy(rule = GroupRule.All)
     }
+  }
+
+  /** The credits [group] takes of its table's total, or null when its rows don't say. */
+  private fun takes(group: RequirementGroup): Credits? {
+    if (group.credits != null) return group.credits
+    val rule = group.rule
+    if (rule is GroupRule.Credits) return Credits(rule.count.toDouble(), rule.count.toDouble())
+    val listed = items.filter { it.group == group.group && it.alternative == 1 }.map { it.credits }
+    if (listed.any { it == null }) return null
+    val all = Credits(listed.sumOf { it!!.min }, listed.sumOf { it!!.max })
+    if (rule !is GroupRule.Courses || rule.count >= listed.size) return all
+    val each = listed.distinct().singleOrNull() ?: return null
+    return Credits(each.min * rule.count, each.max * rule.count)
   }
 
   /**
@@ -367,11 +393,10 @@ internal class RequirementReader(private val program: Int) {
     /** The start of a note that limits what counts. */
     private val CAP = Regex("^(?:only|no more than|up to)\\b", RegexOption.IGNORE_CASE)
 
-    /** Words that leave a choice, or ask for a number the reader wasn't sure of. */
-    private val CHOICE =
+    /** Words that have a student pick from a list. */
+    private val PICKS =
       Regex(
-        "\\b(?:choose|select|one|two|three|four|five|six|either|or|options?|sequences?|tracks?|" +
-          "paths?|sets?|areas?|electives?|each|at least|minimum|maximum|credits?)\\b",
+        "\\b(?:choose|select|either|at least|(?:one|two|three|four|five|six) (?:of|from|courses?))\\b",
         RegexOption.IGNORE_CASE,
       )
 

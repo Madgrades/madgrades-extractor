@@ -32,13 +32,14 @@ object ProgramRaw {
       dir.resolve("headings.csv").toFile(),
     )
     CsvWriter.write(
-      listOf(listOf("line", "page", "column", "start", "text")) +
+      listOf(listOf("line", "page", "column", "start", "name", "text")) +
         raw.prose.map {
           listOf(
             it.line.toString(),
             it.page.toString(),
             it.column.toString(),
             it.start.toString(),
+            it.name,
             it.text,
           )
         },
@@ -104,6 +105,7 @@ object ProgramRaw {
           it.getValue("column").toInt(),
           it.getValue("start").toBoolean(),
           it.getValue("text"),
+          it.getValue("name"),
         )
       },
       records(dir.resolve("table_lines.csv")).map {
