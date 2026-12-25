@@ -37,7 +37,9 @@ internal class RequirementReader(private val program: Int) {
   /** Adds [text] to the last group's label when that is a row cut off mid-sentence. */
   fun goOn(text: String) {
     val last = groups.lastOrNull() ?: return
-    if (last.label.isEmpty() || last.label.last() in ".:;" || items.lastOrNull()?.group == last.group)
+    if (
+      last.label.isEmpty() || last.label.last() in ".:;" || items.lastOrNull()?.group == last.group
+    )
       return
     groups[groups.size - 1] = last.copy(label = plain("${last.label} $text"), rule = null)
   }
@@ -264,17 +266,21 @@ internal class RequirementReader(private val program: Int) {
       takes.all { it != null } &&
         takes.sumOf { it!!.min } == total.min &&
         takes.sumOf { it!!.max } == total.max
+    val disagree = mutableSetOf<Int>()
     // "Select one of the following:" over courses that must all be taken to reach the total.
     if (own.all { it.credits == null } && reached(own.map { takes(it.copy(rule = null)) }))
       for (i in own.indices) {
         val rule = own[i].rule
         val listed = items.filter { it.group == own[i].group }.distinctBy { it.item }.size
-        if (rule is GroupRule.Courses && rule.count < listed) own[i] = own[i].copy(rule = null)
+        if (rule is GroupRule.Courses && rule.count < listed) {
+          own[i] = own[i].copy(rule = null)
+          disagree += i
+        }
       }
     if (!reached(own.map { takes(it) })) return
     for (i in own.indices) {
       if (own[i].credits != null || items.none { it.group == own[i].group }) continue
-      if (own[i].rule == null && !PICKS.containsMatchIn(own[i].label))
+      if (own[i].rule == null && i !in disagree && !PICKS.containsMatchIn(own[i].label))
         own[i] = own[i].copy(rule = GroupRule.All)
     }
   }
@@ -390,7 +396,7 @@ internal class RequirementReader(private val program: Int) {
     /** Words that have a student pick from a list. */
     private val PICKS =
       Regex(
-        "\\b(?:choose|select|either|(?:one|two|three|four|five|six) (?:of|from|courses?))\\b",
+        "\\b(?:choose|select|either|at least|(?:one|two|three|four|five|six) (?:of|from|courses?))\\b",
         RegexOption.IGNORE_CASE,
       )
 

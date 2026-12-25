@@ -128,6 +128,28 @@ class ProgramTextTest {
   }
 
   @Test
+  fun `a name longer than its text ends before the next row and the table`() {
+    fun at(y: Float, vararg words: Pair<String, Float>) = line(1, *words).copy(y = y, size = 8f)
+    val lines =
+      listOf(
+        line(1, "MAJOR REQUIREMENTS" to 36f).copy(size = 16f, heading = true),
+        line(1, "Culture" to 36f).copy(size = 12f, heading = true),
+        at(100f, "European" to 37f, "Complete" to 89.9f, "one." to 135f),
+        at(110f, "History" to 37f),
+        at(120f, "Global" to 37f, "Complete" to 89.9f, "two." to 135f),
+        at(130f, "Fine Arts Courses" to 36f),
+      )
+    assertThat(ProgramText.read(lines).prose.map { Triple(it.start, it.name, it.text) })
+      .containsExactly(
+        Triple(true, "European", "Complete one."),
+        Triple(false, "History", ""),
+        Triple(true, "Global", "Complete two."),
+        Triple(true, "", "Fine Arts Courses"),
+      )
+      .inOrder()
+  }
+
+  @Test
   fun `a sentence goes on after a footnote's mark inside it`() {
     fun at(y: Float, x: Float, text: String) = line(1, text to x).copy(y = y, size = 8f)
     val mark = line(1, "1" to 200f).copy(y = 108f, size = 6f)

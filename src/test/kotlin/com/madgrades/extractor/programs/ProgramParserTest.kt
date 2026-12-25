@@ -549,6 +549,47 @@ class ProgramParserTest {
   }
 
   @Test
+  fun `credits that add up don't make a list required when its words leave a choice`() {
+    val rows =
+      listOf(
+        row("ECON 301", "Microeconomics", "3"),
+        row("ECON 302", "Macroeconomics", "3"),
+        row("ECON 310", "Statistics", "3"),
+        row("Total Credits", credits = "9"),
+      )
+    fun rule(label: String) = parse("MAJOR" to listOf(row(label)) + rows).groups.first().rule
+    assertThat(rule("Core")).isEqualTo(GroupRule.All)
+    assertThat(rule("Complete two:")).isNull()
+    assertThat(rule("At least 6 credits:")).isNull()
+    val orHigher =
+      listOf(
+        row("Math"),
+        row("MATH 112", "College Algebra", "3"),
+        row("Or higher (not MATH 141) unless exempt through placement exam"),
+        row("Total Credits", credits = "3"),
+      )
+    assertThat(parse("MAJOR" to orHigher).groups.map { it.rule }).containsExactly(null, null)
+  }
+
+  @Test
+  fun `a text that names no credits or courses is a requirement only when short`() {
+    fun labels(text: String) =
+      read(
+          Section("REQUIREMENTS", listOf(row("ECON 301", "Microeconomics", "4")), size = 16),
+          Section("Exam", emptyList(), asks = listOf(text), size = 12),
+        )
+        .groups
+        .map { it.label }
+        .drop(1)
+    val exam = "All students must take the Fundamentals of Engineering exam."
+    assertThat(labels(exam)).containsExactly(exam)
+    val long = exam + " The state asks for it.".repeat(12)
+    assertThat(labels(long)).isEmpty()
+    assertThat(labels("$long Take 3 credits.")).hasSize(1)
+    assertThat(labels("Students must earn a grade of C.")).isEmpty()
+  }
+
+  @Test
   fun `a part's words come after those of the headings around it`() {
     val programs =
       read(

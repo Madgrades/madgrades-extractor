@@ -59,7 +59,7 @@ line,page,column,start,name,text
 197,53,2,false,Reasoning B,
 198,53,2,true,Biological,5 credits with the Biological Science designation.
 199,53,2,false,Science,
-200,54,1,false,Additional,"3 credits with the Biological, Physical, or Natural Science"
+200,54,1,true,Additional,"3 credits with the Biological, Physical, or Natural Science"
 201,54,1,false,Science,designations.
 202,54,1,true,Science,"3 credits with the Biological, Physical, Natural, or Social"
 203,54,1,false,Breadth,Science designations.

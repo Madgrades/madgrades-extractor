@@ -141,6 +141,8 @@ object ProgramText {
     var table = 0
     var row = 0
     var names: Names? = null
+    // Whether the line above was only the end of a long name, whose text was over.
+    var nameGoesOn = false
     // The last line of prose, or a mark inside its sentence.
     var lastProse = 0
     val body = lines.groupingBy { it.size }.eachCount().maxByOrNull { it.value }?.key ?: 0f
@@ -195,9 +197,16 @@ object ProgramText {
       val above = previous
       previous = line
       if (open == null) {
-        val start = lastProse != number - 1 || above == null || startsParagraph(above, line)
+        val named = names != null
         names = Names.of(line, edge) ?: names?.takeIf { it.goesOn(line) }
         val (name, text) = names?.cells(line) ?: ("" to line.text)
+        val start =
+          lastProse != number - 1 ||
+            above == null ||
+            startsParagraph(above, line) ||
+            named && names == null ||
+            nameGoesOn && name.isNotEmpty() && text.isNotEmpty()
+        nameGoesOn = name.isNotEmpty() && text.isEmpty()
         prose += ProseLine(number, source.page, source.column, start, text, name)
         lastProse = number
         continue

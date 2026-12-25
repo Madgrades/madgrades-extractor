@@ -119,7 +119,7 @@ object ProgramParser {
     Regex(
       """^(?:\d+ )?(?:PREPARATION FOR|PREPARATORY|RECOMMENDED|ADVISING|CALS |COLLEGE REQUIREMENTS|""" +
         """COLLEGE OF AGRICULTURAL AND LIFE SCIENCES REQUIREMENTS|HOW TO GET IN(?! REQUIREMENTS)|ADMISSION|""" +
-        """EXPLORING CLASSES|EXCLUSIONS|SAMPLE |RESIDENCE\b.*QUALITY)|\bHONORS\b""",
+        """EXPLORING CLASSES|EXCLUSIONS|SAMPLE |THREE-YEAR PLAN|RESIDENCE\b.*QUALITY)|\bHONORS\b""",
       RegexOption.IGNORE_CASE,
     )
 
@@ -141,13 +141,26 @@ object ProgramParser {
     Regex(
       "\\bto earn honors\\b|\\bdistinction in the major\\b|\\binterested in\\b|" +
         "\\boften choose\\b|\\bmay (?:wish|elect) to\\b|\\bon the (?:UW.)?Madison campus\\b|" +
-        "\\bin[- ]residence\\b|\\bgrade point\\b|\\bGPA\\b|\\bstudy abroad programs available\\b",
+        "\\bin[- ]residence\\b|\\bgrade point\\b|\\bGPA\\b|\\bgrade of\\b|" +
+        "\\bstudy abroad programs available\\b|\\bView as list",
       RegexOption.IGNORE_CASE,
     )
 
   /** Words of advice, which can stand beside what a program requires. */
-  private val ADVISED =
-    Regex("\\bstrongly recommend|\\bare encouraged\\b", RegexOption.IGNORE_CASE)
+  private val ADVISED = Regex("\\bstrongly recommend|\\bare encouraged\\b", RegexOption.IGNORE_CASE)
+
+  /**
+   * How much a long text that requires something must name to be a program's requirement. Without
+   * it, as in a page on background checks or portfolios, it's how the school works.
+   */
+  private val AMOUNT =
+    Regex(
+      "\\b(?:one|two|three|four|five|six|\\d+|additional)(?: [A-Za-z-]+){0,3} " +
+        "(?:credits?|courses?|units?)\\b|\\b(?:\\d-credit|an? (?:course|minor))\\b|[A-Z] \\d{3}\\b"
+    )
+
+  /** The longest text kept that names no [AMOUNT]. */
+  private const val SHORT = 300
 
   /** Words that require something, or have a student pick it. */
   private val REQUIRED =
@@ -161,7 +174,7 @@ object ProgramParser {
     Regex(
       "\\b(?:UNIVERSITY|GENERAL EDUCATION|COLLEGE|HOW TO GET IN|COHORT|INDIVIDUAL MAJOR|" +
         "ADVISORY COMMITTEE|DEVELOPMENT OF THE MAJOR|APPLICATION AND ADMISSION|" +
-        "THREE-YEAR PLAN|NC-SARA)\\b|" +
+        "NC-SARA)\\b|" +
         "^(?:BUSINESS )?LIBERAL STUDIES$|: BREADTH AND DEPTH$",
       RegexOption.IGNORE_CASE,
     )
@@ -242,7 +255,12 @@ object ProgramParser {
   private fun paragraphs(prose: List<ProseLine>): List<Paragraph> {
     val paragraphs = mutableListOf<Paragraph>()
     for (line in prose) {
-      if (line.start || paragraphs.isEmpty())
+      // A named row's text can be a list, each item of which starts a paragraph.
+      val listed =
+        line.name.isEmpty() &&
+          line.text.startsWith("•") &&
+          paragraphs.lastOrNull()?.name.orEmpty().isNotEmpty()
+      if (line.start && !listed || paragraphs.isEmpty())
         paragraphs += Paragraph(line.line, line.page, line.column, line.name, line.text)
       else
         paragraphs +=
@@ -328,10 +346,13 @@ object ProgramParser {
         // "United States or European History Courses" right above a table names its list, which
         // what the paragraphs before it ask isn't only about.
         val name =
-          paragraphs.lastOrNull { it.line < start }?.takeIf {
-            it.line > maxOf(block.line, ends.lastOrNull { end -> end < start } ?: 0) &&
-              LIST_NAME.matches(it.text)
-          }
+          paragraphs
+            .lastOrNull { it.line < start }
+            ?.takeIf {
+              it.line > maxOf(block.line, ends.lastOrNull { end -> end < start } ?: 0) &&
+                !lines.first().bold &&
+                LIST_NAME.matches(it.text)
+            }
         if (name != null && asks.any { it != name })
           note(named(around, paths.values), asks.filter { it != name })
         val first = reader.groups.size
@@ -404,7 +425,8 @@ object ProgramParser {
         around.none { NOT_THE_MAJOR.containsMatchIn(it.text) } &&
         around.none { EVERYONE.containsMatchIn(it.text) || NOT_COURSES.containsMatchIn(it.text) } &&
         own.none { NOT_ASKED.containsMatchIn(it.text) } &&
-        own.any { asksWithoutTable(it.text) }
+        own.any { asksWithoutTable(it.text) } &&
+        (own.sumOf { it.text.length } <= SHORT || own.any { AMOUNT.containsMatchIn(it.text) })
     }
   }
 
