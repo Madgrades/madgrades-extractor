@@ -393,7 +393,7 @@ internal class RequirementReader(private val program: Int) {
     /** Words that leave out some of a range's courses, which its numbers alone would let count. */
     private val EXCEPTION =
       Regex(
-        "\\b(?:except|exclud\\w+|other than|cannot|may not|do not|not (?:already|otherwise)|" +
+        "\\b(?:except|exclud\\w+|not including|other than|cannot|may not|do not|not (?:already|otherwise)|" +
           "being used|replaced)\\b",
         RegexOption.IGNORE_CASE,
       )

@@ -518,6 +518,7 @@ class ProgramParserTest {
         "ELECTIVES" to
           listOf(
             row("GEOSCI courses numbered 300-692, except GEOSCI 331"),
+            row("COMP SCI courses numbered 500 or above (not including independent study)"),
             row("ECON courses numbered 400 or above"),
           )
       )
