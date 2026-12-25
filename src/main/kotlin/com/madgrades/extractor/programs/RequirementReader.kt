@@ -37,7 +37,9 @@ internal class RequirementReader(private val program: Int) {
    * courses its words name are ranges to choose from when [ranged].
    */
   fun note(section: String, asks: List<String>, page: Int, column: Int, ranged: Boolean) {
-    add(section, asks.joinToString(" "), null, null, page, column, ranged)
+    val label = asks.joinToString(" ")
+    val total = STATED_TOTAL.matchEntire(label)?.groupValues?.get(1)?.let(Credits::parse)
+    add(section, if (total == null) label else TOTAL, null, total, page, column, ranged)
   }
 
   /** Adds [text] to the last group's label when that is a row cut off mid-sentence. */
@@ -253,7 +255,7 @@ internal class RequirementReader(private val program: Int) {
   }
 
   /** Whether the last label of the table above is about the next list under [section]. */
-  private fun asksOfNext(section: String): Boolean {
+  fun asksOfNext(section: String): Boolean {
     val last = groups.lastOrNull() ?: return false
     return last.section.endsWith(section) &&
       items.lastOrNull()?.group != last.group &&
@@ -275,6 +277,8 @@ internal class RequirementReader(private val program: Int) {
           row.first.indent <= open.indent &&
           ANY_NUMBERED.containsMatchIn(open.group.label)
     val left = row.first.indent < first - INDENT_SLACK
+    // One course printed further left in a list with no label is still one of it.
+    if (left && open.group.label.isEmpty() && open.items > 1 && below.isEmpty()) return false
     if (!left) return open.group.credits != null && !open.credited && row.credits != null
     val next = below.firstOrNull { CourseRow.parse(it.code, it.title)?.joined == null }
     return next == null ||
@@ -396,7 +400,12 @@ internal class RequirementReader(private val program: Int) {
           (starred || CourseRow.parse(above, "") != null) &&
           CourseRow.parse(line.code, line.title)?.joined.let { it == null || it == "or" } &&
           CourseRow.parse(line.code, line.title) != null
-      if (above == null || !cut && (line.start || whole)) rows += mutableListOf(line)
+      // "At least 6 credits of upper-level coursework are required" set under the name of a list,
+      // "And Option A Upper-Level Biology", and further in.
+      val under = rows.lastOrNull()?.first()
+      val explains =
+        under != null && under.bold && !line.bold && line.indent >= under.indent + EXPLAINS
+      if (above == null || !cut && (line.start || whole || explains)) rows += mutableListOf(line)
       else rows.last() += line
       starred = false
     }
@@ -406,6 +415,9 @@ internal class RequirementReader(private val program: Int) {
   companion object {
     /** The label of what a table's lists add up to. */
     private const val TOTAL = "Total Credits"
+
+    /** A total in a section's words: "Total Credits: 13". */
+    private val STATED_TOTAL = Regex("$TOTAL: (\\d+(?:-\\d+)?)")
 
     /** A label at least this long is a sentence. */
     private const val LONG_LABEL = 40
@@ -454,10 +466,17 @@ internal class RequirementReader(private val program: Int) {
     /** A footnote's mark before a grade: "2 2.000 GPA on 15 upper-level major credits". */
     private val GRADE_MARK = Regex("(?<=• )\\d (?=\\d\\.\\d{3} GPA)")
 
-    private fun plain(label: String) = label.replace(ADDRESS, "").replace(GRADE_MARK, "").trim()
+    /** A paragraph whose first sentence the Guide prints again at its end. */
+    private val TWICE = Regex("^(.{40,}?[.:])(.*)\\1$")
+
+    private fun plain(label: String) =
+      label.replace(ADDRESS, "").replace(GRADE_MARK, "").trim().replace(TWICE, "$1$2").trim()
 
     /** Courses this many points apart across the page are at the same indent. */
     private const val INDENT_SLACK = 4
+
+    /** Words about a bold label start this many points further in, at least. */
+    private const val EXPLAINS = 15
 
     /** Words that leave out some of a range's courses, which its numbers alone would let count. */
     private val EXCEPTION =

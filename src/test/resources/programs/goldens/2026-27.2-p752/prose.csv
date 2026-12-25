@@ -21,3 +21,12 @@ line,page,column,start,name,text
 402,756,1,false,,toward the major
 404,756,1,true,,"• 2.000 GPA on 15 upper-level credits, taken in residence"
 405,756,1,true,,"• 15 credits in COMP SCI, taken on campus"
+420,756,1,true,,COMP SCI courses may only fulfill one COMP SCI major requirement
+421,756,1,false,,"area. For example, if you take a course for the COMP SCI Applications"
+422,756,1,false,,"requirement, it cannot also apply to the COMP SCI Elective"
+423,756,1,false,,requirement.
+425,756,1,true,,COMP SCI courses numbered 400 through 699 count as Upper Level.
+427,756,1,true,,Senior Honors Thesis proposal must be approved by the thesis/
+428,756,1,false,,project advisor and student must be declared as Honors in the Major
+429,756,1,false,,before enrollment in COMP SCI 681. A final thesis or project must be
+430,756,1,false,,completed before a final grade for COMP SCI 682 can be awarded.

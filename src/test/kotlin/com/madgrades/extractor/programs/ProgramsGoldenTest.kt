@@ -64,6 +64,7 @@ class ProgramsGoldenTest {
         raw to "headings.csv",
         raw to "prose.csv",
         raw to "table_lines.csv",
+        raw to "marks.csv",
         clean to "programs.csv",
         clean to "requirement_groups.csv",
         clean to "requirement_items.csv",

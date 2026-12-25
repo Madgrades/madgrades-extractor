@@ -450,7 +450,6 @@ class ProgramParserTest {
         words("FACULTY ENGAGEMENT", "Take 6 credits while on the UW-Madison campus."),
         words("MATH", "We strongly recommend that all students complete MATH 112."),
         words("NOTES", "Up to 3 credits can count twice."),
-        words("Additional Requirements:", "Students must earn a 2.000 GPA in certificate courses."),
         words("CONCENTRATIONS", "Students may wish to select a sequence of related courses."),
         words("LIBERAL STUDIES", "Complete one course with the Social Science designation."),
         words("ABOUT", "Economics is the study of choice."),
@@ -697,7 +696,8 @@ class ProgramParserTest {
     val long = exam + " The state asks for it.".repeat(12)
     assertThat(labels(long)).isEmpty()
     assertThat(labels("$long Take 3 credits.")).hasSize(1)
-    assertThat(labels("Students must earn a grade of C.")).isEmpty()
+    val grade = "Students must earn a grade of C."
+    assertThat(labels(grade)).containsExactly(grade)
   }
 
   @Test
@@ -1012,7 +1012,7 @@ class ProgramParserTest {
       .containsExactly(
         "Literature: Complete 6 credits.",
         "Fine Arts: Complete 3 credits: • Any ART course • Any MUSIC course for majors",
-        "Total Credits: 9",
+        "Total Credits",
         "Up to 3 credits of ECON 699 may be used.",
       )
       .inOrder()
@@ -1069,6 +1069,186 @@ class ProgramParserTest {
           listOf("BIOLOGY 151", "BIOLOGY 101"),
         ),
         Triple("And Option A Upper-Level Biology $words", null, listOf("AGROECOL 370")),
+      )
+      .inOrder()
+  }
+
+  /** A program with a table, its footnotes [notes] after it, and the marks [marks]. */
+  private fun noted(rows: List<TableLine>, notes: List<ProseLine>, marks: List<MarkLine>) =
+    ProgramParser.parse(
+      RawPrograms(
+        listOf(ProgramTocLine(1, 15, "Economics, BA ........ 10")),
+        listOf(
+          HeadingLine(1, 10, 1, 18, "Economics, BA"),
+          HeadingLine(2, 10, 1, 14, "MATHEMATICS"),
+          HeadingLine(40, 10, 1, 14, "RESIDENCE AND QUALITY OF WORK"),
+          HeadingLine(50, 10, 1, 14, "HONORS IN THE MAJOR"),
+          HeadingLine(60, 10, 1, 14, "FOOTNOTES"),
+        ),
+        listOf(
+          ProseLine(42, 10, 1, true, "• 2.000 GPA on 15 upper-level credits"),
+          ProseLine(51, 10, 1, true, "Complete a thesis."),
+        ) + notes,
+        rows.mapIndexed { i, it -> it.copy(line = 11 + 2 * i, table = 1, row = i + 1) },
+        marks,
+      )
+    )
+
+  @Test
+  fun `tells a footnote with the rows it marks`() {
+    fun mark(line: Int, text: String, start: Boolean = false) = MarkLine(line, 10, 1, start, text)
+    val programs =
+      noted(
+        listOf(
+          row("MATH 221", "Calculus 1"),
+          row("MATH 222", "Calculus 2"),
+          row("One elective in economics:"),
+          row("ECON 330", "Money and Banking", indent = 11),
+        ),
+        listOf(
+          ProseLine(62, 10, 1, true, "A grade of C or higher is required."),
+          ProseLine(64, 10, 1, true, "Courses with the Advanced designation are upper-level."),
+          ProseLine(66, 10, 1, true, "We recommend a course in statistics."),
+          ProseLine(68, 10, 1, true, "May not include ECON 101."),
+          ProseLine(70, 10, 1, true, "No row has this mark."),
+        ),
+        listOf(
+          mark(10, "1"),
+          mark(12, "1, 3"),
+          mark(14, "4"),
+          mark(41, "2"),
+          mark(61, "1", start = true),
+          mark(63, "2", start = true),
+          mark(65, "3", start = true),
+          mark(67, "4", start = true),
+          mark(69, "5", start = true),
+        ),
+      )
+    assertThat(programs.groups.map { it.section to it.label })
+      .containsExactly(
+        "MATHEMATICS" to "",
+        "MATHEMATICS" to "One elective in economics:",
+        "MATHEMATICS" to "MATH 221, MATH 222: A grade of C or higher is required.",
+        "MATHEMATICS" to "One elective in economics: May not include ECON 101.",
+        "RESIDENCE AND QUALITY OF WORK" to "• 2.000 GPA on 15 upper-level credits",
+        "RESIDENCE AND QUALITY OF WORK" to "Courses with the Advanced designation are upper-level.",
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `a footnote is about the marks since the last one of its number`() {
+    val programs =
+      noted(
+        listOf(row("MATH 221", "Calculus 1"), row("MATH 222", "Calculus 2")),
+        listOf(
+          ProseLine(21, 10, 1, true, "Only offered in the fall."),
+          ProseLine(62, 10, 1, true, "These credits count once."),
+        ),
+        listOf(
+          MarkLine(10, 10, 1, false, "1"),
+          MarkLine(20, 10, 1, true, "1"),
+          MarkLine(41, 10, 1, false, "1"),
+          MarkLine(61, 10, 1, true, "1"),
+        ),
+      )
+    assertThat(programs.groups.map { it.label })
+      .containsExactly(
+        "",
+        "MATH 221: Only offered in the fall.",
+        "• 2.000 GPA on 15 upper-level credits",
+        "These credits count once.",
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `tells the rules printed beside what the tables ask`() {
+    val courses = listOf(row("ECON 101", "Microeconomics", "4"))
+    val programs =
+      read(
+        Section(
+          "CORE",
+          courses,
+          asks =
+            listOf(
+              "Core courses are required with grades of C or better.",
+              "Economics is the study of choices.",
+              "Limits:",
+              "• Courses may not double count.",
+              "• Study abroad courses do not count.",
+              "We recommend that students only study in the library.",
+            ),
+        ),
+        Section("Limits", emptyList(), asks = listOf("Students must earn a 2.000 GPA."), size = 12),
+        Section("HONORS", courses, asks = listOf("Students must have a 3.5 GPA.")),
+      )
+    assertThat(programs.groups.map { it.label })
+      .containsExactly(
+        "Core courses are required with grades of C or better.",
+        "Limits: • Courses may not double count. • Study abroad courses do not count.",
+        "",
+        "Students must earn a 2.000 GPA.",
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `tells the headings of a second set of lists by its name`() {
+    fun list(name: String) = Section(name, listOf(row("ECON 101", "Microeconomics")), size = 10)
+    val programs =
+      read(
+        Section("APPROACHES", emptyList(), asks = listOf("1 course from each area:"), size = 12),
+        list("Humanities"),
+        list("Social Science"),
+        Section("ISSUE AREAS", emptyList(), size = 12),
+        list("Global"),
+        list("Sexuality"),
+        Section("CAPSTONE", emptyList(), size = 12),
+        list("Thesis"),
+      )
+    assertThat(programs.groups.map { it.section })
+      .containsExactly(
+        "APPROACHES",
+        "Humanities",
+        "Social Science",
+        "ISSUE AREAS: Global",
+        "ISSUE AREAS: Sexuality",
+        "Thesis",
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `keeps the last course of a list with no label, set further left`() {
+    val programs =
+      parse(
+        "Modern" to
+          listOf(
+            row("ART HIST 308", "Art of China", indent = 11),
+            row("ART HIST 468", "Frank Lloyd Wright", indent = 11),
+            row("ART HIST 480", "Global Modernisms", "3"),
+          )
+      )
+    assertThat(programs.lists().map { it.third })
+      .containsExactly(listOf("ART HIST 308", "ART HIST 468", "ART HIST 480"))
+  }
+
+  @Test
+  fun `a list's bold name is told apart from the words under it`() {
+    val programs =
+      parse(
+        "Option A" to
+          listOf(
+            row("And Option A", "Upper-Level Biology", indent = 20).copy(bold = true),
+            wrapped("At least 6 credits", "are required.").copy(indent = 40),
+            row("AN SCI 361", "Animal Genetics", indent = 40),
+          )
+      )
+    assertThat(programs.lists().map { it.first to it.third })
+      .containsExactly(
+        "And Option A Upper-Level Biology" to emptyList<String>(),
+        "At least 6 credits are required." to listOf("AN SCI 361"),
       )
       .inOrder()
   }

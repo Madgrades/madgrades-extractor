@@ -119,7 +119,7 @@ object ProgramParser {
     Regex(
       """^(?:\d+ )?(?:PREPARATION FOR|PREPARATORY|RECOMMENDED|ADVISING|CALS |COLLEGE REQUIREMENTS|""" +
         """COLLEGE OF AGRICULTURAL AND LIFE SCIENCES REQUIREMENTS|HOW TO GET IN(?! REQUIREMENTS)|ADMISSION|""" +
-        """EXPLORING CLASSES|EXCLUSIONS|SAMPLE |THREE-YEAR PLAN|RESIDENCE\b.*QUALITY)|\bHONORS\b""",
+        """EXPLORING CLASSES|EXCLUSIONS|SAMPLE |THREE-YEAR PLAN|RESIDENCE\b.*QUALITY)|\bHONORS\b(?! IN RESEARCH FOCUS AREA)""",
       RegexOption.IGNORE_CASE,
     )
 
@@ -186,6 +186,9 @@ object ProgramParser {
         "(?: IN THE MAJOR| REQUIREMENTS AND PASS/FAIL)?$|^RESIDENCY REQUIREMENTS?$"
     )
 
+  /** Headings over what the School of Education asks of all its programs. */
+  private val LIBERAL_STUDIES = Regex("^LIBERAL STUDIES")
+
   /** Headings a school puts over what it asks of all its programs. */
   private val SCHOOLWIDE = Regex("\\bSCHOOL OF\\b", RegexOption.IGNORE_CASE)
 
@@ -250,6 +253,7 @@ object ProgramParser {
     val programs = programs(raw)
     val blocks = headingBlocks(raw)
     val bounds = entryLines(raw).sorted()
+    val starts = raw.marks.filter { it.start }.map { it.line }.toSet()
     val tables = raw.tables.groupBy { it.table }.values
     val groups = mutableListOf<RequirementGroup>()
     val items = mutableListOf<RequirementItem>()
@@ -261,8 +265,9 @@ object ProgramParser {
       read(
         reader,
         blocks.filter { it.line in within },
-        paragraphs(raw.prose.filter { it.line in within }),
+        paragraphs(raw.prose.filter { it.line in within }, starts),
         tables.filter { it.first().line in within },
+        raw.marks.filter { it.line in within },
       )
       groups += reader.groups
       items += reader.items
@@ -272,7 +277,7 @@ object ProgramParser {
   }
 
   /** A paragraph of prose. */
-  private data class Paragraph(
+  internal data class Paragraph(
     val line: Int,
     val page: Int,
     val column: Int,
@@ -280,12 +285,15 @@ object ProgramParser {
     val words: String,
     /** Whether a footnote's number is printed before it. */
     val footnote: Boolean,
+    /** The number of its last line. */
+    val last: Int = line,
   ) {
     /** The row's name in a table that names its rows, and then its words. */
     val text = if (name.isEmpty()) words else "$name: $words"
   }
 
-  private fun paragraphs(prose: List<ProseLine>): List<Paragraph> {
+  /** The paragraphs of [prose], where [starts] are the lines of the marks before footnotes. */
+  private fun paragraphs(prose: List<ProseLine>, starts: Set<Int>): List<Paragraph> {
     val paragraphs = mutableListOf<Paragraph>()
     var last = 0
     for (line in prose) {
@@ -293,7 +301,8 @@ object ProgramParser {
       // marks the end of the item above.
       val marked = line.line == last + 2 && !line.text.startsWith("•")
       // One raised after a line's last word is set above it: "taken in", "3", "residence".
-      val goesOn = marked && line.text.firstOrNull()?.isLowerCase() == true
+      val goesOn =
+        marked && line.line - 1 !in starts && line.text.firstOrNull()?.isLowerCase() == true
       last = line.line
       // A named row's text can be a list, each item of which starts a paragraph.
       val listed =
@@ -308,6 +317,7 @@ object ProgramParser {
             it.copy(
               name = "${it.name} ${line.name}".trim(),
               words = "${it.words} ${line.text}".trim(),
+              last = line.line,
             )
           }
     }
@@ -325,6 +335,7 @@ object ProgramParser {
     blocks: List<Block>,
     said: List<Paragraph>,
     tables: List<List<TableLine>>,
+    marks: List<MarkLine>,
   ) {
     val ends = tables.map { it.last().line }
     val told = HashSet<Int>()
@@ -374,6 +385,46 @@ object ProgramParser {
         ranged = !grades,
       )
     }
+    // The rules printed beside what the tables ask, such as "A maximum of 16 credits can be taken
+    // from courses numbered below 100", in the order of the lines they are about.
+    val asked = buildSet {
+      for (table in own) {
+        val around = paths.getValue(table)
+        val start = table.first().line
+        for (i in 1 until around.size) addAll(asks(around, i, start).map { it.line })
+      }
+      for ((block, words) in wordsOnly) {
+        val around = around(blocks.filter { it.line <= block.line })
+        for (i in 1 until around.size - 1) addAll(asks(around, i, block.line).map { it.line })
+        addAll(words.map { it.line })
+      }
+    }
+    val rules =
+      (SideRules.beside(said.filter { it.line !in asked }, marks) +
+          SideRules.footnotes(said, asked, marks, own, blocks))
+        .filter { rule ->
+          val around = around(blocks.filter { it.line <= rule.line }).drop(1)
+          around.isNotEmpty() &&
+            around.none { block ->
+              NOT_THE_MAJOR.containsMatchIn(block.text) && !GRADES.matches(block.text) ||
+                EVERYONE.containsMatchIn(block.text)
+            } &&
+            (rule.marked ||
+              around.none { LIBERAL_STUDIES.containsMatchIn(it.text) } &&
+                (rule.text.length <= SHORT || AMOUNT.containsMatchIn(rule.text)) &&
+                holdsTable(around.first(), blocks, own) &&
+                around.none { NOT_COURSES.containsMatchIn(it.text) })
+        }
+        .sortedBy { it.line }
+        .toMutableList()
+    fun tellRules(line: Int) {
+      while (rules.isNotEmpty() && rules.first().line < line) {
+        val rule = rules.removeAt(0)
+        val around = around(blocks.filter { it.line <= rule.line })
+        val all = if (paths.values.any { it == around }) paths.values else headings
+        reader.note(named(around, all), listOf(rule.text), rule.page, rule.column, ranged = false)
+      }
+    }
     // Tells what the headings around another ask, but for the program's own name, which introduces
     // the program.
     fun tellAround(around: List<Block>, start: Int) {
@@ -386,6 +437,7 @@ object ProgramParser {
     fun tellBefore(line: Int) {
       while (wordsOnly.isNotEmpty() && wordsOnly.first().first.line < line) {
         val (block, own) = wordsOnly.removeAt(0)
+        tellRules(block.line)
         val around = around(blocks.filter { it.line <= block.line })
         tellAround(around, block.line)
         // One option's or area's part is told with its name.
@@ -398,13 +450,15 @@ object ProgramParser {
           reader.table(section, emptyList(), own.mapIndexed { i, course -> row(i + 1, course) })
         else note(section, own, grades)
       }
+      tellRules(line)
     }
     for (lines in tables) {
       val start = lines.first().line
-      tellBefore(start)
       val around = paths.getValue(lines)
+      tellBefore(around.lastOrNull()?.line ?: start)
       if (lines !in own) continue
       tellAround(around, start)
+      if (around.isEmpty() || !reader.asksOfNext(around.last().text)) tellRules(start)
       if (around.isNotEmpty()) {
         val block = around.last()
         val over = around.getOrNull(around.size - 2)?.takeIf { around.size > 2 }
@@ -430,7 +484,8 @@ object ProgramParser {
           lines,
           over?.let { over(it, blocks, paragraphs, tables, block) },
         )
-        reader.rename(first, named(around, paths.values))
+        val apart = around.size > 2 && startsAnew(around[around.size - 2], blocks, said, own)
+        reader.rename(first, if (apart) under(around) else named(around, paths.values))
       } else reader.table("", emptyList(), lines)
       // The last row can run on below the table: "(... more than 6 credits" "may be required ...".
       said
@@ -438,6 +493,32 @@ object ProgramParser {
         ?.let { reader.goOn(it.text) }
     }
     tellBefore(Int.MAX_VALUE)
+  }
+
+  /**
+   * Whether [heading], which only names the headings under it, comes after one that asks for
+   * something of each of its own: "ISSUE AREAS" after "APPROACHES", with "1 course from each
+   * area:".
+   */
+  private fun startsAnew(
+    heading: Block,
+    blocks: List<Block>,
+    said: List<Paragraph>,
+    tables: List<List<TableLine>>,
+  ): Boolean {
+    fun asks(block: Block): Boolean {
+      val until = blocks.firstOrNull { it.line > block.line }?.line ?: return false
+      return said.any { it.line in block.line until until && Instructions.ask(it.text, false) }
+    }
+    val before = blocks.lastOrNull { it.line < heading.line && it.size >= heading.size }
+    if (before?.size != heading.size || !asks(before) || asks(heading)) return false
+    val end =
+      blocks.firstOrNull { it.line > heading.line && it.size >= heading.size }?.line
+        ?: Int.MAX_VALUE
+    fun lists(of: Block, until: Int) = blocks.count {
+      it.line in of.line + 1 until until && holdsTable(it, blocks, tables)
+    }
+    return lists(before, heading.line) > 1 && lists(heading, end) > 1
   }
 
   /** Whether [text] is the item of a numbered list after [above]. */
@@ -678,7 +759,14 @@ object ProgramParser {
   }
 
   /** A run of consecutive heading lines of one size, joined. */
-  private data class Block(val line: Int, val page: Int, val size: Int, val text: String)
+  internal data class Block(
+    val line: Int,
+    val page: Int,
+    val size: Int,
+    val text: String,
+    /** The number of its last line. */
+    val last: Int = line,
+  )
 
   private fun headingBlocks(raw: RawPrograms): List<Block> {
     val blocks = mutableListOf<Block>()
@@ -694,7 +782,7 @@ object ProgramParser {
           if (startsWithWords(heading.text, lastText))
             block.text.removeSuffix(lastText) + heading.text
           else "${block.text} ${heading.text}"
-        blocks += block.copy(text = text)
+        blocks += block.copy(text = text, last = heading.line)
       } else {
         blocks += Block(heading.line, heading.page, heading.size, heading.text)
       }

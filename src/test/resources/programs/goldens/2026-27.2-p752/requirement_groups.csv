@@ -1,10 +1,13 @@
 program,group,section,label,rule,rule_count,credits_min,credits_max,page,column
 1,1,FOUNDATIONAL MATH COURSES,,all,,,,754,1
-1,2,BASIC COMPUTER SCIENCES,,all,,,,754,1
-1,3,Linear Algebra,Complete one:,courses,1,,,754,2
-1,4,Probability or Statistics,Complete one:,courses,1,,,754,2
-1,5,Theory of Computer Science,Complete one:,courses,1,3,3,754,2
-1,6,Software & Hardware,Complete two:,courses,2,6,8,754,2
-1,7,Applications,Complete one:,courses,1,3,3,755,1
-1,8,Electives,Complete two:,courses,2,6,8,755,1
-1,9,RESIDENCE AND QUALITY OF WORK,"• 2.000 GPA in all COMP SCI courses and courses counting toward the major • 2.000 GPA on 15 upper-level credits, taken in residence • 15 credits in COMP SCI, taken on campus",,,,,756,1
+1,2,FOUNDATIONAL MATH COURSES,Students must complete a minimum of 39 total credits as detailed below.,,,,,754,1
+1,3,BASIC COMPUTER SCIENCES,,all,,,,754,1
+1,4,Linear Algebra,Complete one:,courses,1,,,754,2
+1,5,Probability or Statistics,Complete one:,courses,1,,,754,2
+1,6,ADVANCED COMPUTER SCIENCE COURSES,"ADVANCED COMPUTER SCIENCE COURSES, Electives: COMP SCI courses may only fulfill one COMP SCI major requirement area. For example, if you take a course for the COMP SCI Applications requirement, it cannot also apply to the COMP SCI Elective requirement.",,,,,756,1
+1,7,Theory of Computer Science,Complete one:,courses,1,3,3,754,2
+1,8,Software & Hardware,Complete two:,courses,2,6,8,754,2
+1,9,Applications,Complete one:,courses,1,3,3,755,1
+1,10,Electives,Complete two:,courses,2,6,8,755,1
+1,11,RESIDENCE AND QUALITY OF WORK,"• 2.000 GPA in all COMP SCI courses and courses counting toward the major • 2.000 GPA on 15 upper-level credits, taken in residence • 15 credits in COMP SCI, taken on campus",,,,,756,1
+1,12,RESIDENCE AND QUALITY OF WORK,COMP SCI courses numbered 400 through 699 count as Upper Level.,,,,,756,1
