@@ -10,6 +10,7 @@ program,group,section,label,rule,rule_count,credits_min,credits_max,page,column
 1,9,MAJOR REQUIREMENTS,Environmental Economics,,,,,55,2
 1,10,MAJOR REQUIREMENTS,Managerial Economics,,,,,55,2
 1,11,MAJOR REQUIREMENTS,Capstone,,,,,55,2
-1,12,Development Economics,,,,,,55,2
-1,13,Environmental Economics,,,,,,55,2
-1,14,Managerial Economics,,,,,,56,1
+1,12,Applied Economics,Any A A E course numbered 200 or above.,,,,,55,2
+1,13,Development Economics,,,,,,55,2
+1,14,Environmental Economics,,,,,,55,2
+1,15,Managerial Economics,,,,,,56,1

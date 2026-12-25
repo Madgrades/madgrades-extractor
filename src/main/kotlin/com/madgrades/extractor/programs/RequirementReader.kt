@@ -34,6 +34,11 @@ internal class RequirementReader(private val program: Int) {
     add(section, asks.joinToString(" "), null, null, page, column)
   }
 
+  /** Gives the groups from index [from] on the section [name], once their rules are read. */
+  fun rename(from: Int, name: String) {
+    for (i in from until groups.size) groups[i] = groups[i].copy(section = name)
+  }
+
   /**
    * Reads a table under [section], whose instructions right above it are [asks]. [over] is the rule
    * the heading above gives each list under it, for a table that is one list and states no rule.
@@ -98,6 +103,23 @@ internal class RequirementReader(private val program: Int) {
             (next == null || next.first.indent <= row.first.indent) &&
             (above.indent < row.first.indent || ANY_COURSE.containsMatchIn(row.text)) &&
             rule == null &&
+            !row.first.bold &&
+            !row.text.endsWith(":")
+        ) {
+          add(section, row.text, null, row.credits, row.first.page, row.first.column)
+          wider += above.group.group
+          continue
+        }
+        // "Placement into MATH 221" above the courses that can be taken instead is one of the
+        // choices.
+        if (
+          above != null &&
+            above.items == 0 &&
+            GroupRule.asks(above.group.label) &&
+            above.indent < row.first.indent &&
+            next?.first?.indent == row.first.indent &&
+            CourseRow.parse(next.code, next.title) != null &&
+            PROOF.containsMatchIn(row.text) &&
             !row.first.bold &&
             !row.text.endsWith(":")
         ) {
@@ -349,6 +371,9 @@ internal class RequirementReader(private val program: Int) {
           "paths?|sets?|areas?|electives?|each|at least|minimum|maximum|credits?)\\b",
         RegexOption.IGNORE_CASE,
       )
+
+    /** A row for what a student has shown without a course, such as an exam's score. */
+    private val PROOF = Regex("\\b(?:placement|score|exam)\\b", RegexOption.IGNORE_CASE)
 
     /** A row that lets any course of some kind count. */
     private val ANY_COURSE =

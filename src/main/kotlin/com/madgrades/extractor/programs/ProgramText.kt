@@ -54,7 +54,8 @@ data class TableLine(
 
 /**
  * What an undergraduate Guide PDF prints that the programs are read from, nothing interpreted.
- * [prose] is only that of the sections that hold a table.
+ * [prose] is only that of the sections that hold a table, and of the smaller sections beside them,
+ * such as "ELECTIVES" after "CAPSTONE".
  */
 data class RawPrograms(
   val toc: List<ProgramTocLine>,
@@ -250,8 +251,9 @@ object ProgramText {
 
   /**
    * The lines of [prose] in a section that also holds a table, such as "Complete courses from two
-   * of these areas:" above headings with a table each. A section ends at the next heading of its
-   * size or larger.
+   * of these areas:" above headings with a table each, or in one without a table that is part of a
+   * section that holds one, such as "ELECTIVES" under "REQUIREMENTS FOR THE MAJOR". A section ends
+   * at the next heading of its size or larger.
    */
   private fun besideTables(
     prose: List<ProseLine>,
@@ -259,12 +261,21 @@ object ProgramText {
     tables: List<TableLine>,
   ): List<ProseLine> {
     val starts = tables.filter { it.row == 1 }.map { it.line }
+    fun holdsTable(own: HeadingLine): Boolean {
+      val end = headings.firstOrNull { it.line > own.line && it.size >= own.size }?.line
+      return starts.any { it > own.line && (end == null || it < end) }
+    }
     return prose.filter { line ->
       val own = headings.lastOrNull { it.line < line.line } ?: return@filter false
-      val end = headings.firstOrNull { it.line > line.line && it.size >= own.size }?.line
-      starts.any { it > own.line && (end == null || it < end) }
+      holdsTable(own) ||
+        own.size <= PART_SIZE &&
+          headings.lastOrNull { it.line < own.line && it.size > own.size }?.let(::holdsTable) ==
+            true
     }
   }
+
+  /** The Guide sets the headings of a section's parts in type of at most this many points. */
+  private const val PART_SIZE = 12
 
   /** A credits cell's text, such as `3` or `1-6`. */
   private val CREDITS = Regex("""^\d{1,2}(?:-\d{1,2})?$""")

@@ -413,6 +413,115 @@ class ProgramParserTest {
   }
 
   @Test
+  fun `a heading with no table is read in its place`() {
+    val programs =
+      read(
+        Section("REQUIREMENTS FOR THE MAJOR", emptyList(), size = 16),
+        Section("CORE", listOf(row("ECON 301", "Microeconomics", "4")), size = 12),
+        Section(
+          "ELECTIVES",
+          emptyList(),
+          asks = listOf("Additional ECON courses to attain 30 credits in the major."),
+          size = 12,
+        ),
+        Section("CAPSTONE", listOf(row("ECON 580", "Honors Tutorial", "3")), size = 12),
+      )
+    assertThat(programs.groups.map { Triple(it.section, it.label, it.rule) })
+      .containsExactly(
+        Triple("CORE", "", null),
+        Triple("ELECTIVES", "Additional ECON courses to attain 30 credits in the major.", null),
+        Triple("CAPSTONE", "", null),
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `leaves out a heading with no table that can't be told in a label`() {
+    fun words(heading: String, vararg asks: String) =
+      Section(heading, emptyList(), asks = asks.toList(), size = 12)
+    val programs =
+      read(
+        Section("REQUIREMENTS FOR THE MAJOR", emptyList(), size = 16),
+        Section("CORE", listOf(row("ECON 301", "Microeconomics", "4")), size = 12),
+        words("ETHICS", "Complete one:", "• PHILOS 241", "• PHILOS 243"),
+        words("RESIDENCY AND QUALITY OF WORK", "15 credits in ECON taken on campus."),
+        // A table's row whose first column holds the heading's words.
+        words("Studies Electives", "Studies Complete 40 credits of liberal studies Electives"),
+        words(
+          "DISTINCTION",
+          "Students may earn distinction in the major by completing 15 credits.",
+        ),
+        words("ABOUT", "Economics is the study of choice."),
+        Section("RESIDENCE", emptyList(), asks = listOf("Take 15 credits on campus."), size = 16),
+      )
+    assertThat(programs.groups.map { it.section }).containsExactly("CORE")
+  }
+
+  @Test
+  fun `tells headings printed again by the heading above them`() {
+    fun table(code: String) = listOf(row(code, "First Semester", "4"))
+    val programs =
+      read(
+        Section("REGIONS OF EMPHASIS", emptyList(), size = 16),
+        Section("AFRICA", emptyList(), size = 12),
+        Section("Language Courses (complete one)", table("AFRICAN 321"), size = 10),
+        Section("EAST ASIA", emptyList(), size = 12),
+        Section("Language Courses (complete one)", table("ASIALANG 103"), size = 10),
+        Section("Business Courses", table("INTL BUS 200"), size = 10),
+      )
+    assertThat(programs.groups.map { it.section to it.rule })
+      .containsExactly(
+        "AFRICA: Language Courses (complete one)" to GroupRule.Courses(1),
+        "EAST ASIA: Language Courses (complete one)" to GroupRule.Courses(1),
+        "Business Courses" to null,
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `a placement or score printed among a label's courses is one of its choices`() {
+    val programs =
+      parse(
+        "SCIENCE CORE" to
+          listOf(
+            row("Select one of the following:", credits = "5"),
+            row("AP or IB Biology score", "of 4 or above", indent = 11),
+            row("BIOLOGY 101", "Animal Biology", indent = 11),
+            row("BIOLOGY 151", "Introductory Biology", indent = 11),
+          )
+      )
+    assertThat(programs.lists())
+      .containsExactly(
+        Triple("Select one of the following:", null, listOf("BIOLOGY 101", "BIOLOGY 151")),
+        Triple("AP or IB Biology score of 4 or above", null, emptyList<String>()),
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `an entry with a degree is an option only of a major with that degree`() {
+    val toc =
+      listOf(
+        "Music, BA .......... 1286",
+        "Music: Performance .......... 1297",
+        "Music: Performance, BM .......... 1325",
+        "Music: Performance: Piano, BM .......... 1339",
+      )
+    val programs =
+      ProgramParser.parse(
+        RawPrograms(toc.map { ProgramTocLine(1, 0, it) }, emptyList(), emptyList(), emptyList())
+      )
+    assertThat(programs.programs.map { listOf(it.name, it.kind, it.degree, it.parent, it.option) })
+      .containsExactly(
+        listOf("Music, BA", "major", "BA", "", ""),
+        listOf("Music: Performance", "option", "BA", "Music", "Performance"),
+        listOf("Music: Performance, BM", "major", "BM", "Music", "Performance"),
+        listOf("Music: Performance: Piano, BM", "option", "BM", "Music: Performance", "Piano"),
+      )
+      .inOrder()
+  }
+
+  @Test
   fun `names the school each program is listed under`() {
     val toc =
       listOf(

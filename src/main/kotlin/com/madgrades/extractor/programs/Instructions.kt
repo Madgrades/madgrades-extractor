@@ -3,7 +3,7 @@ package com.madgrades.extractor.programs
 /** Tells the sentences that ask something of a student from the rest of a program's prose. */
 object Instructions {
   /** Longer paragraphs describe the program. */
-  private const val LONGEST = 500
+  const val LONGEST = 500
 
   private const val COUNT = "(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten)"
 
