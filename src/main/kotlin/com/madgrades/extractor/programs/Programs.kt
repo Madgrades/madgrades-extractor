@@ -446,11 +446,11 @@ object ProgramParser {
                 around.none { NOT_COURSES.containsMatchIn(it.text) })
         }
         .map { rule ->
-          // One about rows under several headings comes before the first of them, not between two.
-          val shared = shared(rule)
-          val next = blocks.firstOrNull { it.line > shared.last().line }
-          if (shared.size < 2 || next == null || next.line > rule.line) rule
-          else rule.copy(line = next.line - 1)
+          // One about rows under several headings is told right under the one around them all, not
+          // between two of them, which would repeat that heading's name.
+          val shared = shared(rule).takeIf { it.size > 1 }
+          val next = shared?.let { around -> blocks.firstOrNull { it.line > around.last().line } }
+          if (next == null || next.line > rule.line) rule else rule.copy(line = next.line - 1)
         }
         .sortedBy { it.line }
         .toMutableList()

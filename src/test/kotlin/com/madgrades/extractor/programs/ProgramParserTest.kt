@@ -1136,35 +1136,50 @@ class ProgramParserTest {
       .inOrder()
   }
 
-  @Test
-  fun `tells a footnote on rows of several lists before the first of them`() {
-    val programs =
-      ProgramParser.parse(
-        RawPrograms(
-          listOf(ProgramTocLine(1, 15, "Economics, BA ........ 10")),
-          listOf(
-            HeadingLine(1, 10, 1, 18, "Economics, BA"),
-            HeadingLine(2, 10, 1, 14, "REQUIREMENTS FOR THE MAJOR"),
-            HeadingLine(3, 10, 1, 12, "Theory"),
-            HeadingLine(7, 10, 1, 12, "Policy"),
-            HeadingLine(20, 10, 1, 14, "FOOTNOTES"),
-          ),
-          listOf(ProseLine(22, 10, 1, true, "This course meets only one area.")),
-          listOf(
-            row("ECON 301", "Microeconomics").copy(line = 5, table = 1, row = 1),
-            row("ECON 330", "Money and Banking").copy(line = 9, table = 2, row = 1),
-          ),
-          listOf(
-            MarkLine(4, 10, 1, false, "1"),
-            MarkLine(8, 10, 1, false, "1"),
-            MarkLine(21, 10, 1, true, "1"),
-          ),
-        )
+  /** Two lists with one footnote on a row of each, and any headings [between] them. */
+  private fun sharedNote(vararg between: HeadingLine) =
+    ProgramParser.parse(
+      RawPrograms(
+        listOf(ProgramTocLine(1, 15, "Economics, BA ........ 10")),
+        listOf(
+          HeadingLine(1, 10, 1, 18, "Economics, BA"),
+          HeadingLine(2, 10, 1, 14, "REQUIREMENTS FOR THE MAJOR"),
+          HeadingLine(3, 10, 1, 12, "Theory"),
+          *between,
+          HeadingLine(7, 10, 1, 12, "Policy"),
+          HeadingLine(20, 10, 1, 14, "FOOTNOTES"),
+        ),
+        listOf(ProseLine(22, 10, 1, true, "This course meets only one area.")),
+        listOf(
+          row("ECON 301", "Microeconomics").copy(line = 5, table = 1, row = 1),
+          row("ECON 330", "Money and Banking").copy(line = 9, table = 2, row = 1),
+        ),
+        listOf(
+          MarkLine(4, 10, 1, false, "1"),
+          MarkLine(8, 10, 1, false, "1"),
+          MarkLine(21, 10, 1, true, "1"),
+        ),
       )
-    assertThat(programs.groups.map { it.section to it.label })
+    )
+
+  @Test
+  fun `tells a footnote on rows of several lists under the heading around them`() {
+    assertThat(sharedNote().groups.map { it.section to it.label })
       .containsExactly(
         "REQUIREMENTS FOR THE MAJOR" to "ECON 301, ECON 330: This course meets only one area.",
         "Theory" to "",
+        "Policy" to "",
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `tells a footnote on rows with no heading in common after the first of them`() {
+    val programs = sharedNote(HeadingLine(6, 10, 1, 18, "CURRICULUM"))
+    assertThat(programs.groups.map { it.section to it.label })
+      .containsExactly(
+        "Theory" to "",
+        "Theory" to "ECON 301, ECON 330: This course meets only one area.",
         "Policy" to "",
       )
       .inOrder()
