@@ -66,7 +66,7 @@ data class RequirementRange(
   val to: Int?,
 )
 
-/** A credits cell: "3", "3-4" or "41-50". */
+/** A credits cell: "3", "3-4" or "9-11 credits". */
 data class Credits(val min: Double, val max: Double) {
   override fun toString() = if (min == max) fmt(min) else "${fmt(min)}-${fmt(max)}"
 
@@ -74,7 +74,7 @@ data class Credits(val min: Double, val max: Double) {
     if (value == Math.floor(value)) value.toInt().toString() else value.toString()
 
   companion object {
-    private val CELL = Regex("""^(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?$""")
+    private val CELL = Regex("""^(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?(?: credits?)?$""")
 
     fun parse(text: String): Credits? =
       CELL.matchEntire(text.trim())?.let {
@@ -196,8 +196,16 @@ object ProgramParser {
       RegexOption.IGNORE_CASE,
     )
 
-  /** The name of a table's list of courses, on a line of its own right above it. */
-  private val LIST_NAME = Regex("^[A-Z][\\w&/,' -]{3,60} Courses$")
+  /**
+   * The name of a table's list of courses, on a line of its own right above it: a few words set as
+   * a title, such as "Ethics, Computing & Society" or "Area 1: Ecology/Evolution/Genetics".
+   * "Methodology course options" only repeats the heading above it.
+   */
+  private val LIST_NAME =
+    Regex(
+      "^(?!(?:Total|Prerequisites?|Notes?|Optional|Not|Excluded|See|Fall|Spring|Summer)\\b)(?=.{4,70}$)[A-Z][\\w&/'–-]*[,:]?" +
+        "(?: (?:&|and|of|for|in|the|or|\\d|[A-Z][\\w&/'–-]*)[,:]?)*(?<![,:])$"
+    )
 
   /** A number of courses or areas a paragraph speaks of. */
   private val COUNTED =
@@ -347,12 +355,14 @@ object ProgramParser {
         val over = around.getOrNull(around.size - 2)?.takeIf { around.size > 2 }
         val asks = asks(around, around.size - 1, start)
         // "United States or European History Courses" right above a table names its list, which
-        // what the paragraphs before it ask isn't only about.
+        // what the paragraphs before it ask isn't only about. The header row is between them, and
+        // the name can wrap once.
         val name =
           paragraphs
             .lastOrNull { it.line < start }
             ?.takeIf {
-              it.line > maxOf(block.line, ends.lastOrNull { end -> end < start } ?: 0) &&
+              it.line >= start - 3 &&
+                it.line > maxOf(block.line, ends.lastOrNull { end -> end < start } ?: 0) &&
                 !lines.first().bold &&
                 LIST_NAME.matches(it.text)
             }

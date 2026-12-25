@@ -514,6 +514,103 @@ class ProgramParserTest {
   }
 
   @Test
+  fun `a title right above a table names its list`() {
+    val names =
+      listOf(
+        "Ethics, Computing & Society",
+        "Area 1: Ecology/Evolution/Genetics",
+        "Sequence 1",
+      )
+    for (name in names) {
+      val asks = listOf("Complete one course from each category.", name)
+      val programs =
+        read(Section("Breadth", listOf(row("L I S 201", "The Information Society", "3")), asks))
+      assertThat(programs.lists())
+        .containsExactly(
+          Triple("Complete one course from each category.", null, emptyList<String>()),
+          Triple(name, null, listOf("L I S 201")),
+        )
+        .inOrder()
+    }
+  }
+
+  @Test
+  fun `a sentence right above a table doesn't name its list`() {
+    for (text in
+      listOf(
+        "Methodology course options",
+        "May be taken early",
+        "Total Credits",
+        "See an advisor.",
+        "Not Recommended",
+      )) {
+      val programs =
+        read(Section("Breadth", listOf(row("L I S 201", "Society", "3")), listOf(text)))
+      assertThat(programs.lists()).containsExactly(Triple("", null, listOf("L I S 201")))
+    }
+  }
+
+  @Test
+  fun `courses asked for without a number are told`() {
+    val ask = "Complete Third and Fourth Semester language courses:"
+    val rows =
+      listOf(row("East Asian languages").copy(bold = true), row("ASIALANG 201", "Chinese", "8"))
+    assertThat(read(Section("Language", rows, listOf(ask))).lists())
+      .containsExactly(
+        Triple(ask, null, emptyList<String>()),
+        Triple("East Asian languages", null, listOf("ASIALANG 201")),
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `a footnote that names a course is not one of its table's`() {
+    val programs =
+      read(
+        Section(
+          "Electives",
+          listOf(
+            row("GEOSCI 430", "Sedimentology", "3"),
+            row("GEOSCI 430 (https://guide.wisc.edu)", "may count once", indent = 8),
+            row("CNSR SCI 251 Financial", "Services Symposium may be", indent = 8),
+          ),
+        )
+      )
+    assertThat(programs.lists()).containsExactly(Triple("", null, listOf("GEOSCI 430")))
+  }
+
+  @Test
+  fun `credits in a subject's courses are one of a list's choices`() {
+    val programs =
+      read(
+        Section(
+          "Student Option",
+          listOf(
+            row("Complete one of the following:"),
+            row("3 additional SPANISH", "credits numbered 300 or above", indent = 11),
+            row("LITTRANS 245", "Literature in Translation", indent = 11),
+            row("PORTUG 301", "Intensive Portuguese", indent = 11),
+          ),
+        )
+      )
+    assertThat(programs.lists())
+      .containsExactly(
+        Triple(
+          "Complete one of the following: 3 additional SPANISH credits numbered 300 or above",
+          null,
+          listOf("LITTRANS 245", "PORTUG 301"),
+        )
+      )
+  }
+
+  @Test
+  fun `credits can be printed with the word`() {
+    assertThat(Credits.parse("9-11 credits")).isEqualTo(Credits(9.0, 11.0))
+    assertThat(Credits.parse("1 credit")).isEqualTo(Credits(1.0, 1.0))
+    assertThat(Credits.parse("credits")).isNull()
+  }
+
+  @Test
   fun `a row that runs on below its table is read whole`() {
     val table = listOf(row("NAV SCI 101", "Naval Science", "3"), row("Add NAV SCI 575 if taking"))
     val lines = table.mapIndexed { i, it -> it.copy(line = 3 + i, table = 1, row = i + 1) }

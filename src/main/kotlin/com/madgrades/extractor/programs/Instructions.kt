@@ -10,7 +10,8 @@ object Instructions {
   private val ASKS =
     Regex(
       "\\b(?:complete|select|choose|take|earn)\\b.*\\b(?:$COUNT|all|both|each|following|either)\\b|" +
-        "\\b$COUNT(?:\\s*[-–]\\s*\\d+)?(?: [\\w&/]+){0,3} (?:courses?|credits?)\\b",
+        "\\b$COUNT(?:\\s*[-–]\\s*\\d+)?(?: [\\w&/]+){0,3} (?:courses?|credits?)\\b|" +
+        "^(?:complete|select|choose|take)\\b.*\\bcourses?:$",
       RegexOption.IGNORE_CASE,
     )
 

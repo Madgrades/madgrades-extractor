@@ -9,6 +9,9 @@ internal class RequirementReader(private val program: Int) {
   val items = mutableListOf<RequirementItem>()
   val ranges = mutableListOf<RequirementRange>()
 
+  /** Whether the last row read is a footnote left out for naming a course. */
+  private var cutFootnote = false
+
   /** A row of a table: its first line and those it wraps onto. */
   private class Row(val lines: List<TableLine>, or: Boolean = false) {
     val first = lines.first()
@@ -37,6 +40,7 @@ internal class RequirementReader(private val program: Int) {
   /** Adds [text] to the last group's label when that is a row cut off mid-sentence. */
   fun goOn(text: String) {
     val last = groups.lastOrNull() ?: return
+    if (cutFootnote) return
     if (
       last.label.isEmpty() || last.label.last() in ".:;" || items.lastOrNull()?.group == last.group
     )
@@ -79,7 +83,10 @@ internal class RequirementReader(private val program: Int) {
       if (row.code.all { it.isDigit() } && row.title.isEmpty()) continue
       val course = CourseRow.parse(row.code, row.title)
       // A footnote that names a course, with the link the Guide's PDF prints after its code.
-      if (course != null && row.title.contains("(http")) continue
+      cutFootnote =
+        course != null &&
+          (row.title.contains("(http") || row.first.indent in FOOTNOTE && row.credits == null)
+      if (cutFootnote) continue
       if (course == null) {
         // A note under a label that asks for a number, before any course, such as "Only one linear
         // algebra course may count towards the major", belongs to that label.
@@ -120,8 +127,8 @@ internal class RequirementReader(private val program: Int) {
           wider += above.group.group
           continue
         }
-        // "Placement into MATH 221" above the courses that can be taken instead is one of the
-        // choices, and told in the label.
+        // "Placement into MATH 221", or "3 additional SPANISH credits numbered 300 or above", above
+        // the courses that can be taken instead is one of the choices, and told in the label.
         if (
           above != null &&
             above.items == 0 &&
@@ -129,7 +136,8 @@ internal class RequirementReader(private val program: Int) {
             above.indent < row.first.indent &&
             next?.first?.indent == row.first.indent &&
             CourseRow.parse(next.code, next.title) != null &&
-            PROOF.containsMatchIn(row.text) &&
+            (PROOF.containsMatchIn(row.text) ||
+              row.credits == null && NUMBERED.containsMatchIn(row.text)) &&
             !row.first.bold &&
             !row.text.endsWith(":")
         ) {
@@ -402,6 +410,12 @@ internal class RequirementReader(private val program: Int) {
 
     /** A row for what a student has shown without a course, such as an exam's score. */
     private val PROOF = Regex("\\b(?:placement|score|exam)\\b", RegexOption.IGNORE_CASE)
+
+    /** A row for credits in any of a subject's courses, by their numbers. */
+    private val NUMBERED = Regex("^\\d+ .*\\bcredits numbered \\d{3}\\b")
+
+    /** Where a footnote's words start across the page, after its number. */
+    private val FOOTNOTE = 7..9
 
     /** A row that lets any course of some kind count. */
     private val ANY_COURSE =
