@@ -1132,6 +1132,17 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         ) {
           doubtful = true
         }
+        // "A, B, and declared in C or graduate standing": the standing may replace only the
+        // program.
+        if (
+          closing == Op.AND &&
+            j < separators.size &&
+            separators.getOrNull(end + 1) == Separator(Op.OR, false) &&
+            !operands[end + 1].hasCourse() &&
+            operands[end + 2].let { it.isStudentStatus() && it !is Requisite.Consent }
+        ) {
+          doubtful = true
+        }
         // "A, B, or C and D" could be any of the three with D, or C with D.
         if (closing == Op.OR && separators.getOrNull(end + 1) == Separator(Op.AND, false))
           doubtful = true
