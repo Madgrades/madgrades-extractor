@@ -1,3 +1,5 @@
 line,page,column,start,text,of
+100,758,1,false,1,101
+102,758,1,true,1,103
 303,760,1,false,1,304
 357,760,2,false,1,358

@@ -159,6 +159,15 @@ object ProgramParser {
         "(?:credits?|courses?|units?)\\b|\\b(?:\\d-credit|an? (?:course|minor))\\b|[A-Z] \\d{3}\\b"
     )
 
+  /** A list longer than this explains more than it asks. */
+  private const val LONGEST_LIST = 900
+
+  /**
+   * A name for the courses of the table below it, such as "Independent Studies and projects
+   * courses:".
+   */
+  private val COURSES_OF = Regex("^[A-Z][^.:]{3,60} courses:$")
+
   /** The longest text kept that names no [AMOUNT]. */
   private const val SHORT = 300
 
@@ -366,7 +375,17 @@ object ProgramParser {
         if (listed || Instructions.ask(p.text, after = from > block.line)) asks += p
         above = p
       }
-      return asks
+      // The items of a list with an item or a sentence over it that asks are told together.
+      val said = paragraphs.filter { it.line in from until until }
+      for ((i, p) in said.withIndex()) {
+        if (!p.text.startsWith("•") || i > 0 && said[i - 1].text.startsWith("•")) continue
+        val list = said.drop(i).takeWhile { it.text.startsWith("•") }
+        val over = said.getOrNull(i - 1)?.takeIf { it.text.endsWith(":") }
+        if (list.sumOf { it.text.length } > LONGEST_LIST) continue
+        if (over in asks || list.any { it in asks })
+          asks += (listOfNotNull(over) + list) - asks.toSet()
+      }
+      return asks.sortedBy { it.line }
     }
     // A named row, a footnote or a total is a requirement or a limit by itself.
     fun note(section: String, asks: List<Paragraph>, grades: Boolean = false) {
@@ -404,7 +423,10 @@ object ProgramParser {
           SideRules.footnotes(said, asked, marks, own, blocks))
         .filter { rule ->
           val around = around(blocks.filter { it.line <= rule.line }).drop(1)
+          // The notes of the honors table are about it, whatever rows before have their numbers.
+          val printed = around(blocks.filter { it.line <= rule.printed }).drop(1)
           around.isNotEmpty() &&
+            printed.none { NOT_THE_MAJOR.containsMatchIn(it.text) && !GRADES.matches(it.text) } &&
             around.none { block ->
               NOT_THE_MAJOR.containsMatchIn(block.text) && !GRADES.matches(block.text) ||
                 EVERYONE.containsMatchIn(block.text)
@@ -426,6 +448,7 @@ object ProgramParser {
           note(named(around.take(i + 1), headings), asks)
       }
     }
+    val toldRules = HashSet<Pair<String, String>>()
     fun tellRules(line: Int) {
       while (rules.isNotEmpty() && rules.first().line < line) {
         val rule = rules.removeAt(0)
@@ -444,7 +467,10 @@ object ProgramParser {
             .reduce { a, b -> a.zip(b).takeWhile { (x, y) -> x == y }.map { it.first } }
         val around = if (shared.size > 1) shared else place
         val all = if (paths.values.any { it == around }) paths.values else headings
-        reader.note(named(around, all), listOf(rule.text), rule.page, rule.column, ranged = false)
+        val apart = around.size > 2 && startsAnew(around[around.size - 2], blocks, said, own)
+        val section = if (apart) under(around) else named(around, all)
+        if (toldRules.add(section to rule.text))
+          reader.note(section, listOf(rule.text), rule.page, rule.column, ranged = false)
       }
     }
     fun tellBefore(line: Int) {
@@ -471,7 +497,10 @@ object ProgramParser {
       tellBefore(around.lastOrNull()?.line ?: start)
       if (lines !in own) continue
       tellAround(around, start)
-      if (around.isEmpty() || !reader.asksOfNext(around.last().text)) tellRules(start)
+      // Those printed after what the table's label asks are told after the table.
+      val label = if (around.isEmpty()) null else asks(around, around.size - 1, start).firstOrNull()
+      if (around.isEmpty() || !reader.asksOfNext(around.last().text))
+        tellRules(label?.line ?: start)
       if (around.isNotEmpty()) {
         val block = around.last()
         val over = around.getOrNull(around.size - 2)?.takeIf { around.size > 2 }
@@ -486,7 +515,7 @@ object ProgramParser {
               it.line >= start - 3 &&
                 it.line > maxOf(block.line, ends.lastOrNull { end -> end < start } ?: 0) &&
                 !lines.first().bold &&
-                LIST_NAME.matches(it.text)
+                (LIST_NAME.matches(it.text) || COURSES_OF.matches(it.text))
             }
         if (name != null && asks.any { it != name })
           note(named(around, paths.values), asks.filter { it != name })

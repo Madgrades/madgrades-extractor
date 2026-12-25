@@ -112,6 +112,9 @@ object ProgramText {
   /** A cell's text starts this far right of the column's edge, where a paragraph's is at it. */
   private val CELL_INDENT = 0.4f..1.6f
 
+  /** A footnote's text starts less than this far right of the edge when its number is above it. */
+  private const val NOTE_INDENT = 3f
+
   /** In a table that names its rows, the text starts this far right of the name. */
   private val NAME_WIDTH = 52.6f..53.2f
 
@@ -181,10 +184,19 @@ object ProgramText {
         val x = (line.words.firstOrNull()?.x ?: 0f) - (margins[source.column] ?: 0f)
         val below = lines.getOrNull(index + 1)
         val above = below?.source == source && below.y - line.y <= below.size * MARK_GAP
-        // A wrapped one can be at the edge too, but has no text beside it.
-        val start = above && x <= CELL_INDENT.endInclusive
+        // A wrapped one can be at the edge of a cell, but has no text beside it. Some editions set
+        // a
+        // note's number a line above it, both where a paragraph starts.
+        val beside = (below?.words?.firstOrNull()?.x ?: 0f) - (margins[below?.source?.column] ?: 0f)
+        val start =
+          above && x <= CELL_INDENT.endInclusive ||
+            below != null &&
+              !below.heading &&
+              x < CELL_INDENT.start &&
+              beside !in CELL_INDENT &&
+              beside < NOTE_INDENT
         if (lastProse == number - 1 && !start) lastProse = number
-        val of = if (above || lastLine == 0) number + 1 else lastLine
+        val of = if (start || above || lastLine == 0) number + 1 else lastLine
         marks += MarkLine(number, source.page, source.column, start, line.text, of)
         // A table's notes are after it.
         if (start) header = null
@@ -308,8 +320,7 @@ object ProgramText {
       if (line.text.startsWith("Total Credits")) header = null
     }
     val beside = besideTables(prose, headings, tables)
-    val kept = (headings.map { it.line } + beside.map { it.line } + tables.map { it.line }).toSet()
-    return RawPrograms(toc, headings, beside, tables, marks.filter { it.of in kept })
+    return RawPrograms(toc, headings, beside, tables, marks)
   }
 
   private fun apart(above: CatalogLine, line: CatalogLine) =

@@ -1,0 +1,11 @@
+program,group,section,label,rule,rule_count,credits_min,credits_max,page,column
+2,1,MACHINE LEARNING AND DATA SCIENCE REQUIRED COURSES,,all,,,,303,1
+2,2,MACHINE LEARNING AND DATA SCIENCE REQUIRED COURSES,Choose one:,courses,1,3,3,303,1
+2,3,MACHINE LEARNING AND DATA SCIENCE REQUIRED COURSES,,all,,,,303,1
+2,4,MACHINE LEARNING AND DATA SCIENCE REQUIRED COURSES,Total Credits,,,15,15,303,1
+2,5,MACHINE LEARNING AND DATA SCIENCE REQUIRED COURSES,E C E 204: This course should be taken as a Professional Elective.,,,,,303,1
+2,6,MACHINE LEARNING AND DATA SCIENCE REQUIRED COURSES,E C E 331: This course fulfills the Probability requirement.,,,,,303,1
+2,7,MACHINE LEARNING AND DATA SCIENCE REQUIRED COURSES,"MATH 320, MATH 340, MATH 341: This course should be taken as a Professional Elective and meets the advanced math auxiliary condition. MATH 375 Topics in Multi-Variable Calculus and Linear Algebra and MATH 376 Topics in Multi-Variable Calculus and Differential Equations taken in sequence will fulfill the requirement for MATH 340 Elementary Matrix and Linear Algebra.",,,,,303,1
+2,8,MACHINE LEARNING AND DATA SCIENCE REQUIRED COURSES,E C E/COMP SCI/M E 532: This course should be taken as an Advanced Elective and meets the advanced math auxiliary condition.,,,,,303,1
+2,9,MACHINE LEARNING AND DATA SCIENCE ELECTIVE,Choose one as an Advanced or Professional Elective:,courses,1,3,4,303,2
+2,10,MACHINE LEARNING AND DATA SCIENCE ELECTIVE,"COMP SCI 564, COMP SCI/B M I 567, COMP SCI 577, MATH/I SY E/OTM/STAT 632, MATH 635, M S & E 460, STAT 421, STAT/M E 424, STAT 456, STAT 461: This course has additional requisites not required for the B.S. in Electrical Engineering.",,,,,303,2

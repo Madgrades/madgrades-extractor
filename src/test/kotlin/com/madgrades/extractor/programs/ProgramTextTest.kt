@@ -210,7 +210,7 @@ class ProgramTextTest {
       .containsExactly("A grade of C", "Offered in the fall.")
       .inOrder()
     assertThat(raw.marks.map { Triple(it.line, it.start, it.text) })
-      .containsExactly(Triple(3, false, "1"), Triple(5, true, "1"))
+      .containsExactly(Triple(3, false, "1"), Triple(5, true, "1"), Triple(8, false, "1"))
       .inOrder()
   }
 
@@ -243,5 +243,23 @@ class ProgramTextTest {
       )
       .inOrder()
     assertThat(raw.tables.map { it.line }).containsExactly(3, 5, 7, 9).inOrder()
+  }
+
+  @Test
+  fun `a footnote's number can be set a line above it`() {
+    fun at(y: Float, vararg words: Pair<String, Float>) = line(1, *words).copy(y = y, size = 8f)
+    fun mark(y: Float, x: Float) = line(1, "1" to x).copy(y = y, size = 6f)
+    val lines =
+      listOf(
+        line(1, "MATHEMATICS" to 36f).copy(size = 14f, heading = true),
+        at(20f, "Code" to 36f, "Title" to 120f, "Credits" to 540f),
+        at(33f, "MATH 221" to 37f, "Calculus" to 120f, "5" to 545f),
+        mark(53f, 36f),
+        at(67f, "Maximum of 3 credits." to 37.9f),
+      )
+    val raw = ProgramText.read(lines)
+    assertThat(raw.marks.map { Triple(it.line, it.start, it.of) })
+      .containsExactly(Triple(4, true, 5))
+    assertThat(raw.prose.map { it.text }).containsExactly("Maximum of 3 credits.")
   }
 }

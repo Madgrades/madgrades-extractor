@@ -1209,9 +1209,8 @@ class ProgramParserTest {
       )
     assertThat(programs.groups.map { it.label })
       .containsExactly(
-        "Complete 15 credits from these options:",
+        "Complete 15 credits from these options: • Additional ECON courses may count for both.",
         "Courses may not double count.",
-        "• Additional ECON courses may count for both.",
         "",
       )
       .inOrder()
@@ -1238,6 +1237,34 @@ class ProgramParserTest {
         "Total Credits" to null,
       )
       .inOrder()
+  }
+
+  @Test
+  fun `a footnote on more than the courses kept doesn't name only them`() {
+    fun mark(line: Int, text: String, start: Boolean = false) = MarkLine(line, 10, 1, start, text)
+    val programs =
+      noted(
+        listOf(row("MATH 221", "Calculus 1"), row("MATH 222", "Calculus 2")),
+        listOf(
+          ProseLine(62, 10, 1, true, "At most four courses may count:"),
+          ProseLine(63, 10, 1, false, "1. two in mathematics"),
+          ProseLine(64, 10, 1, true, "2. two in economics"),
+          ProseLine(66, 10, 1, true, "Can only meet one requirement."),
+        ),
+        listOf(
+          // On a line of a section with no table, whose words aren't kept.
+          mark(4, "1, 2"),
+          mark(10, "1"),
+          mark(12, "2"),
+          mark(61, "1", start = true),
+          mark(65, "2", start = true),
+        ),
+      )
+    assertThat(programs.groups.map { it.label })
+      .containsAtLeast(
+        "At most four courses may count: 1. two in mathematics 2. two in economics",
+        "MATH 222: Can only meet one requirement.",
+      )
   }
 
   @Test

@@ -10,6 +10,8 @@ internal data class SideRule(
   val marked: Boolean,
   /** The lines it is about. */
   val lines: List<Int> = listOf(line),
+  /** The line it is printed on. */
+  val printed: Int = line,
 )
 
 /**
@@ -24,7 +26,7 @@ internal object SideRules {
       "\\b(?:must|(?:is|are|be) (?:not )?required|requires?|cannot|(?:may|can) (?:not|only)|" +
         "(?:will|do|does|is|are) not (?:be |count|apply|meet|satisf|fulfill|include|allowed|accept)|no more than|at (?:most|least)|(?:max|min)imum|" +
         "double[- ]count|count (?:only|once|for|towards?|in)|counted|counts|upper[- ]level|grade of|" +
-        "in[- ]residence|satisf(?:y|ies)|fulfills?)\\b",
+        "in[- ]residence|prohibited|satisf(?:y|ies)|fulfills?)\\b",
       RegexOption.IGNORE_CASE,
     )
 
@@ -43,17 +45,25 @@ internal object SideRules {
   /** Words that point at a sentence, which tell nothing without it. */
   private val POINTS = Regex("^(?:This|These|Those|It|They|Such|Transcripted)\\b")
 
+  /** The start of a note that leaves out what it is about: "Can only meet one requirement". */
+  private val NO_SUBJECT =
+    Regex(
+      "^(?:Can|Cannot|May|Must|Will|Does|Counts?|Meets?|Fulfills?|Offered|Maximum|Only|If taken)\\b"
+    )
+
   /** Longer texts explain the program. */
   private const val LONGEST = 600
 
   /** A footnote is about its rows, however long. */
-  private const val LONGEST_NOTE = 1200
+  private const val LONGEST_NOTE = 1500
 
   /** The longest words of a row or heading that name what a footnote is about. */
   private const val LONGEST_NAME = 160
 
   /** The words over a list, which can run on into its first item. */
   private val LIST = Regex(":(?: •[^•]*)?$")
+
+  private val ITEM = Regex("^(\\d)\\. ")
 
   /** The most rows a footnote can name. */
   private const val MOST_ROWS = 24
@@ -67,7 +77,9 @@ internal object SideRules {
     val lists = mutableListOf<MutableList<ProgramParser.Paragraph>>()
     for (p in paragraphs.filter { it.line !in starts && it.name.isEmpty() }) {
       val above = lists.lastOrNull()?.last()?.words.orEmpty()
-      if (p.words.startsWith("•") && (above.startsWith("•") || above.endsWith(":")))
+      if (
+        p.words.startsWith("•") && (above.startsWith("•") || above.endsWith(":")) || next(above, p)
+      )
         lists.last() += p
       else lists += mutableListOf(p)
     }
@@ -102,26 +114,31 @@ internal object SideRules {
     fun marked(line: Int) =
       rows[line]?.let { row(it, tables) }
         ?: blocks.firstOrNull { line in it.line..it.last }?.text
-        ?: sentence(line)?.let { "" }
+        ?: ""
     return notes.mapNotNull { note ->
       val at = paragraphs.indexOfFirst { it.line == note.of && it.line !in asked }
       if (at < 0) return@mapNotNull null
       val p = paragraphs[at]
       val end = blocks.firstOrNull { it.line > p.line }?.line ?: Int.MAX_VALUE
+      val after = paragraphs.drop(at + 1).takeWhile { it.line < end }
       val list =
-        paragraphs
-          .drop(at + 1)
-          .takeWhile { it.line < end && it.words.startsWith("•") }
-          .takeIf { LIST.containsMatchIn(p.words) }
-          .orEmpty()
+        if (LIST.containsMatchIn(p.words)) after.takeWhile { it.words.startsWith("•") }
+        else
+          (listOf(p) + after)
+            .zipWithNext()
+            .takeWhile { (a, b) -> next(a.words, b) }
+            .map { it.second }
       val text = (listOf(p) + list).joinToString(" ") { it.words }
       if (text.length > LONGEST_NOTE || RECOMMENDED.containsMatchIn(text)) return@mapNotNull null
       val since = notes.lastOrNull { it.line < note.line && it.text == note.text }?.line ?: 0
       val names =
         marks
           .filter { !it.start && it.line in since until note.line && note.text in numbers(it.text) }
-          .mapNotNull { mark -> marked(mark.of)?.let { mark.of to it } }
-      val first = names.firstOrNull()?.first ?: return@mapNotNull null
+          .map { it.of to marked(it.of) }
+      // The words of a section with no table aren't kept, so what a mark there is on isn't known.
+      val first =
+        names.firstOrNull { (line, name) -> name.isNotEmpty() || sentence(line) != null }?.first
+          ?: return@mapNotNull null
       // A note of a whole section is told under its heading.
       val section = blocks.lastOrNull { it.line <= first }?.text?.removeSuffix(":")
       val named =
@@ -130,8 +147,13 @@ internal object SideRules {
           .filter { it.isNotEmpty() }
           .distinct()
           .takeUnless { it.singleOrNull().equals(section, ignoreCase = true) }
-          // One on a sentence too is about more than the rows, unless it goes on with their words.
-          .takeUnless { names.any { it.second.isEmpty() } && !text.first().isLowerCase() }
+          // One on a sentence too is about more than the rows, unless it needs their words.
+          .takeUnless {
+            names.any { it.second.isEmpty() } &&
+              !text.first().isLowerCase() &&
+              !POINTS.containsMatchIn(text) &&
+              !NO_SUBJECT.containsMatchIn(text)
+          }
           .orEmpty()
       if (named.size > MOST_ROWS || named.any { it.length > LONGEST_NAME }) return@mapNotNull null
       // A note on a sentence is told after it. "This includes only those courses" needs its words.
@@ -146,8 +168,22 @@ internal object SideRules {
       if (of.isEmpty() && names.any { it.second.isEmpty() } && POINTS.containsMatchIn(text))
         return@mapNotNull null
       val about = if (of.isEmpty()) "" else of.joinToString(", ") { it.trimEnd('.', ':') } + ": "
-      SideRule(first, p.page, p.column, about + text, marked = true, names.map { it.first })
+      SideRule(
+        first,
+        p.page,
+        p.column,
+        about + text,
+        marked = true,
+        names.map { it.first }.filter { it >= first },
+        p.line,
+      )
     }
+  }
+
+  /** Whether [p] is the item of a numbered list after [above], which can hold the words over it. */
+  private fun next(above: String, p: ProgramParser.Paragraph): Boolean {
+    val number = ITEM.find(p.words)?.groupValues?.get(1)?.toInt() ?: return false
+    return Regex("(?:^|: )${number - 1}\\. ").containsMatchIn(above)
   }
 
   private fun numbers(mark: String) = mark.split(Regex("[, ]+"))

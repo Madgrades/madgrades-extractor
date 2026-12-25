@@ -24,6 +24,8 @@ import org.junit.jupiter.params.provider.MethodSource
  * and an "or" row printed with no space between the course number and its title (COMP SCI 538).
  * `2021-22.2-p86` is the named option Biology: Plant Biology in an older edition, whose footnotes'
  * numbers are a point right of the column's edge and don't always fit beside the row they mark.
+ * `2023-24.2-p303` is Electrical Engineering: Machine Learning and Data Science, in an edition that
+ * sets a footnote's number a line above it.
  *
  * Run with `UPDATE_GOLDENS=1` to rewrite the goldens, then review the diff.
  */
