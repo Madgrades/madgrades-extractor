@@ -126,14 +126,33 @@ object ProgramParser {
   /** Headings of rules about credits and grades rather than of courses to take. */
   private val NOT_COURSES =
     Regex(
-      "\\b(?:RESIDENC[EY]|QUALITY OF WORK|FOOTNOTES?|GRADUATION|DEGREE AUDIT|NOTE|REGULATIONS|" +
+      "\\b(?:RESIDENC[EY]|QUALITY OF WORK|FOOTNOTES?|GRADUATION|DEGREE AUDIT|NOTES?|REGULATIONS|" +
         "TRANSFER)\\b",
       RegexOption.IGNORE_CASE,
     )
 
-  /** Words of what a student can add to a program, which it doesn't ask for. */
-  private val OPTIONAL =
-    Regex("\\bto earn honors\\b|\\bdistinction in the major\\b", RegexOption.IGNORE_CASE)
+  /**
+   * Words of what a program advises or a student can add to it, of where credits are earned, or of
+   * a numbered list, whose parts a label would run together.
+   */
+  private val NOT_ASKED =
+    Regex(
+      "\\bto earn honors\\b|\\bdistinction in the major\\b|\\bstrongly recommend|\\bare encouraged\\b|" +
+        "\\binterested in the\\b|\\boften choose\\b|\\bon the (?:UW.)?Madison campus\\b|(?:^| )1\\. |•",
+      RegexOption.IGNORE_CASE,
+    )
+
+  /**
+   * Headings of a university's or college's requirements, or of admission, not of the program's.
+   */
+  private val EVERYONE =
+    Regex(
+      "\\b(?:UNIVERSITY|GENERAL EDUCATION|COLLEGE|HOW TO GET IN|COHORT)\\b",
+      RegexOption.IGNORE_CASE,
+    )
+
+  /** A heading over a program's requirements rather than over one option's or area's. */
+  private val REQUIREMENTS = Regex("\\b(?:REQUIREMENTS?|CURRICULUM)\\b", RegexOption.IGNORE_CASE)
 
   /** A paragraph that lets any course of a kind count, such as "Any A A E course numbered 200". */
   private val ANY_COURSE = Regex("^Any\\b.*\\bcourses?\\b", RegexOption.IGNORE_CASE)
@@ -224,10 +243,34 @@ object ProgramParser {
     val paragraphs = said.filter { p ->
       blocks.lastOrNull { it.line < p.line }.let { it == null || holdsTable(it, blocks, tables) }
     }
+    // What [around]'s heading [i] asks, up to the next heading or the line [start].
+    fun asks(around: List<Block>, i: Int, start: Int): List<Paragraph> {
+      val block = around[i]
+      // A paragraph after a table under the same heading is that table's, but for the last one.
+      val from = maxOf(block.line, ends.lastOrNull { it < start } ?: 0)
+      val until = around.getOrNull(i + 1)?.line ?: start
+      return paragraphs.filter {
+        it.line in from until until && Instructions.ask(it.text, after = from > block.line)
+      }
+    }
+    fun note(section: String, asks: List<Paragraph>) =
+      reader.note(section, asks.map { it.text }, asks.first().page, asks.first().column)
+    // Tells what the headings around another ask, but for the program's own name, which introduces
+    // the program.
+    fun tellAround(around: List<Block>, start: Int) {
+      for (i in 1 until around.size - 1) {
+        val asks = asks(around, i, start)
+        if (asks.isNotEmpty() && told.add(around[i].line)) note(around[i].text, asks)
+      }
+    }
     fun tellBefore(line: Int) {
       while (wordsOnly.isNotEmpty() && wordsOnly.first().first.line < line) {
-        val (block, asks) = wordsOnly.removeAt(0)
-        reader.note(block.text, asks.map { it.text }, asks.first().page, asks.first().column)
+        val (block, own) = wordsOnly.removeAt(0)
+        val around = around(blocks.filter { it.line <= block.line })
+        tellAround(around, block.line)
+        // One option's or area's part is told with its name.
+        val above = around[around.size - 2].text
+        note(if (REQUIREMENTS.containsMatchIn(above)) block.text else under(around), own)
       }
     }
     for (lines in tables) {
@@ -236,31 +279,19 @@ object ProgramParser {
       val around = paths.getValue(lines)
       // The first is the program's own name, which can be "Biology Core Curriculum Honors".
       if (around.drop(1).any { NOT_THE_MAJOR.containsMatchIn(it.text) }) continue
-      for ((i, block) in around.withIndex()) {
-        val next = around.getOrNull(i + 1)
-        // A paragraph after a table under the same heading is that table's, but for the last one.
-        val from = maxOf(block.line, ends.lastOrNull { it < start } ?: 0)
-        val until = next?.line ?: start
-        val asks = paragraphs.filter {
-          it.line in from until until && Instructions.ask(it.text, after = from > block.line)
-        }
-        if (next != null) {
-          // What's under the program's own name introduces it.
-          if (i > 0 && asks.isNotEmpty() && told.add(block.line))
-            reader.note(block.text, asks.map { it.text }, asks.first().page, asks.first().column)
-        } else {
-          val over = around.getOrNull(i - 1)?.takeIf { i > 1 }
-          val first = reader.groups.size
-          reader.table(
-            block.text,
-            asks.map { it.text },
-            lines,
-            over?.let { over(it, blocks, paragraphs, tables, block) },
-          )
-          reader.rename(first, named(around, paths.values))
-        }
-      }
-      if (around.isEmpty()) reader.table("", emptyList(), lines)
+      tellAround(around, start)
+      if (around.isNotEmpty()) {
+        val block = around.last()
+        val over = around.getOrNull(around.size - 2)?.takeIf { around.size > 2 }
+        val first = reader.groups.size
+        reader.table(
+          block.text,
+          asks(around, around.size - 1, start).map { it.text },
+          lines,
+          over?.let { over(it, blocks, paragraphs, tables, block) },
+        )
+        reader.rename(first, named(around, paths.values))
+      } else reader.table("", emptyList(), lines)
     }
     tellBefore(Int.MAX_VALUE)
   }
@@ -279,8 +310,8 @@ object ProgramParser {
 
   /**
    * The headings with no table that are part of a section with one, such as "ELECTIVES", and ask
-   * for courses or credits, each with all its paragraphs. A list of bullets or a long text can't be
-   * told in a label without losing how its parts belong together, so those are left out.
+   * for courses or credits, each with all its paragraphs. A list or a long text can't be told in a
+   * label without losing how its parts belong together, so those are left out.
    */
   private fun wordsOnly(
     blocks: List<Block>,
@@ -297,7 +328,8 @@ object ProgramParser {
         holdsTable(section, blocks, tables) &&
         around.none { NOT_THE_MAJOR.containsMatchIn(it.text) } &&
         !NOT_COURSES.containsMatchIn(block.text) &&
-        own.none { "•" in it.text || OPTIONAL.containsMatchIn(it.text) } &&
+        around.none { EVERYONE.containsMatchIn(it.text) } &&
+        own.none { NOT_ASKED.containsMatchIn(it.text) } &&
         !besideItsName(block.text, own.map { it.text }) &&
         own.sumOf { it.text.length } <= Instructions.LONGEST &&
         own.any { Instructions.ask(it.text, after = false) || ANY_COURSE.containsMatchIn(it.text) }
@@ -325,7 +357,16 @@ object ProgramParser {
     val again = all.any {
       it.lastOrNull()?.text == block.text && it.getOrNull(it.size - 2)?.text != above.text
     }
-    return if (again && around.size > 2) "${above.text}: ${block.text}" else block.text
+    return if (again && around.size > 2) under(around) else block.text
+  }
+
+  /**
+   * The last of the headings [around] after the one it's under, unless that isn't the program's.
+   */
+  private fun under(around: List<Block>): String {
+    val (above, block) = around.takeLast(2).map { it.text }
+    return if (above == block || EVERYONE.containsMatchIn(above)) block
+    else "${above.removeSuffix(":")}: $block"
   }
 
   /**

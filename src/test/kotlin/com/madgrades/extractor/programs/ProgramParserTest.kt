@@ -451,10 +451,57 @@ class ProgramParserTest {
           "DISTINCTION",
           "Students may earn distinction in the major by completing 15 credits.",
         ),
+        words("FACULTY ENGAGEMENT", "Take 6 credits while on the UW-Madison campus."),
+        words("MATH", "We strongly recommend that all students complete MATH 112."),
+        words("NOTES", "Up to 3 credits can count twice."),
+        words(
+          "AREA",
+          "Complete seven courses in one of two ways: 1. All on Europe. 2. Two regions.",
+        ),
         words("ABOUT", "Economics is the study of choice."),
         Section("RESIDENCE", emptyList(), asks = listOf("Take 15 credits on campus."), size = 16),
       )
     assertThat(programs.groups.map { it.section }).containsExactly("CORE")
+  }
+
+  @Test
+  fun `a part's words come after those of the headings around it`() {
+    val programs =
+      read(
+        Section(
+          "REQUIREMENTS",
+          emptyList(),
+          asks = listOf("A minimum of 13 credits is required."),
+          size = 16,
+        ),
+        Section("AREAS", emptyList(), asks = listOf("Complete two areas."), size = 12),
+        Section("Applied", emptyList(), asks = listOf("Any ECON course."), size = 10),
+        Section("Theory", listOf(row("ECON 301", "Microeconomics", "4")), size = 10),
+      )
+    assertThat(programs.groups.map { it.section to it.label })
+      .containsExactly(
+        "REQUIREMENTS" to "A minimum of 13 credits is required.",
+        "AREAS" to "Complete two areas.",
+        "AREAS: Applied" to "Any ECON course.",
+        "Theory" to "",
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `a university heading doesn't name a program's section`() {
+    fun table(code: String) = listOf(row(code, "Design", "4"))
+    val programs =
+      read(
+        Section("REQUIREMENTS", emptyList(), size = 16),
+        Section("UNIVERSITY GENERAL EDUCATION REQUIREMENTS", emptyList(), size = 12),
+        Section("DESIGN", table("CIV ENGR 578"), size = 10),
+        Section("STRUCTURES OPTION", emptyList(), size = 12),
+        Section("DESIGN", table("CIV ENGR 579"), size = 10),
+      )
+    assertThat(programs.groups.map { it.section })
+      .containsExactly("DESIGN", "STRUCTURES OPTION: DESIGN")
+      .inOrder()
   }
 
   @Test
@@ -492,10 +539,12 @@ class ProgramParserTest {
       )
     assertThat(programs.lists())
       .containsExactly(
-        Triple("Select one of the following:", null, listOf("BIOLOGY 101", "BIOLOGY 151")),
-        Triple("AP or IB Biology score of 4 or above", null, emptyList<String>()),
+        Triple(
+          "Select one of the following: AP or IB Biology score of 4 or above",
+          null,
+          listOf("BIOLOGY 101", "BIOLOGY 151"),
+        )
       )
-      .inOrder()
   }
 
   @Test

@@ -111,7 +111,7 @@ internal class RequirementReader(private val program: Int) {
           continue
         }
         // "Placement into MATH 221" above the courses that can be taken instead is one of the
-        // choices.
+        // choices, and told in the label.
         if (
           above != null &&
             above.items == 0 &&
@@ -123,8 +123,10 @@ internal class RequirementReader(private val program: Int) {
             !row.first.bold &&
             !row.text.endsWith(":")
         ) {
-          add(section, row.text, null, row.credits, row.first.page, row.first.column)
-          wider += above.group.group
+          val with = above.group.copy(label = "${above.group.label} ${plain(row.text)}")
+          groups[groups.size - 1] = with
+          open = Open(with, above.indent)
+          wider += with.group
           continue
         }
         // "Up to 3 credits from courses below can go toward the required 12" widens the list above.
