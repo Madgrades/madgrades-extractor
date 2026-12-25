@@ -637,9 +637,11 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         PROGRAM_SPLIT.split(joined).map {
           it.trim().replace(NAME_COMMA, ',').replace(NAME_OR, " or ")
         }
-      for (part in parts.filter { it.isNotEmpty() }) {
+      // Each part's separator before it: "Communication Arts MA or PhD" keeps its "or".
+      val separators = listOf("") + PROGRAM_SPLIT.findAll(joined).map { it.value }
+      for ((part, separator) in parts.zip(separators).filter { (part, _) -> part.isNotEmpty() }) {
         if (names.isNotEmpty() && DEGREE_SUFFIX.matches(part)) {
-          names[names.size - 1] = names.last() + ", " + part
+          names[names.size - 1] += separator.replace(Regex("\\s+"), " ").trimEnd() + " " + part
         } else {
           names += part
         }
@@ -1115,6 +1117,14 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
         }
         val members = listOf(first) + rest
         if (closing == Op.OR) {
+          // "Sophomore standing, A or B" may need the standing with one of the courses.
+          if (
+            j < separators.size &&
+              !separators[j].comma &&
+              first.isStudentStatus() &&
+              rest.all { it is Requisite.Course }
+          )
+            doubtful = true
           // "Satisfied QR-A and A, B, or graduate standing": the standing may replace both.
           val mixed = goesOnWithCourses && rest.any { it.isStudentStatus() }
           if (mixed && words.lastOrNull()?.op == Op.AND) doubtful = true
@@ -1424,7 +1434,7 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     val PROGRAM_SEPARATOR = Regex(""",?\s+(and|or)\s+|,\s*""")
     val DEGREE_SUFFIX =
       Regex(
-        """B\.?[AS]\.?|BBA|BSE|BSN|BM|M\.?[AS]\.?|MFA|MBA|MM|DMA|ME|MEng|MSPE|Ph\.?D\.?|certificate|program|""" +
+        """B\.?[AS]\.?|BBA|BSE|BSN|BM|M\.?[AS]\.?|MFA|MBA|MM|DMA|ME|MEng|MSPE|Ed\.?S\.?|Ph\.?D\.?|certificate|program|""" +
           """doctoral minor""",
         I,
       )
