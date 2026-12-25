@@ -8,6 +8,8 @@ internal data class SideRule(
   val text: String,
   /** Whether it is a footnote. */
   val marked: Boolean,
+  /** The lines it is about. */
+  val lines: List<Int> = listOf(line),
 )
 
 /**
@@ -38,8 +40,14 @@ internal object SideRules {
   private val RECOMMENDED =
     Regex("^(?:See|Please refer|Consult)\\b|\\brecommend|\\bencouraged\\b", RegexOption.IGNORE_CASE)
 
+  /** Words that point at a sentence, which tell nothing without it. */
+  private val POINTS = Regex("^(?:This|These|Those|It|They|Such|Transcripted)\\b")
+
   /** Longer texts explain the program. */
   private const val LONGEST = 600
+
+  /** A footnote is about its rows, however long. */
+  private const val LONGEST_NOTE = 1200
 
   /** The longest words of a row or heading that name what a footnote is about. */
   private const val LONGEST_NAME = 160
@@ -48,14 +56,14 @@ internal object SideRules {
   private val LIST = Regex(":(?: •[^•]*)?$")
 
   /** The most rows a footnote can name. */
-  private const val MOST_ROWS = 12
+  private const val MOST_ROWS = 24
 
   /** The rules among [paragraphs] that are no footnotes, a list's items told with what's above. */
   fun beside(
     paragraphs: List<ProgramParser.Paragraph>,
     marks: List<MarkLine>,
   ): List<SideRule> {
-    val starts = marks.filter { it.start }.map { it.line + 1 }.toSet()
+    val starts = marks.filter { it.start }.map { it.of }.toSet()
     val lists = mutableListOf<MutableList<ProgramParser.Paragraph>>()
     for (p in paragraphs.filter { it.line !in starts && it.name.isEmpty() }) {
       val above = lists.lastOrNull()?.last()?.words.orEmpty()
@@ -90,12 +98,13 @@ internal object SideRules {
   ): List<SideRule> {
     val notes = marks.filter { it.start }
     val rows = tables.flatten().associateBy { it.line }
+    fun sentence(line: Int) = paragraphs.firstOrNull { line in it.line..it.last }?.text
     fun marked(line: Int) =
       rows[line]?.let { row(it, tables) }
         ?: blocks.firstOrNull { line in it.line..it.last }?.text
-        ?: "".takeIf { paragraphs.any { line in it.line..it.last } }
+        ?: sentence(line)?.let { "" }
     return notes.mapNotNull { note ->
-      val at = paragraphs.indexOfFirst { it.line == note.line + 1 && it.line !in asked }
+      val at = paragraphs.indexOfFirst { it.line == note.of && it.line !in asked }
       if (at < 0) return@mapNotNull null
       val p = paragraphs[at]
       val end = blocks.firstOrNull { it.line > p.line }?.line ?: Int.MAX_VALUE
@@ -106,12 +115,12 @@ internal object SideRules {
           .takeIf { LIST.containsMatchIn(p.words) }
           .orEmpty()
       val text = (listOf(p) + list).joinToString(" ") { it.words }
-      if (text.length > LONGEST || RECOMMENDED.containsMatchIn(text)) return@mapNotNull null
+      if (text.length > LONGEST_NOTE || RECOMMENDED.containsMatchIn(text)) return@mapNotNull null
       val since = notes.lastOrNull { it.line < note.line && it.text == note.text }?.line ?: 0
       val names =
         marks
           .filter { !it.start && it.line in since until note.line && note.text in numbers(it.text) }
-          .mapNotNull { mark -> marked(mark.line + 1)?.let { mark.line + 1 to it } }
+          .mapNotNull { mark -> marked(mark.of)?.let { mark.of to it } }
       val first = names.firstOrNull()?.first ?: return@mapNotNull null
       // A note of a whole section is told under its heading.
       val section = blocks.lastOrNull { it.line <= first }?.text?.removeSuffix(":")
@@ -121,10 +130,23 @@ internal object SideRules {
           .filter { it.isNotEmpty() }
           .distinct()
           .takeUnless { it.singleOrNull().equals(section, ignoreCase = true) }
+          // One on a sentence too is about more than the rows, unless it goes on with their words.
+          .takeUnless { names.any { it.second.isEmpty() } && !text.first().isLowerCase() }
           .orEmpty()
       if (named.size > MOST_ROWS || named.any { it.length > LONGEST_NAME }) return@mapNotNull null
-      val about = if (named.isEmpty()) "" else named.joinToString(", ") + ": "
-      SideRule(first, p.page, p.column, about + text, marked = true)
+      // A note on a sentence is told after it. "This includes only those courses" needs its words.
+      val of =
+        if (names.any { it.second.isNotEmpty() } || !POINTS.containsMatchIn(text)) named
+        else
+          names
+            .mapNotNull { (line, _) -> sentence(line)?.removePrefix("• ") }
+            .distinct()
+            .takeIf { it.all { sentence -> sentence.length <= LONGEST_NAME } }
+            .orEmpty()
+      if (of.isEmpty() && names.any { it.second.isEmpty() } && POINTS.containsMatchIn(text))
+        return@mapNotNull null
+      val about = if (of.isEmpty()) "" else of.joinToString(", ") { it.trimEnd('.', ':') } + ": "
+      SideRule(first, p.page, p.column, about + text, marked = true, names.map { it.first })
     }
   }
 

@@ -119,7 +119,7 @@ object ProgramParser {
     Regex(
       """^(?:\d+ )?(?:PREPARATION FOR|PREPARATORY|RECOMMENDED|ADVISING|CALS |COLLEGE REQUIREMENTS|""" +
         """COLLEGE OF AGRICULTURAL AND LIFE SCIENCES REQUIREMENTS|HOW TO GET IN(?! REQUIREMENTS)|ADMISSION|""" +
-        """EXPLORING CLASSES|EXCLUSIONS|SAMPLE |THREE-YEAR PLAN|RESIDENCE\b.*QUALITY)|\bHONORS\b(?! IN RESEARCH FOCUS AREA)""",
+        """EXPLORING CLASSES|DISTINCTION|EXCLUSIONS|SAMPLE |THREE-YEAR PLAN|RESIDENCE\b.*QUALITY)|\bHONORS\b(?! IN RESEARCH FOCUS AREA)""",
       RegexOption.IGNORE_CASE,
     )
 
@@ -417,14 +417,6 @@ object ProgramParser {
         }
         .sortedBy { it.line }
         .toMutableList()
-    fun tellRules(line: Int) {
-      while (rules.isNotEmpty() && rules.first().line < line) {
-        val rule = rules.removeAt(0)
-        val around = around(blocks.filter { it.line <= rule.line })
-        val all = if (paths.values.any { it == around }) paths.values else headings
-        reader.note(named(around, all), listOf(rule.text), rule.page, rule.column, ranged = false)
-      }
-    }
     // Tells what the headings around another ask, but for the program's own name, which introduces
     // the program.
     fun tellAround(around: List<Block>, start: Int) {
@@ -432,6 +424,27 @@ object ProgramParser {
         val asks = asks(around, i, start)
         if (asks.isNotEmpty() && told.add(around[i].line))
           note(named(around.take(i + 1), headings), asks)
+      }
+    }
+    fun tellRules(line: Int) {
+      while (rules.isNotEmpty() && rules.first().line < line) {
+        val rule = rules.removeAt(0)
+        val place = around(blocks.filter { it.line <= rule.line })
+        // What a heading asks comes before the rules about it, but for a table's own.
+        val next = blocks.firstOrNull { it.line > place.last().line }
+        val over =
+          next != null &&
+            next.size < place.last().size &&
+            own.none { it.first().line in place.last().line until next.line }
+        tellAround(if (over) place + next else place, rule.line)
+        // One about rows under several headings is told under the one around them all.
+        val shared =
+          rule.lines
+            .map { row -> around(blocks.filter { it.line <= row }) }
+            .reduce { a, b -> a.zip(b).takeWhile { (x, y) -> x == y }.map { it.first } }
+        val around = if (shared.size > 1) shared else place
+        val all = if (paths.values.any { it == around }) paths.values else headings
+        reader.note(named(around, all), listOf(rule.text), rule.page, rule.column, ranged = false)
       }
     }
     fun tellBefore(line: Int) {

@@ -213,4 +213,35 @@ class ProgramTextTest {
       .containsExactly(Triple(3, false, "1"), Triple(5, true, "1"))
       .inOrder()
   }
+
+  @Test
+  fun `a mark that didn't fit after its row's words is that row's`() {
+    fun at(y: Float, vararg words: Pair<String, Float>) = line(1, *words).copy(y = y, size = 8f)
+    fun mark(y: Float, x: Float, text: String = "1") = line(1, text to x).copy(y = y, size = 6f)
+    val lines =
+      listOf(
+        line(1, "MATHEMATICS" to 36f).copy(size = 14f, heading = true),
+        at(20f, "Code" to 36f, "Title" to 120f, "Credits" to 540f),
+        at(33f, "MATH 221" to 37f, "Calculus" to 120f, "5" to 545f),
+        mark(40f, 120f),
+        at(57f, "MATH 222" to 37f, "Calculus 2" to 120f, "4" to 545f),
+        mark(66f, 180f, "2"),
+        at(70f, "MATH 234" to 37f, "Calculus 3" to 120f, "4" to 545f),
+        mark(77f, 37f, "3"),
+        at(94f, "MATH 319" to 37f, "Equations" to 120f, "3" to 545f),
+        // An older edition prints a note's number a point right of the column's edge.
+        mark(116f, 37f),
+        at(120f, "A" to 44f, "grade" to 50f, "of" to 120f, "C" to 130f),
+      )
+    val raw = ProgramText.read(lines)
+    assertThat(raw.marks.map { Triple(it.line, it.start, it.of) })
+      .containsExactly(
+        Triple(4, false, 3),
+        Triple(6, false, 7),
+        Triple(8, false, 7),
+        Triple(10, true, 11),
+      )
+      .inOrder()
+    assertThat(raw.tables.map { it.line }).containsExactly(3, 5, 7, 9).inOrder()
+  }
 }

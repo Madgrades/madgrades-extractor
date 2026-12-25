@@ -22,6 +22,8 @@ import org.junit.jupiter.params.provider.MethodSource
  * Biology: Evolutionary Biology, whose degree comes from its parent. `2026-27.2-p757` is Computer
  * Sciences, BS: unlabeled groups that are all required, "Complete one:" and "Complete two:" groups,
  * and an "or" row printed with no space between the course number and its title (COMP SCI 538).
+ * `2021-22.2-p86` is the named option Biology: Plant Biology in an older edition, whose footnotes'
+ * numbers are a point right of the column's edge and don't always fit beside the row they mark.
  *
  * Run with `UPDATE_GOLDENS=1` to rewrite the goldens, then review the diff.
  */

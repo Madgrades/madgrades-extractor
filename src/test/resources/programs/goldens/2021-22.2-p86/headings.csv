@@ -1,0 +1,19 @@
+line,page,column,size,text
+6,86,1,18,BIOLOGY: PLANT BIOLOGY
+30,86,1,14,REQUIREMENTS
+31,86,1,16,REQUIREMENTS FOR THE NAMED OPTION
+37,86,1,12,CORE REQUIREMENTS
+38,86,1,10,Mathematics and Statistics
+52,86,2,10,Chemistry
+66,86,2,10,Physics
+77,86,2,10,Introductory Biology
+105,87,1,10,Foundation Course (complete one of the following):
+117,87,1,12,INTERMEDIATE/ADVANCED COURSES
+125,87,1,10,A. Cellular and Subcellular Biology
+145,87,1,10,B. Organismal Biology
+170,87,2,10,C. Ecology
+202,87,2,10,D. Evolution and Systematics
+216,88,1,10,"E. Applied Biology, Agriculture and Natural Resources"
+263,88,1,16,PLANT SCIENCE SEMINAR
+274,88,2,16,CAPSTONE REQUIREMENT
+312,88,2,16,FOOTNOTES

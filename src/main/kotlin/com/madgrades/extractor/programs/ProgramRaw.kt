@@ -79,7 +79,7 @@ object ProgramRaw {
       dir.resolve("table_lines.csv").toFile(),
     )
     CsvWriter.write(
-      listOf(listOf("line", "page", "column", "start", "text")) +
+      listOf(listOf("line", "page", "column", "start", "text", "of")) +
         raw.marks.map {
           listOf(
             it.line.toString(),
@@ -87,6 +87,7 @@ object ProgramRaw {
             it.column.toString(),
             it.start.toString(),
             it.text,
+            it.of.toString(),
           )
         },
       dir.resolve("marks.csv").toFile(),
@@ -143,6 +144,7 @@ object ProgramRaw {
           it.getValue("column").toInt(),
           it.getValue("start").toBoolean(),
           it.getValue("text"),
+          it.getValue("of").toInt(),
         )
       },
     )

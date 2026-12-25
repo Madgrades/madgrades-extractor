@@ -1157,7 +1157,85 @@ class ProgramParserTest {
         "",
         "MATH 221: Only offered in the fall.",
         "• 2.000 GPA on 15 upper-level credits",
-        "These credits count once.",
+        "2.000 GPA on 15 upper-level credits: These credits count once.",
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `a footnote on a sentence is told with its words when it points at them`() {
+    fun mark(line: Int, text: String, start: Boolean = false) = MarkLine(line, 10, 1, start, text)
+    val programs =
+      noted(
+        listOf(row("MATH 221", "Calculus 1"), row("any course from ECON 204-699")),
+        listOf(
+          ProseLine(62, 10, 1, true, "This includes only courses in the tables above."),
+          ProseLine(64, 10, 1, true, "excluding ECON 207."),
+          ProseLine(66, 10, 1, true, "A maximum of 3 credits of MATH 221 may count."),
+        ),
+        listOf(
+          mark(10, "3"),
+          MarkLine(14, 10, 1, false, "2", of = 13),
+          mark(41, "1, 2, 3"),
+          mark(61, "1", start = true),
+          mark(63, "2", start = true),
+          mark(65, "3", start = true),
+        ),
+      )
+    assertThat(programs.groups.map { it.section to it.label })
+      .containsAtLeast(
+        "MATHEMATICS" to "any course from ECON 204-699: excluding ECON 207.",
+        "MATHEMATICS" to "A maximum of 3 credits of MATH 221 may count.",
+        "RESIDENCE AND QUALITY OF WORK" to
+          "2.000 GPA on 15 upper-level credits: This includes only courses in the tables above.",
+      )
+  }
+
+  @Test
+  fun `tells what a heading asks before the rules under it`() {
+    val programs =
+      read(
+        Section(
+          "REQUIREMENTS",
+          emptyList(),
+          asks =
+            listOf(
+              "Courses may not double count.",
+              "Complete 15 credits from these options:",
+              "• Additional ECON courses may count for both.",
+            ),
+        ),
+        Section("Breadth", listOf(row("ECON 101", "Microeconomics", "4")), size = 12),
+      )
+    assertThat(programs.groups.map { it.label })
+      .containsExactly(
+        "Complete 15 credits from these options:",
+        "Courses may not double count.",
+        "• Additional ECON courses may count for both.",
+        "",
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `courses after a label about the lists above are not its own`() {
+    val programs =
+      read(
+        Section(
+          "Honors in Research Focus Area",
+          listOf(
+            row("Choose 5 courses in at least 2 of the areas listed above", credits = "15"),
+            row("I SY E 468", "Research", "1"),
+            row("I SY E 489", "Honors in Research", "3"),
+            row("Total Credits", credits = "19"),
+          ),
+        )
+      )
+    assertThat(programs.groups.map { it.label to it.rule })
+      .containsExactly(
+        "Choose 5 courses in at least 2 of the areas listed above" to null,
+        "" to GroupRule.All,
+        "Total Credits" to null,
       )
       .inOrder()
   }

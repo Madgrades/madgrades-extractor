@@ -1,0 +1,219 @@
+line,table,row,page,column,indent,bold,start,code,title,credits
+40,1,1,86,1,1,false,true,Complete one of the following:,,5-10
+41,1,2,86,1,11,false,true,MATH 171,Calculus with Algebra and,
+42,1,3,86,1,11,false,false,& MATH 217,Trigonometry I,
+43,1,4,86,1,80,false,false,,and Calculus with Algebra and,
+44,1,5,86,1,80,false,false,,Trigonometry II,
+45,1,6,86,1,11,false,true,MATH 221,Calculus and Analytic Geometry 1,
+46,1,7,86,1,1,false,true,Complete one of the following:,,3-4
+47,1,8,86,1,11,false,true,MATH 222,Calculus and Analytic Geometry 2,
+48,1,9,86,1,11,false,true,STAT 301,Introduction to Statistical Methods,
+49,1,10,86,2,11,false,true,STAT 371,Introductory Applied Statistics for,
+50,1,11,86,2,80,false,false,,the Life Sciences,
+51,1,12,86,2,1,true,true,Total Credits,,8-14
+54,2,1,86,2,1,false,true,General Chemistry (Complete,one of the following):,5-10
+55,2,2,86,2,11,false,true,CHEM 103,General Chemistry I,
+56,2,3,86,2,11,false,false,& CHEM 104,and General Chemistry II,
+57,2,4,86,2,11,false,true,CHEM 109,Advanced General Chemistry,
+58,2,5,86,2,11,false,true,CHEM 115,Chemical Principles I,
+59,2,6,86,2,11,false,false,& CHEM 116,and Chemical Principles II,
+60,2,7,86,2,1,false,true,Organic Chemistry,,
+61,2,8,86,2,1,false,true,CHEM 343,Introductory Organic Chemistry,3
+62,2,9,86,2,1,false,true,CHEM 344,Introductory Organic Chemistry,2
+63,2,10,86,2,80,false,false,,Laboratory,
+64,2,11,86,2,1,false,true,CHEM 345,Intermediate Organic Chemistry,3
+65,2,12,86,2,1,true,true,Total Credits,,13-18
+68,3,1,86,2,1,false,true,First Semester Physics,(complete one of the following):,4-5
+69,3,2,86,2,11,false,true,PHYSICS 103,General Physics,
+70,3,3,86,2,11,false,true,PHYSICS 201,General Physics,
+71,3,4,86,2,11,false,true,PHYSICS 207,General Physics,
+72,3,5,86,2,1,false,true,Second Semester Physics,(complete one of the following):,4-5
+73,3,6,86,2,11,false,true,PHYSICS 104,General Physics,
+74,3,7,86,2,11,false,true,PHYSICS 202,General Physics,
+75,3,8,86,2,11,false,true,PHYSICS 208,General Physics,
+76,3,9,86,2,1,true,true,Total Credits,,8-10
+82,4,1,86,2,1,false,true,Select one of the following,options:,10-13
+83,4,2,86,2,1,false,true,Option A:,,
+84,4,3,86,2,11,false,true,BIOLOGY/,Introductory Biology,
+85,4,4,86,2,11,false,false,BOTANY/,,
+86,4,5,86,2,11,false,false,ZOOLOGY 151,,
+87,4,6,86,2,11,false,true,BIOLOGY/,Introductory Biology,
+88,4,7,86,2,11,false,false,BOTANY/,,
+89,4,8,86,2,11,false,false,ZOOLOGY 152,,
+90,4,9,86,2,1,false,true,Option B:,,
+91,4,10,86,2,11,false,true,BIOCORE 381,"Evolution, Ecology, and Genetics",
+92,4,11,86,2,11,false,true,BIOCORE 382,"Evolution, Ecology, and Genetics",
+93,4,12,86,2,80,false,false,,Laboratory,
+94,4,13,86,2,11,false,true,BIOCORE 383,Cellular Biology,
+95,4,14,86,2,11,false,true,BIOCORE 384,Cellular Biology Laboratory,
+96,4,15,86,2,11,false,true,BIOCORE 485,Principles of Physiology,
+97,4,16,86,2,1,false,true,Option C:,,
+98,4,17,86,2,11,false,true,ZOOLOGY/,Animal Biology,
+99,4,18,86,2,11,false,false,BIOLOGY 101,,
+100,4,19,87,1,11,false,true,ZOOLOGY/,Animal Biology Laboratory,
+101,4,20,87,1,11,false,false,BIOLOGY 102,,
+102,4,21,87,1,11,false,true,BOTANY/,General Botany,
+103,4,22,87,1,11,false,false,BIOLOGY 130,,
+104,4,23,87,1,1,true,true,Total Credits,,10-13
+109,5,1,87,1,1,false,true,AGRONOMY/,Plant Breeding and Biotechnology,3
+110,5,2,87,1,1,false,false,HORT 338,,
+111,5,3,87,1,1,false,true,BIOCHEM 501,Introduction to Biochemistry,3
+112,5,4,87,1,1,false,true,BIOCHEM 508,General Biochemistry II,3-4
+113,5,5,87,1,1,false,true,BIOCORE 381,"Evolution, Ecology, and Genetics",6
+114,5,6,87,1,1,false,false,& BIOCORE 383,and Cellular Biology,
+115,5,7,87,1,1,false,true,GENETICS 466,Principles of Genetics,3
+116,5,8,87,1,1,false,true,GENETICS 468,General Genetics 2,3
+127,6,1,87,1,1,false,true,AGRONOMY/,Plant Breeding and Biotechnology,3
+128,6,2,87,1,1,false,false,HORT 338,,
+129,6,3,87,1,1,false,true,AGRONOMY/,Plant Biotechnology: Principles and,4
+131,6,4,87,1,1,false,false,BOTANY/HORT 339,Techniques I,
+132,6,5,87,1,1,false,true,AGRONOMY/,Plant Cell Culture and Genetic,3
+133,6,6,87,1,1,false,false,BOTANY/HORT 340,Engineering,
+134,6,7,87,1,1,false,true,BIOCHEM 501,Introduction to Biochemistry,3
+135,6,8,87,1,1,false,true,BIOCHEM 507,General Biochemistry I,3
+136,6,9,87,1,1,false,true,BIOCHEM 508,General Biochemistry II,3-4
+137,6,10,87,1,1,false,true,BIOCHEM 570,Computational Modeling of,3
+138,6,11,87,1,80,false,false,,Biological Systems,
+139,6,12,87,1,1,false,true,BIOCHEM/,Plant Biochemistry,3
+140,6,13,87,1,1,false,false,BOTANY 621,,
+141,6,14,87,1,1,false,true,BOTANY/ENTOM/,Plant-Microbe Interactions:,3
+142,6,15,87,1,1,false,false,PL PATH 505,Molecular and Ecological Aspects,
+143,6,16,87,1,1,false,true,GENETICS 466,Principles of Genetics,3
+144,6,17,87,1,1,false,true,GENETICS 467,General Genetics 1,3
+147,7,1,87,1,1,false,true,BIOCORE 486,Principles of Physiology Laboratory,2
+150,7,2,87,1,1,false,true,BOTANY 300,Plant Anatomy,4
+152,7,3,87,1,1,false,true,BOTANY 305,Plant Morphology and Evolution,4
+154,7,4,87,1,1,false,true,BOTANY 330,Algae,3
+156,7,5,87,2,1,false,true,BOTANY/,Fungi,4
+157,7,6,87,2,1,false,false,PL PATH 332,,
+158,7,7,87,2,1,false,true,BOTANY/,Biology of the Fungi,2
+159,7,8,87,2,1,false,false,PL PATH 333,,
+161,7,9,87,2,1,false,true,BOTANY/,Dendrology,2
+162,7,10,87,2,1,false,false,F&W ECOL 402,,
+164,7,11,87,2,1,false,true,BOTANY 500,Plant Physiology,3-4
+166,7,12,87,2,1,false,true,ENTOM/,Introduction to Entomology,4
+167,7,13,87,2,1,false,false,ZOOLOGY 302,,
+169,7,14,87,2,1,false,true,PL PATH 558,Biology of Plant Pathogens,3
+172,8,1,87,2,1,false,true,AGRONOMY/,Grassland Ecology,3
+173,8,2,87,2,1,false,false,BOTANY/,,
+174,8,3,87,2,1,false,false,SOIL SCI 370,,
+175,8,4,87,2,1,false,true,BOTANY/,Midwestern Ecological Issues: A,2
+176,8,5,87,2,1,false,false,ZOOLOGY 450,Case Study Approach,
+178,8,6,87,2,1,false,true,BOTANY/,The Vegetation of Wisconsin,4
+179,8,7,87,2,1,false,false,F&W ECOL 455,,
+181,8,8,87,2,1,false,true,BOTANY/F&W ECOL/,General Ecology,4
+182,8,9,87,2,1,false,false,ZOOLOGY 460,,
+183,8,10,87,2,1,false,true,BOTANY/ENTOM/,Plant-Insect Interactions,3
+184,8,11,87,2,1,false,false,ZOOLOGY 473,,
+185,8,12,87,2,1,false,true,BOTANY/ENVIR ST/,Conservation Biology,3
+186,8,13,87,2,1,false,false,F&W ECOL/,,
+187,8,14,87,2,1,false,false,ZOOLOGY 651,,
+188,8,15,87,2,1,false,true,F&W ECOL 550,Forest Ecology,3
+189,8,16,87,2,1,false,true,GENETICS 528,Banking Animal Biodiversity:,1
+190,8,17,87,2,80,false,false,,International Field Study in Costa,
+191,8,18,87,2,80,false,false,,Rica,
+192,8,19,87,2,1,false,true,F&W ECOL/,Principles of Landscape Ecology,2
+193,8,20,87,2,1,false,false,LAND ARC/,,
+194,8,21,87,2,1,false,false,ZOOLOGY 565,,
+195,8,22,87,2,1,false,true,MICROBIO/AN SCI/,"The Microbiome of Plants, Animals,",3
+196,8,23,87,2,1,false,false,BOTANY 335,and Humans,
+198,8,24,87,2,1,false,true,PL PATH 300,Introduction to Plant Pathology,4
+200,8,25,87,2,1,false,true,PL PATH 315,Plant Microbiomes,4
+201,8,26,87,2,1,false,true,ZOOLOGY 304,Marine Biology,2
+204,9,1,87,2,1,false,true,ANTHRO/BOTANY/,Evolutionary Biology,3
+205,9,2,87,2,1,false,false,ZOOLOGY 410,,
+206,9,3,87,2,1,false,true,BIOLOGY/,Communicating Evolutionary,2-3
+207,9,4,87,2,1,false,false,GENETICS 522,Biology,
+209,9,5,87,2,1,false,true,BOTANY 400,Plant Systematics,4
+211,9,6,87,2,1,false,true,BOTANY 401,Vascular Flora of Wisconsin,4
+212,9,7,87,2,1,false,true,BOTANY 422,Plant Geography,3
+213,9,8,87,2,1,false,true,BOTANY 563,Phylogenetic Analysis of Molecular,3
+214,9,9,87,2,80,false,false,,Data,
+215,9,10,87,2,1,false,true,GENETICS 468,General Genetics 2,3
+218,10,1,88,1,1,false,true,A A E/AGRONOMY/,World Hunger and Malnutrition,3
+219,10,2,88,1,1,false,false,INTER-AG/,,
+220,10,3,88,1,1,false,false,NUTR SCI 350,,
+221,10,4,88,1,1,false,true,AGRONOMY 300,Cropping Systems,3
+222,10,5,88,1,1,false,true,AGRONOMY 302,Forage Management and Utilization,3
+223,10,6,88,1,1,false,true,AGRONOMY/,"Genetically Modiﬁed Crops: Science,",2
+224,10,7,88,1,1,false,false,HORT 360,Regulation & Controversy,
+225,10,8,88,1,1,false,true,AGRONOMY 377,Global Food Production and Health,3
+226,10,9,88,1,1,false,true,AGRONOMY/,Principles of Plant Breeding,3
+227,10,10,88,1,1,false,false,HORT 501,,
+228,10,11,88,1,1,false,true,AGRONOMY/,Environmental Biophysics,3
+229,10,12,88,1,1,false,false,ATM OCN/,,
+230,10,13,88,1,1,false,false,SOIL SCI 532,,
+231,10,14,88,1,1,false,true,AMER IND/ANTHRO/,Ethnobotany,3-4
+232,10,15,88,1,1,false,false,BOTANY 474,,
+233,10,16,88,1,1,false,true,BIOCORE 587,Biological Interactions,3
+234,10,17,88,1,1,false,true,BOTANY 403,Field Collections and Identiﬁcation,1-4
+235,10,18,88,1,1,false,true,DY SCI/AGRONOMY/,Food Production Systems and,3
+236,10,19,88,1,1,false,false,INTER-AG 471,Sustainability,
+237,10,20,88,1,1,false,true,F&W ECOL/,Diseases of Trees and Shrubs,3
+238,10,21,88,1,1,false,false,HORT/LAND ARC/,,
+239,10,22,88,1,1,false,false,PL PATH 309,,
+240,10,23,88,1,1,false,true,F&W ECOL 410,Principles of Silviculture,3
+241,10,24,88,1,1,false,true,F&W ECOL 415,Tree Physiology,3
+242,10,25,88,1,1,false,true,GENETICS 548,The Genomic Revolution,3
+243,10,26,88,1,1,false,true,GENETICS/,Molecular Approaches for Potential,3
+244,10,27,88,1,1,false,false,HORT 550,Crop Improvement,
+246,10,28,88,1,1,false,true,HORT/,Landscape Plants I,3
+247,10,29,88,1,1,false,false,LAND ARC 263,,
+248,10,30,88,1,1,false,true,HORT 370,World Vegetable Crops,3
+249,10,31,88,1,1,false,true,HORT 372,Colloquium in Organic Agriculture,1
+250,10,32,88,1,1,false,true,HORT/,Tropical Horticultural Systems,1
+251,10,33,88,1,1,false,false,AGRONOMY 376,,
+252,10,34,88,1,1,false,true,HORT 378,Tropical Horticultural Systems,2
+253,10,35,88,1,80,false,false,,International Field Study,
+255,10,36,88,1,1,false,true,HORT/PATH-BIO 500,Molecular Biology Techniques,3
+256,10,37,88,1,1,false,true,MED PHYS/NTP 651,Methods for Neuroimaging,3
+257,10,38,88,1,80,false,false,,Research,
+258,10,39,88,1,1,false,true,PL PATH/,Soil Biology,3
+259,10,40,88,1,1,false,false,SOIL SCI 323,,
+260,10,41,88,1,1,false,true,PL PATH 517,Plant Disease Resistance,2-3
+261,10,42,88,1,1,false,true,ZOOLOGY 500,Undergraduate Neurobiology,1
+262,10,43,88,1,80,false,false,,Seminar,
+265,11,1,88,1,1,false,true,Complete one of the following:,,
+266,11,2,88,1,1,false,true,AGRONOMY 375,Special Topics (Biochemistry,1-4
+267,11,3,88,1,80,false,false,,and Molecular Biology of Plants,
+268,11,4,88,1,80,false,false,,Seminar ),
+269,11,5,88,1,1,false,true,BIOCHEM 375,Special Topics (Biochemistry,1-4
+270,11,6,88,1,80,false,false,,and Molecular Biology of Plants,
+271,11,7,88,1,80,false,false,,Seminar ),
+272,11,8,88,2,1,false,true,PL PATH 375,Special Topics (Frontiers in Plant,1-4
+273,11,9,88,2,80,false,false,,Biology),
+276,12,1,88,2,1,false,true,Two credits minimum,"required. With advisor approval,",
+277,12,2,88,2,1,false,false,directed study or research-based,senior thesis in,
+278,12,3,88,2,1,false,false,a biological science discipline,can also count. The,
+279,12,4,88,2,1,false,false,experience must be completed,after the ﬁrst year of an,
+280,12,5,88,2,1,false,false,introductory biology sequence,above. The capstone,
+281,12,6,88,2,1,false,false,experience will normally,be completed during the,
+282,12,7,88,2,1,false,false,student’s ﬁnal two or three,"semesters. Also, a subset of",
+283,12,8,88,2,1,false,false,laboratory courses has,been approved for capstone. The,
+284,12,9,88,2,1,false,false,"following courses, along",with 682s and 692s in biological,
+285,12,10,88,2,1,false,false,science departments,"(taken senior year), can be accepted",
+286,12,11,88,2,1,false,false,as fulﬁlling the capstone,experience.,
+287,12,12,88,2,1,false,true,ANAT&PHY 435,Fundamentals of Human,5
+288,12,13,88,2,80,false,false,,Physiology,
+289,12,14,88,2,1,false,true,BIOCORE 486,Principles of Physiology Laboratory,2
+291,12,15,88,2,1,false,true,BMOLCHEM 504,Human Biochemistry Laboratory,3
+292,12,16,88,2,1,false,true,BOTANY/,The Vegetation of Wisconsin,4
+293,12,17,88,2,1,false,false,F&W ECOL 455,,
+294,12,18,88,2,1,false,true,BOTANY/F&W ECOL/,General Ecology,4
+295,12,19,88,2,1,false,false,ZOOLOGY 460,,
+296,12,20,88,2,1,false,true,BOTANY/,Adaptive Restoration Lab,2
+297,12,21,88,2,1,false,false,LAND ARC 670,,
+298,12,22,88,2,1,false,true,ENVIR ST/,Ecology of Fishes Lab,2
+299,12,23,88,2,1,false,false,ZOOLOGY 511,,
+300,12,24,88,2,1,false,true,F&W ECOL 599,Wildlife Research Capstone (limited,3
+301,12,25,88,2,80,false,false,,access),
+302,12,26,88,2,1,false,true,GENETICS 527,Developmental Genetics for,3
+303,12,27,88,2,80,false,false,,Conservation and Regeneration,
+304,12,28,88,2,1,false,true,MICROBIO 551,Capstone Research Project in,2
+305,12,29,88,2,80,false,false,,Microbiology,
+306,12,30,88,2,1,false,true,PL PATH 315,Plant Microbiomes,4
+307,12,31,88,2,1,false,true,ZOOLOGY 316,Laboratory for Limnology-,2-3
+308,12,32,88,2,80,false,false,,Conservation of Aquatic Resources,
+309,12,33,88,2,1,false,true,ZOOLOGY 555,Laboratory in Developmental,3
+310,12,34,88,2,80,false,false,,Biology,
+311,12,35,88,2,1,false,true,ZOOLOGY 612,Comparative Physiology Laboratory,2

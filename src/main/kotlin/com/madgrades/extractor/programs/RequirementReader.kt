@@ -180,6 +180,11 @@ internal class RequirementReader(private val program: Int) {
               row.first,
             )
           course.joined != null && current.items > 0 -> current
+          // "Choose 5 courses of the areas listed above" isn't about the courses after it.
+          current.items == 0 &&
+            indent <= current.indent &&
+            row.credits != null &&
+            LISTED_ABOVE.containsMatchIn(current.group.label) -> start("", null, null, row.first)
           ends(current, row, rows.drop(index + 1)) -> start("", null, null, row.first)
           else -> current
         }
@@ -431,6 +436,9 @@ internal class RequirementReader(private val program: Int) {
 
     private val TOWARD =
       Regex("\\b(?:can|may) (?:go|count|be applied) toward", RegexOption.IGNORE_CASE)
+
+    /** Words about the lists above a label: "Choose 5 courses in the areas listed above". */
+    private val LISTED_ABOVE = Regex("\\blisted above\\b", RegexOption.IGNORE_CASE)
 
     /** Words that send a student to the next table: "Select from the course list below." */
     private val LIST_BELOW = Regex("\\bfrom the (?:course )?list below\\b", RegexOption.IGNORE_CASE)

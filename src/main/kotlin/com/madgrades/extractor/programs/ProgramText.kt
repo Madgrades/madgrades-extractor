@@ -35,9 +35,10 @@ data class ProseLine(
 )
 
 /**
- * A footnote's number, set small above the line of number [line] + 1: before the note itself when
- * it [starts][start] one, else after a word of the row, heading or sentence the note is about.
- * [text] can hold several, as in "1, 2".
+ * A footnote's number, set small above the line of number [of]: before the note itself when it
+ * [starts][start] one, else after a word of the row, heading or sentence the note is about. That's
+ * the next line, but for a number that didn't fit after its words and is printed below them. [text]
+ * can hold several, as in "1, 2".
  */
 data class MarkLine(
   val line: Int,
@@ -45,6 +46,7 @@ data class MarkLine(
   val column: Int,
   val start: Boolean,
   val text: String,
+  val of: Int = line + 1,
 )
 
 /**
@@ -104,8 +106,8 @@ object ProgramText {
   /** Text smaller than this share of the body's is a footnote's mark, and not a line of it. */
   private const val MARK_SCALE = 0.9f
 
-  /** A line starting this close to the column's edge is at it. */
-  private const val EDGE = 1f
+  /** A mark is this many times its line's type size above it at most. */
+  private const val MARK_GAP = 1.1f
 
   /** A cell's text starts this far right of the column's edge, where a paragraph's is at it. */
   private val CELL_INDENT = 0.4f..1.6f
@@ -167,6 +169,8 @@ object ProgramText {
     var nameGoesOn = false
     // The last line of prose, or a mark inside its sentence.
     var lastProse = 0
+    // The last line that isn't a mark.
+    var lastLine = 0
     val body = lines.groupingBy { it.size }.eachCount().maxByOrNull { it.value }?.key ?: 0f
     for ((index, line) in lines.withIndex()) {
       val number = index + 1
@@ -175,12 +179,18 @@ object ProgramText {
       if (line.size < body * MARK_SCALE && MARK.matches(line.text)) {
         // One at the column's edge starts a footnote. Another is inside a sentence that goes on.
         val x = (line.words.firstOrNull()?.x ?: 0f) - (margins[source.column] ?: 0f)
-        if (lastProse == number - 1 && x > CELL_INDENT.endInclusive) lastProse = number
-        marks += MarkLine(number, source.page, source.column, x < EDGE, line.text)
+        val below = lines.getOrNull(index + 1)
+        val above = below?.source == source && below.y - line.y <= below.size * MARK_GAP
+        // A wrapped one can be at the edge too, but has no text beside it.
+        val start = above && x <= CELL_INDENT.endInclusive
+        if (lastProse == number - 1 && !start) lastProse = number
+        val of = if (above || lastLine == 0) number + 1 else lastLine
+        marks += MarkLine(number, source.page, source.column, start, line.text, of)
         // A table's notes are after it.
-        if (x < EDGE) header = null
+        if (start) header = null
         continue
       }
+      lastLine = number
       if (source.page in tocPages) {
         val edge = left[source.page to source.column] ?: 0f
         if (!line.heading) {
@@ -299,7 +309,7 @@ object ProgramText {
     }
     val beside = besideTables(prose, headings, tables)
     val kept = (headings.map { it.line } + beside.map { it.line } + tables.map { it.line }).toSet()
-    return RawPrograms(toc, headings, beside, tables, marks.filter { it.line + 1 in kept })
+    return RawPrograms(toc, headings, beside, tables, marks.filter { it.of in kept })
   }
 
   private fun apart(above: CatalogLine, line: CatalogLine) =
