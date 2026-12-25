@@ -16,8 +16,8 @@ program,group,section,label,rule,rule_count,credits_min,credits_max,page,column
 2,15,Introductory Biology,Total Credits,,,10,13,87,1
 2,16,Foundation Course (complete one of the following):,,courses,1,,,87,1
 2,17,INTERMEDIATE/ADVANCED COURSES,Minimum of 13 credits required and must include one approved lab course. Approved lab courses are indicated by footnote. A course taken to meet the Foundation requirement may not also count as an Intermediate/Advanced course. • Complete at least two credits from either category A or B. • Complete at least two credits from either category C or D. • Complete at least two credits from category E.,,,,,87,1
-2,18,A. Cellular and Subcellular Biology,,,,,,87,1
-2,19,INTERMEDIATE/ADVANCED COURSES,"AGRONOMY/BOTANY/HORT 339, BIOCORE 486, BOTANY 300, BOTANY 305, BOTANY 330, BOTANY/PL PATH 332, BOTANY/F&W ECOL 402, BOTANY 500, ENTOM/ZOOLOGY 302, PL PATH 558, BOTANY/F&W ECOL 455, BOTANY/F&W ECOL/ZOOLOGY 460, PL PATH 300, PL PATH 315, BOTANY 400, BOTANY 401, HORT/LAND ARC 263, HORT/PATH-BIO 500: Course also approved for lab credit",,,,,88,2
+2,18,INTERMEDIATE/ADVANCED COURSES,"AGRONOMY/BOTANY/HORT 339, BIOCORE 486, BOTANY 300, BOTANY 305, BOTANY 330, BOTANY/PL PATH 332, BOTANY/F&W ECOL 402, BOTANY 500, ENTOM/ZOOLOGY 302, PL PATH 558, BOTANY/F&W ECOL 455, BOTANY/F&W ECOL/ZOOLOGY 460, PL PATH 300, PL PATH 315, BOTANY 400, BOTANY 401, HORT/LAND ARC 263, HORT/PATH-BIO 500: Course also approved for lab credit",,,,,88,2
+2,19,A. Cellular and Subcellular Biology,,,,,,87,1
 2,20,B. Organismal Biology,,,,,,87,1
 2,21,C. Ecology,,,,,,87,2
 2,22,D. Evolution and Systematics,,,,,,87,2

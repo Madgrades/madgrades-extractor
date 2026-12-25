@@ -239,6 +239,9 @@ object ProgramParser {
   /** The start of a numbered list's item. */
   private val NUMBERED = Regex("^(\\d{1,2})\\. ")
 
+  /** A heading that is one letter of a list: "C. UPPER-LEVEL COURSES". */
+  private val LETTERED = Regex("^[A-Z]\\. ")
+
   /** A choice of courses, not of options or sequences, from what comes next. */
   private val ONE_LIST =
     Regex(
@@ -418,6 +421,11 @@ object ProgramParser {
         addAll(words.map { it.line })
       }
     }
+    // One about rows under several headings is told under the one around them all.
+    fun shared(rule: SideRule): List<Block> =
+      rule.lines
+        .map { row -> around(blocks.filter { it.line <= row }) }
+        .reduce { a, b -> a.zip(b).takeWhile { (x, y) -> x == y }.map { it.first } }
     val rules =
       (SideRules.beside(said.filter { it.line !in asked }, marks) +
           SideRules.footnotes(said, asked, marks, own, blocks))
@@ -436,6 +444,13 @@ object ProgramParser {
                 (rule.text.length <= SHORT || AMOUNT.containsMatchIn(rule.text)) &&
                 holdsTable(around.first(), blocks, own) &&
                 around.none { NOT_COURSES.containsMatchIn(it.text) })
+        }
+        .map { rule ->
+          // One about rows under several headings comes before the first of them, not between two.
+          val shared = shared(rule)
+          val next = blocks.firstOrNull { it.line > shared.last().line }
+          if (shared.size < 2 || next == null || next.line > rule.line) rule
+          else rule.copy(line = next.line - 1)
         }
         .sortedBy { it.line }
         .toMutableList()
@@ -460,11 +475,7 @@ object ProgramParser {
             next.size < place.last().size &&
             own.none { it.first().line in place.last().line until next.line }
         tellAround(if (over) place + next else place, rule.line)
-        // One about rows under several headings is told under the one around them all.
-        val shared =
-          rule.lines
-            .map { row -> around(blocks.filter { it.line <= row }) }
-            .reduce { a, b -> a.zip(b).takeWhile { (x, y) -> x == y }.map { it.first } }
+        val shared = shared(rule)
         val around = if (shared.size > 1) shared else place
         val all = if (paths.values.any { it == around }) paths.values else headings
         val apart = around.size > 2 && startsAnew(around[around.size - 2], blocks, said, own)
@@ -643,7 +654,8 @@ object ProgramParser {
   /**
    * The name of the last of the headings [around] a table or its words. One the program prints
    * again under another heading, such as "Language Courses" for each region, is told apart by that
-   * heading.
+   * heading. So is one under a lettered heading, "C. UPPER-LEVEL COURSES", which would otherwise
+   * seem to be part of the letter before.
    */
   private fun named(around: List<Block>, all: Collection<List<Block>>): String {
     val block = around.last()
@@ -651,7 +663,8 @@ object ProgramParser {
     val again = all.any {
       it.lastOrNull()?.text == block.text && it.getOrNull(it.size - 2)?.text != above.text
     }
-    return if (again && around.size > 2) under(around) else block.text
+    return if ((again || LETTERED.containsMatchIn(above.text)) && around.size > 2) under(around)
+    else block.text
   }
 
   /**
