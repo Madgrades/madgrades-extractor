@@ -6,9 +6,9 @@ import java.nio.file.Path
 import org.apache.commons.csv.CSVFormat
 
 /**
- * The raw layer of an undergraduate Guide edition: `toc.csv`, `headings.csv`, `prose.csv` and
- * `table_lines.csv`, each line as printed with its page and column. The clean step reads programs
- * from them alone.
+ * The raw layer of an undergraduate Guide edition: `toc.csv`, `headings.csv`, `prose.csv`,
+ * `table_lines.csv` and `marks.csv`, each line as printed with its page and column. The clean step
+ * reads programs from them alone.
  */
 object ProgramRaw {
   fun write(raw: RawPrograms, dir: Path) {
@@ -78,6 +78,20 @@ object ProgramRaw {
         },
       dir.resolve("table_lines.csv").toFile(),
     )
+    CsvWriter.write(
+      listOf(listOf("line", "page", "column", "start", "text", "of")) +
+        raw.marks.map {
+          listOf(
+            it.line.toString(),
+            it.page.toString(),
+            it.column.toString(),
+            it.start.toString(),
+            it.text,
+            it.of.toString(),
+          )
+        },
+      dir.resolve("marks.csv").toFile(),
+    )
   }
 
   fun read(dir: Path): RawPrograms =
@@ -121,6 +135,16 @@ object ProgramRaw {
           it.getValue("code"),
           it.getValue("title"),
           it.getValue("credits"),
+        )
+      },
+      records(dir.resolve("marks.csv")).map {
+        MarkLine(
+          it.getValue("line").toInt(),
+          it.getValue("page").toInt(),
+          it.getValue("column").toInt(),
+          it.getValue("start").toBoolean(),
+          it.getValue("text"),
+          it.getValue("of").toInt(),
         )
       },
     )

@@ -1,0 +1,28 @@
+program,group,item,alternative,courses,title,credits_min,credits_max,page,column
+2,1,1,1,E C E 204,Data Science & Engineering,3,3,303,1
+2,1,2,1,E C E 331,Introduction to Random Signal Analysis and Statistics (typically offered fall),3,3,303,1
+2,2,1,1,MATH 320,Linear Algebra and Differential Equations,,,303,1
+2,2,2,1,MATH 340,Elementary Matrix and Linear Algebra,,,303,1
+2,2,3,1,MATH 341,Linear Algebra,,,303,1
+2,3,1,1,E C E/COMP SCI/M E 532,Matrix Methods in Machine Learning,3,3,303,1
+2,3,2,1,E C E/COMP SCI/I SY E 524,Introduction to Optimization,3,3,303,1
+2,9,1,1,E C E 431,Digital Signal Processing (typically offered fall),,,303,2
+2,9,2,1,E C E/COMP SCI 533,Image Processing (typically offered fall),,,303,2
+2,9,3,1,E C E/COMP SCI/M E 539,Introduction to Artificial Neural Networks,,,303,2
+2,9,4,1,E C E/COMP SCI 561,Probability and Information Theory in Machine Learning (typically offered fall),,,303,2
+2,9,5,1,COMP SCI/I SY E/MATH/STAT 525,Linear Optimization,,,303,2
+2,9,6,1,COMP SCI 540,Introduction to Artificial Intelligence,,,303,2
+2,9,7,1,COMP SCI 564,Database Management Systems: Design and Implementation,,,303,2
+2,9,8,1,COMP SCI/B M I 567,Medical Image Analysis,,,303,2
+2,9,9,1,COMP SCI/B M I 576,Introduction to Bioinformatics,,,303,2
+2,9,10,1,COMP SCI 577,Introduction to Algorithms,,,303,2
+2,9,11,1,I SY E 412,Fundamentals of Industrial Data Analytics,,,303,2
+2,9,12,1,I SY E 521,Machine Learning in Action for Industrial Engineers,,,303,2
+2,9,13,1,L I S 461,Data and Algorithms: Ethics and Policy,,,303,2
+2,9,14,1,MATH/I SY E/OTM/STAT 632,Introduction to Stochastic Processes,,,303,2
+2,9,15,1,MATH 635,An Introduction to Brownian Motion and Stochastic Calculus,,,303,2
+2,9,16,1,M S & E 460,Introduction to Computational Materials Science and Engineering,,,303,2
+2,9,17,1,STAT 421,Applied Categorical Data Analysis,,,303,2
+2,9,18,1,STAT/M E 424,Statistical Experimental Design,,,303,2
+2,9,19,1,STAT 456,Applied Multivariate Analysis,,,303,2
+2,9,20,1,STAT 461,Financial Statistics,,,303,2

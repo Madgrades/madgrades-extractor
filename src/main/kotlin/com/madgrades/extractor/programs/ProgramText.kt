@@ -35,6 +35,21 @@ data class ProseLine(
 )
 
 /**
+ * A footnote's number, set small above the line of number [of]: before the note itself when it
+ * [starts][start] one, else after a word of the row, heading or sentence the note is about. That's
+ * the next line, but for a number that didn't fit after its words and is printed below them. [text]
+ * can hold several, as in "1, 2".
+ */
+data class MarkLine(
+  val line: Int,
+  val page: Int,
+  val column: Int,
+  val start: Boolean,
+  val text: String,
+  val of: Int = line + 1,
+)
+
+/**
  * One printed line of a `Code Title Credits` table, its words put in the cell under whose header
  * they start. [table] numbers the edition's tables from 1, [row] the table's lines from 1, and
  * [line] the PDF's lines in reading order from 1. [indent] is how far in from the column's left
@@ -59,14 +74,16 @@ data class TableLine(
 /**
  * What an undergraduate Guide PDF prints that the programs are read from, nothing interpreted.
  * [prose] is only that of the sections that hold a table, of the smaller sections beside them, such
- * as "ELECTIVES" after "CAPSTONE", of those under a heading for requirements, and of those on the
- * grades and residence a program asks for.
+ * as "ELECTIVES" after "CAPSTONE", of those under a heading for requirements, of those on the
+ * grades and residence a program asks for, and of footnotes. [marks] are only those beside a line
+ * kept.
  */
 data class RawPrograms(
   val toc: List<ProgramTocLine>,
   val headings: List<HeadingLine>,
   val prose: List<ProseLine>,
   val tables: List<TableLine>,
+  val marks: List<MarkLine> = emptyList(),
 )
 
 /**
@@ -89,8 +106,14 @@ object ProgramText {
   /** Text smaller than this share of the body's is a footnote's mark, and not a line of it. */
   private const val MARK_SCALE = 0.9f
 
+  /** A mark is this many times its line's type size above it at most. */
+  private const val MARK_GAP = 1.1f
+
   /** A cell's text starts this far right of the column's edge, where a paragraph's is at it. */
   private val CELL_INDENT = 0.4f..1.6f
+
+  /** A footnote's text starts less than this far right of the edge when its number is above it. */
+  private const val NOTE_INDENT = 3f
 
   /** In a table that names its rows, the text starts this far right of the name. */
   private val NAME_WIDTH = 52.6f..53.2f
@@ -101,6 +124,8 @@ object ProgramText {
   /** A heading over what the university, a school or a degree asks for, whatever the program. */
   private val SHARED =
     Regex("\\b(?:UNIVERSITY|COLLEGE|SCHOOL|DEGREE|GENERAL)\\b", RegexOption.IGNORE_CASE)
+
+  private val FOOTNOTES = Regex("FOOTNOTES?")
 
   private val MARK = Regex("""^[\d, ]+$""")
 
@@ -137,6 +162,7 @@ object ProgramText {
     val headings = mutableListOf<HeadingLine>()
     val prose = mutableListOf<ProseLine>()
     val tables = mutableListOf<TableLine>()
+    val marks = mutableListOf<MarkLine>()
     var previous: CatalogLine? = null
     var header: Header? = null
     var table = 0
@@ -146,6 +172,8 @@ object ProgramText {
     var nameGoesOn = false
     // The last line of prose, or a mark inside its sentence.
     var lastProse = 0
+    // The last line that isn't a mark.
+    var lastLine = 0
     val body = lines.groupingBy { it.size }.eachCount().maxByOrNull { it.value }?.key ?: 0f
     for ((index, line) in lines.withIndex()) {
       val number = index + 1
@@ -154,9 +182,27 @@ object ProgramText {
       if (line.size < body * MARK_SCALE && MARK.matches(line.text)) {
         // One at the column's edge starts a footnote. Another is inside a sentence that goes on.
         val x = (line.words.firstOrNull()?.x ?: 0f) - (margins[source.column] ?: 0f)
-        if (lastProse == number - 1 && x > CELL_INDENT.endInclusive) lastProse = number
+        val below = lines.getOrNull(index + 1)
+        val above = below?.source == source && below.y - line.y <= below.size * MARK_GAP
+        // A wrapped one can be at the edge of a cell, but has no text beside it. Some editions set
+        // a
+        // note's number a line above it, both where a paragraph starts.
+        val beside = (below?.words?.firstOrNull()?.x ?: 0f) - (margins[below?.source?.column] ?: 0f)
+        val start =
+          above && x <= CELL_INDENT.endInclusive ||
+            below != null &&
+              !below.heading &&
+              x < CELL_INDENT.start &&
+              beside !in CELL_INDENT &&
+              beside < NOTE_INDENT
+        if (lastProse == number - 1 && !start) lastProse = number
+        val of = if (start || above || lastLine == 0) number + 1 else lastLine
+        marks += MarkLine(number, source.page, source.column, start, line.text, of)
+        // A table's notes are after it.
+        if (start) header = null
         continue
       }
+      lastLine = number
       if (source.page in tocPages) {
         val edge = left[source.page to source.column] ?: 0f
         if (!line.heading) {
@@ -273,7 +319,8 @@ object ProgramText {
         )
       if (line.text.startsWith("Total Credits")) header = null
     }
-    return RawPrograms(toc, headings, besideTables(prose, headings, tables), tables)
+    val beside = besideTables(prose, headings, tables)
+    return RawPrograms(toc, headings, beside, tables, marks)
   }
 
   private fun apart(above: CatalogLine, line: CatalogLine) =
@@ -300,8 +347,8 @@ object ProgramText {
    * of these areas:" above headings with a table each, or in one without a table that is part of a
    * section that holds one, such as "ELECTIVES" under "REQUIREMENTS FOR THE MAJOR", or under a
    * heading for requirements, such as "RELATED COURSE REQUIREMENTS", that isn't about the
-   * university's or a degree's, or in one that [asks for grades][ProgramParser.asksForGrades]. A
-   * section ends at the next heading of its size or larger.
+   * university's or a degree's, or in one that [asks for grades][ProgramParser.asksForGrades] or
+   * holds footnotes. A section ends at the next heading of its size or larger.
    */
   private fun besideTables(
     prose: List<ProseLine>,
@@ -328,6 +375,7 @@ object ProgramText {
       val own = headings.lastOrNull { it.line < line.line } ?: return@filter false
       val above = headings.lastOrNull { it.line < own.line && it.size > own.size }
       holdsTable(own) ||
+        FOOTNOTES.matches(own.text) ||
         ProgramParser.asksForGrades(whole(own), above?.let(::whole)) ||
         own.size <= PART_SIZE &&
           (above?.let(::holdsTable) == true || above?.let(::overRequirements) == true)

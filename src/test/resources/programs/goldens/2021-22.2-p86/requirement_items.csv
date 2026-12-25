@@ -1,0 +1,118 @@
+program,group,item,alternative,courses,title,credits_min,credits_max,page,column
+2,2,1,1,MATH 171 & MATH 217,Calculus with Algebra and Trigonometry I and Calculus with Algebra and Trigonometry II,,,86,1
+2,2,2,1,MATH 221,Calculus and Analytic Geometry 1,,,86,1
+2,3,1,1,MATH 222,Calculus and Analytic Geometry 2,,,86,1
+2,3,2,1,STAT 301,Introduction to Statistical Methods,,,86,1
+2,3,3,1,STAT 371,Introductory Applied Statistics for the Life Sciences,,,86,2
+2,5,1,1,CHEM 103 & CHEM 104,General Chemistry I and General Chemistry II,,,86,2
+2,5,2,1,CHEM 109,Advanced General Chemistry,,,86,2
+2,5,3,1,CHEM 115 & CHEM 116,Chemical Principles I and Chemical Principles II,,,86,2
+2,6,1,1,CHEM 343,Introductory Organic Chemistry,3,3,86,2
+2,6,2,1,CHEM 344,Introductory Organic Chemistry Laboratory,2,2,86,2
+2,6,3,1,CHEM 345,Intermediate Organic Chemistry,3,3,86,2
+2,8,1,1,PHYSICS 103,General Physics,,,86,2
+2,8,2,1,PHYSICS 201,General Physics,,,86,2
+2,8,3,1,PHYSICS 207,General Physics,,,86,2
+2,9,1,1,PHYSICS 104,General Physics,,,86,2
+2,9,2,1,PHYSICS 202,General Physics,,,86,2
+2,9,3,1,PHYSICS 208,General Physics,,,86,2
+2,12,1,1,BIOLOGY/BOTANY/ZOOLOGY 151,Introductory Biology,,,86,2
+2,12,2,1,BIOLOGY/BOTANY/ZOOLOGY 152,Introductory Biology,,,86,2
+2,13,1,1,BIOCORE 381,"Evolution, Ecology, and Genetics",,,86,2
+2,13,2,1,BIOCORE 382,"Evolution, Ecology, and Genetics Laboratory",,,86,2
+2,13,3,1,BIOCORE 383,Cellular Biology,,,86,2
+2,13,4,1,BIOCORE 384,Cellular Biology Laboratory,,,86,2
+2,13,5,1,BIOCORE 485,Principles of Physiology,,,86,2
+2,14,1,1,ZOOLOGY/BIOLOGY 101,Animal Biology,,,86,2
+2,14,2,1,ZOOLOGY/BIOLOGY 102,Animal Biology Laboratory,,,87,1
+2,14,3,1,BOTANY/BIOLOGY 130,General Botany,,,87,1
+2,16,1,1,AGRONOMY/HORT 338,Plant Breeding and Biotechnology,3,3,87,1
+2,16,2,1,BIOCHEM 501,Introduction to Biochemistry,3,3,87,1
+2,16,3,1,BIOCHEM 508,General Biochemistry II,3,4,87,1
+2,16,4,1,BIOCORE 381 & BIOCORE 383,"Evolution, Ecology, and Genetics and Cellular Biology",6,6,87,1
+2,16,5,1,GENETICS 466,Principles of Genetics,3,3,87,1
+2,16,6,1,GENETICS 468,General Genetics 2,3,3,87,1
+2,18,1,1,AGRONOMY/HORT 338,Plant Breeding and Biotechnology,3,3,87,1
+2,18,2,1,AGRONOMY/BOTANY/HORT 339,Plant Biotechnology: Principles and Techniques I,4,4,87,1
+2,18,3,1,AGRONOMY/BOTANY/HORT 340,Plant Cell Culture and Genetic Engineering,3,3,87,1
+2,18,4,1,BIOCHEM 501,Introduction to Biochemistry,3,3,87,1
+2,18,5,1,BIOCHEM 507,General Biochemistry I,3,3,87,1
+2,18,6,1,BIOCHEM 508,General Biochemistry II,3,4,87,1
+2,18,7,1,BIOCHEM 570,Computational Modeling of Biological Systems,3,3,87,1
+2,18,8,1,BIOCHEM/BOTANY 621,Plant Biochemistry,3,3,87,1
+2,18,9,1,BOTANY/ENTOM/PL PATH 505,Plant-Microbe Interactions: Molecular and Ecological Aspects,3,3,87,1
+2,18,10,1,GENETICS 466,Principles of Genetics,3,3,87,1
+2,18,11,1,GENETICS 467,General Genetics 1,3,3,87,1
+2,20,1,1,BIOCORE 486,Principles of Physiology Laboratory,2,2,87,1
+2,20,2,1,BOTANY 300,Plant Anatomy,4,4,87,1
+2,20,3,1,BOTANY 305,Plant Morphology and Evolution,4,4,87,1
+2,20,4,1,BOTANY 330,Algae,3,3,87,1
+2,20,5,1,BOTANY/PL PATH 332,Fungi,4,4,87,2
+2,20,6,1,BOTANY/PL PATH 333,Biology of the Fungi,2,2,87,2
+2,20,7,1,BOTANY/F&W ECOL 402,Dendrology,2,2,87,2
+2,20,8,1,BOTANY 500,Plant Physiology,3,4,87,2
+2,20,9,1,ENTOM/ZOOLOGY 302,Introduction to Entomology,4,4,87,2
+2,20,10,1,PL PATH 558,Biology of Plant Pathogens,3,3,87,2
+2,21,1,1,AGRONOMY/BOTANY/SOIL SCI 370,Grassland Ecology,3,3,87,2
+2,21,2,1,BOTANY/ZOOLOGY 450,Midwestern Ecological Issues: A Case Study Approach,2,2,87,2
+2,21,3,1,BOTANY/F&W ECOL 455,The Vegetation of Wisconsin,4,4,87,2
+2,21,4,1,BOTANY/F&W ECOL/ZOOLOGY 460,General Ecology,4,4,87,2
+2,21,5,1,BOTANY/ENTOM/ZOOLOGY 473,Plant-Insect Interactions,3,3,87,2
+2,21,6,1,BOTANY/ENVIR ST/F&W ECOL/ZOOLOGY 651,Conservation Biology,3,3,87,2
+2,21,7,1,F&W ECOL 550,Forest Ecology,3,3,87,2
+2,21,8,1,GENETICS 528,Banking Animal Biodiversity: International Field Study in Costa Rica,1,1,87,2
+2,21,9,1,F&W ECOL/LAND ARC/ZOOLOGY 565,Principles of Landscape Ecology,2,2,87,2
+2,21,10,1,MICROBIO/AN SCI/BOTANY 335,"The Microbiome of Plants, Animals, and Humans",3,3,87,2
+2,21,11,1,PL PATH 300,Introduction to Plant Pathology,4,4,87,2
+2,21,12,1,PL PATH 315,Plant Microbiomes,4,4,87,2
+2,21,13,1,ZOOLOGY 304,Marine Biology,2,2,87,2
+2,22,1,1,ANTHRO/BOTANY/ZOOLOGY 410,Evolutionary Biology,3,3,87,2
+2,22,2,1,BIOLOGY/GENETICS 522,Communicating Evolutionary Biology,2,3,87,2
+2,22,3,1,BOTANY 400,Plant Systematics,4,4,87,2
+2,22,4,1,BOTANY 401,Vascular Flora of Wisconsin,4,4,87,2
+2,22,5,1,BOTANY 422,Plant Geography,3,3,87,2
+2,22,6,1,BOTANY 563,Phylogenetic Analysis of Molecular Data,3,3,87,2
+2,22,7,1,GENETICS 468,General Genetics 2,3,3,87,2
+2,23,1,1,A A E/AGRONOMY/INTER-AG/NUTR SCI 350,World Hunger and Malnutrition,3,3,88,1
+2,23,2,1,AGRONOMY 300,Cropping Systems,3,3,88,1
+2,23,3,1,AGRONOMY 302,Forage Management and Utilization,3,3,88,1
+2,23,4,1,AGRONOMY/HORT 360,"Genetically Modiﬁed Crops: Science, Regulation & Controversy",2,2,88,1
+2,23,5,1,AGRONOMY 377,Global Food Production and Health,3,3,88,1
+2,23,6,1,AGRONOMY/HORT 501,Principles of Plant Breeding,3,3,88,1
+2,23,7,1,AGRONOMY/ATM OCN/SOIL SCI 532,Environmental Biophysics,3,3,88,1
+2,23,8,1,AMER IND/ANTHRO/BOTANY 474,Ethnobotany,3,4,88,1
+2,23,9,1,BIOCORE 587,Biological Interactions,3,3,88,1
+2,23,10,1,BOTANY 403,Field Collections and Identiﬁcation,1,4,88,1
+2,23,11,1,DY SCI/AGRONOMY/INTER-AG 471,Food Production Systems and Sustainability,3,3,88,1
+2,23,12,1,F&W ECOL/HORT/LAND ARC/PL PATH 309,Diseases of Trees and Shrubs,3,3,88,1
+2,23,13,1,F&W ECOL 410,Principles of Silviculture,3,3,88,1
+2,23,14,1,F&W ECOL 415,Tree Physiology,3,3,88,1
+2,23,15,1,GENETICS 548,The Genomic Revolution,3,3,88,1
+2,23,16,1,GENETICS/HORT 550,Molecular Approaches for Potential Crop Improvement,3,3,88,1
+2,23,17,1,HORT/LAND ARC 263,Landscape Plants I,3,3,88,1
+2,23,18,1,HORT 370,World Vegetable Crops,3,3,88,1
+2,23,19,1,HORT 372,Colloquium in Organic Agriculture,1,1,88,1
+2,23,20,1,HORT/AGRONOMY 376,Tropical Horticultural Systems,1,1,88,1
+2,23,21,1,HORT 378,Tropical Horticultural Systems International Field Study,2,2,88,1
+2,23,22,1,HORT/PATH-BIO 500,Molecular Biology Techniques,3,3,88,1
+2,23,23,1,MED PHYS/NTP 651,Methods for Neuroimaging Research,3,3,88,1
+2,23,24,1,PL PATH/SOIL SCI 323,Soil Biology,3,3,88,1
+2,23,25,1,PL PATH 517,Plant Disease Resistance,2,3,88,1
+2,23,26,1,ZOOLOGY 500,Undergraduate Neurobiology Seminar,1,1,88,1
+2,24,1,1,AGRONOMY 375,Special Topics (Biochemistry and Molecular Biology of Plants Seminar ),1,4,88,1
+2,24,2,1,BIOCHEM 375,Special Topics (Biochemistry and Molecular Biology of Plants Seminar ),1,4,88,1
+2,24,3,1,PL PATH 375,Special Topics (Frontiers in Plant Biology),1,4,88,2
+2,25,1,1,ANAT&PHY 435,Fundamentals of Human Physiology,5,5,88,2
+2,25,2,1,BIOCORE 486,Principles of Physiology Laboratory,2,2,88,2
+2,25,3,1,BMOLCHEM 504,Human Biochemistry Laboratory,3,3,88,2
+2,25,4,1,BOTANY/F&W ECOL 455,The Vegetation of Wisconsin,4,4,88,2
+2,25,5,1,BOTANY/F&W ECOL/ZOOLOGY 460,General Ecology,4,4,88,2
+2,25,6,1,BOTANY/LAND ARC 670,Adaptive Restoration Lab,2,2,88,2
+2,25,7,1,ENVIR ST/ZOOLOGY 511,Ecology of Fishes Lab,2,2,88,2
+2,25,8,1,F&W ECOL 599,Wildlife Research Capstone (limited access),3,3,88,2
+2,25,9,1,GENETICS 527,Developmental Genetics for Conservation and Regeneration,3,3,88,2
+2,25,10,1,MICROBIO 551,Capstone Research Project in Microbiology,2,2,88,2
+2,25,11,1,PL PATH 315,Plant Microbiomes,4,4,88,2
+2,25,12,1,ZOOLOGY 316,Laboratory for Limnology- Conservation of Aquatic Resources,2,3,88,2
+2,25,13,1,ZOOLOGY 555,Laboratory in Developmental Biology,3,3,88,2
+2,25,14,1,ZOOLOGY 612,Comparative Physiology Laboratory,2,2,88,2
