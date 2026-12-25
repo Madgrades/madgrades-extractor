@@ -5,44 +5,44 @@ program,group,item,alternative,courses,title,credits_min,credits_max,page,column
 2,3,2,1,STAT 301,Introduction to Statistical Methods,,,105,2
 2,3,3,1,STAT 324,Introduction to Statistics for Science and Engineering,,,105,2
 2,3,4,1,STAT 371,Introductory Applied Statistics for the Life Sciences,,,106,1
-2,4,1,1,CHEM 103 & CHEM 104,General Chemistry I and General Chemistry II,,,106,1
-2,4,2,1,CHEM 109,Advanced General Chemistry,,,106,1
-2,4,3,1,CHEM 115 & CHEM 116,Chemical Principles I and Chemical Principles II,,,106,1
-2,5,1,1,CHEM 343,Organic Chemistry I,3,3,106,1
-2,5,2,1,CHEM 344,Introductory Organic Chemistry Laboratory,2,2,106,1
-2,5,3,1,CHEM 345,Organic Chemistry II,3,3,106,1
-2,6,1,1,PHYSICS 103,General Physics,,,106,1
-2,6,2,1,PHYSICS 201,General Physics,,,106,1
-2,6,3,1,PHYSICS 207,General Physics,,,106,1
-2,7,1,1,PHYSICS 104,General Physics,,,106,1
-2,7,2,1,PHYSICS 202,General Physics,,,106,1
-2,7,3,1,PHYSICS 208,General Physics,,,106,1
-2,9,1,1,BIOLOGY/BOTANY/ZOOLOGY 151,Introductory Biology,,,106,1
-2,9,2,1,BIOLOGY/BOTANY/ZOOLOGY 152,Introductory Biology,,,106,1
-2,10,1,1,BIOCORE 381,"Evolution, Ecology, and Genetics",,,106,1
-2,10,2,1,BIOCORE 382,"Evolution, Ecology, and Genetics Laboratory",,,106,1
-2,10,3,1,BIOCORE 383,Cellular Biology,,,106,1
-2,10,4,1,BIOCORE 384,Cellular Biology Laboratory,,,106,1
-2,10,5,1,BIOCORE 485,Principles of Physiology,,,106,1
-2,11,1,1,ZOOLOGY/BIOLOGY 101,Animal Biology,,,106,1
-2,11,2,1,ZOOLOGY/BIOLOGY 102,Animal Biology Laboratory,,,106,1
-2,11,3,1,BOTANY/BIOLOGY 130,General Botany,,,106,1
-2,12,1,1,BIOCORE 381 & BIOCORE 383,"Evolution, Ecology, and Genetics and Cellular Biology",6,6,106,2
-2,12,2,1,GENETICS 466,Principles of Genetics,3,3,106,2
-2,12,3,1,GENETICS 468,General Genetics 2,3,3,106,2
-2,14,1,1,ZOOLOGY/ANTHRO/BOTANY 410,Evolutionary Biology,3,3,106,2
-2,15,1,1,AN SCI 336,Animal Growth and Development,3,3,106,2
-2,15,2,1,AN SCI 362,Veterinary Genetics,3,3,106,2
-2,15,3,1,AN SCI 366,Concepts in Genomics,3,3,106,2
-2,15,4,1,BIOCHEM 501,Introduction to Biochemistry,3,3,106,2
-2,15,5,1,BIOCHEM 507,General Biochemistry I,3,3,106,2
-2,15,6,1,BIOCHEM 508,General Biochemistry II,3,4,106,2
-2,15,7,1,BIOCHEM/NUTR SCI 510,Nutritional Biochemistry and Metabolism,3,3,106,2
-2,15,8,1,BIOCHEM/NUTR SCI 560,Principles of Human Disease and Biotechnology,2,2,106,2
-2,15,9,1,BIOCHEM/M M & I 575,Biology of Viruses,2,2,106,2
-2,15,10,1,BIOCHEM 601,Protein and Enzyme Structure and Function,2,2,106,2
-2,15,11,1,BIOCHEM/GENETICS/MICROBIO 612,Prokaryotic Molecular Biology,3,3,106,2
-2,15,12,1,BIOCHEM/GENETICS/MD GENET 620,Eukaryotic Molecular Biology,3,3,106,2
-2,15,13,1,BIOCHEM/BOTANY 621,Plant Biochemistry,3,3,106,2
-2,15,14,1,BIOCHEM 625,Mechanisms of Action of Vitamins and Minerals,2,2,106,2
-2,15,15,1,BIOCHEM/GENETICS 631,Plant Genetics and Development,3,3,106,2
+2,5,1,1,CHEM 103 & CHEM 104,General Chemistry I and General Chemistry II,,,106,1
+2,5,2,1,CHEM 109,Advanced General Chemistry,,,106,1
+2,5,3,1,CHEM 115 & CHEM 116,Chemical Principles I and Chemical Principles II,,,106,1
+2,6,1,1,CHEM 343,Organic Chemistry I,3,3,106,1
+2,6,2,1,CHEM 344,Introductory Organic Chemistry Laboratory,2,2,106,1
+2,6,3,1,CHEM 345,Organic Chemistry II,3,3,106,1
+2,8,1,1,PHYSICS 103,General Physics,,,106,1
+2,8,2,1,PHYSICS 201,General Physics,,,106,1
+2,8,3,1,PHYSICS 207,General Physics,,,106,1
+2,9,1,1,PHYSICS 104,General Physics,,,106,1
+2,9,2,1,PHYSICS 202,General Physics,,,106,1
+2,9,3,1,PHYSICS 208,General Physics,,,106,1
+2,12,1,1,BIOLOGY/BOTANY/ZOOLOGY 151,Introductory Biology,,,106,1
+2,12,2,1,BIOLOGY/BOTANY/ZOOLOGY 152,Introductory Biology,,,106,1
+2,13,1,1,BIOCORE 381,"Evolution, Ecology, and Genetics",,,106,1
+2,13,2,1,BIOCORE 382,"Evolution, Ecology, and Genetics Laboratory",,,106,1
+2,13,3,1,BIOCORE 383,Cellular Biology,,,106,1
+2,13,4,1,BIOCORE 384,Cellular Biology Laboratory,,,106,1
+2,13,5,1,BIOCORE 485,Principles of Physiology,,,106,1
+2,14,1,1,ZOOLOGY/BIOLOGY 101,Animal Biology,,,106,1
+2,14,2,1,ZOOLOGY/BIOLOGY 102,Animal Biology Laboratory,,,106,1
+2,14,3,1,BOTANY/BIOLOGY 130,General Botany,,,106,1
+2,15,1,1,BIOCORE 381 & BIOCORE 383,"Evolution, Ecology, and Genetics and Cellular Biology",6,6,106,2
+2,15,2,1,GENETICS 466,Principles of Genetics,3,3,106,2
+2,15,3,1,GENETICS 468,General Genetics 2,3,3,106,2
+2,17,1,1,ZOOLOGY/ANTHRO/BOTANY 410,Evolutionary Biology,3,3,106,2
+2,18,1,1,AN SCI 336,Animal Growth and Development,3,3,106,2
+2,18,2,1,AN SCI 362,Veterinary Genetics,3,3,106,2
+2,18,3,1,AN SCI 366,Concepts in Genomics,3,3,106,2
+2,18,4,1,BIOCHEM 501,Introduction to Biochemistry,3,3,106,2
+2,18,5,1,BIOCHEM 507,General Biochemistry I,3,3,106,2
+2,18,6,1,BIOCHEM 508,General Biochemistry II,3,4,106,2
+2,18,7,1,BIOCHEM/NUTR SCI 510,Nutritional Biochemistry and Metabolism,3,3,106,2
+2,18,8,1,BIOCHEM/NUTR SCI 560,Principles of Human Disease and Biotechnology,2,2,106,2
+2,18,9,1,BIOCHEM/M M & I 575,Biology of Viruses,2,2,106,2
+2,18,10,1,BIOCHEM 601,Protein and Enzyme Structure and Function,2,2,106,2
+2,18,11,1,BIOCHEM/GENETICS/MICROBIO 612,Prokaryotic Molecular Biology,3,3,106,2
+2,18,12,1,BIOCHEM/GENETICS/MD GENET 620,Eukaryotic Molecular Biology,3,3,106,2
+2,18,13,1,BIOCHEM/BOTANY 621,Plant Biochemistry,3,3,106,2
+2,18,14,1,BIOCHEM 625,Mechanisms of Action of Vitamins and Minerals,2,2,106,2
+2,18,15,1,BIOCHEM/GENETICS 631,Plant Genetics and Development,3,3,106,2

@@ -20,3 +20,9 @@ line,page,column,start,name,text
 278,1510,2,false,,"MATH 431), inference (STAT/MATH 310 or STAT 312), and linear"
 279,1510,2,false,,"algebra (MATH 320, MATH 340, MATH 341, MATH 345, or"
 280,1510,2,false,,MATH 375) towards the major.
+454,1512,1,true,,• 2.000 GPA in all major courses
+455,1512,1,true,,"• 2.000 GPA in all upper level work in the major, which includes a Data"
+456,1512,1,false,,"Ethics course and all Electives courses (i.e. Linear Algebra, Advanced"
+457,1512,1,false,,"Computing, Statistical Modeling, Machine Learning, and Other"
+458,1512,1,false,,electives).
+459,1512,1,true,,"• 15 credits in the major, taken on the UW-Madison campus"

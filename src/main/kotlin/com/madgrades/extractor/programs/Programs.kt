@@ -179,6 +179,10 @@ object ProgramParser {
       RegexOption.IGNORE_CASE,
     )
 
+  /** Headings over the grades a program takes and where its credits are earned. */
+  private val GRADES =
+    Regex("^(?:RESIDENC[EY] (?:AND|&) )?QUALITY OF WORK$|^RESIDENCY REQUIREMENTS?$")
+
   /** Headings a school puts over what it asks of all its programs. */
   private val SCHOOLWIDE = Regex("\\bSCHOOL OF\\b", RegexOption.IGNORE_CASE)
 
@@ -214,6 +218,12 @@ object ProgramParser {
       RegexOption.IGNORE_CASE,
     )
 
+  /** What the lists of a section add up to, on a line of its own: "Total Credits: 13". */
+  private val TOTAL = Regex("^Total Credits: \\d")
+
+  /** The start of a numbered list's item. */
+  private val NUMBERED = Regex("^(\\d{1,2})\\. ")
+
   /** A choice of courses, not of options or sequences, from what comes next. */
   private val ONE_LIST =
     Regex(
@@ -222,6 +232,15 @@ object ProgramParser {
     )
 
   private val CREDITS = Regex("\\((\\d+) CREDITS?\\)", RegexOption.IGNORE_CASE)
+
+  /**
+   * Whether the section [heading], under the larger heading [above], tells the grades a program
+   * takes and where its credits are earned. The School of Education prints them as the "GRADUATION
+   * REQUIREMENTS" under "GPA AND OTHER GRADUATION REQUIREMENTS".
+   */
+  fun asksForGrades(heading: String, above: String?) =
+    GRADES.matches(heading) ||
+      heading == "GRADUATION REQUIREMENTS" && above == "GPA AND OTHER GRADUATION REQUIREMENTS"
 
   fun parse(raw: RawPrograms): Programs {
     val programs = programs(raw)
@@ -255,6 +274,8 @@ object ProgramParser {
     val column: Int,
     val name: String,
     val words: String,
+    /** Whether a footnote's number is printed before it. */
+    val footnote: Boolean,
   ) {
     /** The row's name in a table that names its rows, and then its words. */
     val text = if (name.isEmpty()) words else "$name: $words"
@@ -262,14 +283,19 @@ object ProgramParser {
 
   private fun paragraphs(prose: List<ProseLine>): List<Paragraph> {
     val paragraphs = mutableListOf<Paragraph>()
+    var last = 0
     for (line in prose) {
+      // The number is a line of its own, and not one of the prose. One before a list's next item
+      // marks the end of the item above.
+      val footnote = line.line == last + 2 && !line.text.startsWith("•")
+      last = line.line
       // A named row's text can be a list, each item of which starts a paragraph.
       val listed =
         line.name.isEmpty() &&
           line.text.startsWith("•") &&
           paragraphs.lastOrNull()?.name.orEmpty().isNotEmpty()
       if (line.start && !listed || paragraphs.isEmpty())
-        paragraphs += Paragraph(line.line, line.page, line.column, line.name, line.text)
+        paragraphs += Paragraph(line.line, line.page, line.column, line.name, line.text, footnote)
       else
         paragraphs +=
           paragraphs.removeAt(paragraphs.size - 1).let {
@@ -315,12 +341,31 @@ object ProgramParser {
       // A paragraph after a table under the same heading is that table's, but for the last one.
       val from = maxOf(block.line, ends.lastOrNull { it < start } ?: 0)
       val until = around.getOrNull(i + 1)?.line ?: start
-      return paragraphs.filter {
-        it.line in from until until && Instructions.ask(it.text, after = from > block.line)
+      val asks = mutableListOf<Paragraph>()
+      var above: Paragraph? = null
+      for (p in paragraphs.filter { it.line in from until until }) {
+        // "5. The Core Seminar" goes on with the list of "4. Four courses in Modern Hebrew".
+        val listed = above != null && above == asks.lastOrNull() && follows(above.text, p.text)
+        if (listed || Instructions.ask(p.text, after = from > block.line)) asks += p
+        above = p
       }
+      return asks
     }
-    fun note(section: String, asks: List<Paragraph>) =
-      reader.note(section, asks.map { it.text }, asks.first().page, asks.first().column)
+    // A named row, a footnote or a total is a requirement or a limit by itself.
+    fun note(section: String, asks: List<Paragraph>) {
+      val parts = mutableListOf<MutableList<Paragraph>>()
+      for (p in asks) {
+        if (parts.isEmpty() || p.name.isNotEmpty() || p.footnote || TOTAL.containsMatchIn(p.text))
+          parts += mutableListOf(p)
+        else parts.last() += p
+      }
+      for (part in parts) reader.note(
+        section,
+        part.map { it.text },
+        part.first().page,
+        part.first().column,
+      )
+    }
     // Tells what the headings around another ask, but for the program's own name, which introduces
     // the program.
     fun tellAround(around: List<Block>, start: Int) {
@@ -337,7 +382,9 @@ object ProgramParser {
         tellAround(around, block.line)
         // One option's or area's part is told with its name.
         val above = around[around.size - 2].text
-        val section = if (REQUIREMENTS.containsMatchIn(above)) block.text else under(around)
+        val section =
+          if (REQUIREMENTS.containsMatchIn(above) || asksForGrades(block.text, above)) block.text
+          else under(around)
         // "BOTANY/ENVIR ST/F&W ECOL/ZOOLOGY 516 Conservation Biology" is a course, not words.
         if (own.all { CourseRow.parse(it.text, "") != null })
           reader.table(section, emptyList(), own.mapIndexed { i, course -> row(i + 1, course) })
@@ -385,6 +432,12 @@ object ProgramParser {
     tellBefore(Int.MAX_VALUE)
   }
 
+  /** Whether [text] is the item of a numbered list after [above]. */
+  private fun follows(above: String, text: String): Boolean {
+    fun number(item: String) = NUMBERED.find(item)?.groupValues?.get(1)?.toInt()
+    return number(text)?.let { it - 1 == number(above) } == true
+  }
+
   /** A paragraph that is a course, as a row of a table. */
   private fun row(number: Int, course: Paragraph) =
     TableLine(
@@ -415,8 +468,8 @@ object ProgramParser {
 
   /**
    * The headings with no table that are part of a section with one, or of one named for
-   * requirements, and ask for courses or credits, such as "ELECTIVES", each with all its
-   * paragraphs.
+   * requirements, and ask for courses or credits, such as "ELECTIVES", or that tell the grades the
+   * program takes, each with all its paragraphs.
    */
   private fun wordsOnly(
     blocks: List<Block>,
@@ -425,9 +478,12 @@ object ProgramParser {
   ): List<Pair<Block, List<Paragraph>>> = blocks.mapIndexedNotNull { i, block ->
     // The first is the program's own name.
     val around = around(blocks.take(i + 1)).drop(1)
-    val section = around.getOrNull(around.size - 2) ?: return@mapIndexedNotNull null
+    val section = around.getOrNull(around.size - 2)
     val until = blocks.getOrNull(i + 1)?.line ?: Int.MAX_VALUE
     val own = paragraphs.filter { it.line in block.line until until }
+    if (asksForGrades(block.text, section?.text))
+      return@mapIndexedNotNull (block to own).takeIf { own.isNotEmpty() }
+    if (section == null) return@mapIndexedNotNull null
     val part =
       holdsTable(section, blocks, tables) ||
         around.any { REQUIREMENTS.containsMatchIn(it.text) } &&
