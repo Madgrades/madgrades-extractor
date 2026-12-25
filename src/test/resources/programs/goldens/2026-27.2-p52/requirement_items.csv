@@ -17,24 +17,24 @@ program,group,item,alternative,courses,title,credits_min,credits_max,page,column
 1,4,4,1,ECON 302,Intermediate Macroeconomic Theory,4,4,55,1
 1,4,4,2,ECON 312,Intermediate Macroeconomic Theory - Advanced Treatment,,,55,2
 1,11,1,1,A A E 500,Senior Capstone Experience,3,3,55,2
-1,13,1,1,A A E 319,The International Agricultural Economy,3,3,55,2
-1,13,2,1,A A E/NUTR SCI 350,World Hunger and Malnutrition,3,3,55,2
-1,13,3,1,A A E/INTL ST 373,"Globalization, Poverty and Development",3,3,55,2
-1,13,4,1,A A E/INTL ST 374,The Growth and Development of Nations in the Global Economy,3,3,55,2
-1,13,5,1,A A E/ECON/INTL BUS 462,Latin American Economic Development,3,3,55,2
-1,13,6,1,A A E/ECON 473,Economic Growth and Development in Southeast Asia,3,3,55,2
-1,13,7,1,A A E/ECON 474,Economic Problems of Developing Areas,3,3,55,2
-1,13,8,1,A A E/ECON 477,Agricultural and Economic Development in Africa,3,3,55,2
-1,14,1,1,A A E/ENVIR ST 244,The Environment and the Global Economy,4,4,55,2
-1,14,2,1,A A E 246,Climate Change Economics and Policy,3,3,55,2
-1,14,3,1,A A E/ECON/ENVIR ST 343,Environmental Economics,4,4,55,2
-1,14,4,1,A A E 352,"Global Health: Economics, Natural Systems, and Policy",4,4,55,2
-1,14,5,1,A A E/ECON 371,"Energy, Resources and Economics",3,3,55,2
-1,14,6,1,A A E/ECON/F&W ECOL 531,Natural Resource Economics,3,3,55,2
-1,14,7,1,A A E/ECON/ENVIR ST/URB R PL 671,Energy Economics,3,3,56,1
-1,15,1,1,A A E 320,Agricultural Systems Management,3,3,56,1
-1,15,2,1,A A E 322,Commodity Markets,4,4,56,1
-1,15,3,1,A A E 323,Cooperatives and Alternative Forms of Enterprise Ownership,3,3,56,1
-1,15,4,1,A A E 335,Introduction to Data Analysis using Spreadsheets,2,2,56,1
-1,15,5,1,A A E 419,Agricultural Finance,3,3,56,1
-1,15,6,1,A A E/ECON 421,Economic Decision Analysis,4,4,56,1
+1,14,1,1,A A E 319,The International Agricultural Economy,3,3,55,2
+1,14,2,1,A A E/NUTR SCI 350,World Hunger and Malnutrition,3,3,55,2
+1,14,3,1,A A E/INTL ST 373,"Globalization, Poverty and Development",3,3,55,2
+1,14,4,1,A A E/INTL ST 374,The Growth and Development of Nations in the Global Economy,3,3,55,2
+1,14,5,1,A A E/ECON/INTL BUS 462,Latin American Economic Development,3,3,55,2
+1,14,6,1,A A E/ECON 473,Economic Growth and Development in Southeast Asia,3,3,55,2
+1,14,7,1,A A E/ECON 474,Economic Problems of Developing Areas,3,3,55,2
+1,14,8,1,A A E/ECON 477,Agricultural and Economic Development in Africa,3,3,55,2
+1,15,1,1,A A E/ENVIR ST 244,The Environment and the Global Economy,4,4,55,2
+1,15,2,1,A A E 246,Climate Change Economics and Policy,3,3,55,2
+1,15,3,1,A A E/ECON/ENVIR ST 343,Environmental Economics,4,4,55,2
+1,15,4,1,A A E 352,"Global Health: Economics, Natural Systems, and Policy",4,4,55,2
+1,15,5,1,A A E/ECON 371,"Energy, Resources and Economics",3,3,55,2
+1,15,6,1,A A E/ECON/F&W ECOL 531,Natural Resource Economics,3,3,55,2
+1,15,7,1,A A E/ECON/ENVIR ST/URB R PL 671,Energy Economics,3,3,56,1
+1,16,1,1,A A E 320,Agricultural Systems Management,3,3,56,1
+1,16,2,1,A A E 322,Commodity Markets,4,4,56,1
+1,16,3,1,A A E 323,Cooperatives and Alternative Forms of Enterprise Ownership,3,3,56,1
+1,16,4,1,A A E 335,Introduction to Data Analysis using Spreadsheets,2,2,56,1
+1,16,5,1,A A E 419,Agricultural Finance,3,3,56,1
+1,16,6,1,A A E/ECON 421,Economic Decision Analysis,4,4,56,1

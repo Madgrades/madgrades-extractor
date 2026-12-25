@@ -59,7 +59,8 @@ data class TableLine(
 /**
  * What an undergraduate Guide PDF prints that the programs are read from, nothing interpreted.
  * [prose] is only that of the sections that hold a table, of the smaller sections beside them, such
- * as "ELECTIVES" after "CAPSTONE", and of those under a heading for requirements.
+ * as "ELECTIVES" after "CAPSTONE", of those under a heading for requirements, and of those on the
+ * grades and residence a program asks for.
  */
 data class RawPrograms(
   val toc: List<ProgramTocLine>,
@@ -240,6 +241,13 @@ object ProgramText {
         cells[2].clear()
         paragraph = false
       }
+      // A label's long sentence can fill its lines to the edge too, set no further apart than they
+      // are.
+      if (paragraph && !outside && row > 0 && above?.source == source && !apart(above, line)) {
+        cells[1].append(' ').append(runOn)
+        cells[2].clear()
+        paragraph = false
+      }
       if (paragraph) {
         header = null
         prose += ProseLine(number, source.page, source.column, true, line.text)
@@ -292,7 +300,8 @@ object ProgramText {
    * of these areas:" above headings with a table each, or in one without a table that is part of a
    * section that holds one, such as "ELECTIVES" under "REQUIREMENTS FOR THE MAJOR", or under a
    * heading for requirements, such as "RELATED COURSE REQUIREMENTS", that isn't about the
-   * university's or a degree's. A section ends at the next heading of its size or larger.
+   * university's or a degree's, or in one that [asks for grades][ProgramParser.asksForGrades]. A
+   * section ends at the next heading of its size or larger.
    */
   private fun besideTables(
     prose: List<ProseLine>,
@@ -306,16 +315,20 @@ object ProgramText {
     }
     // Each line of a wrapped heading is one here: "RELATED COURSE" over "REQUIREMENTS".
     val byLine = headings.associateBy { it.line }
+    fun whole(heading: HeadingLine) =
+      generateSequence(heading) { byLine[it.line - 1]?.takeIf { up -> up.size == it.size } }
+        .toList()
+        .reversed()
+        .joinToString(" ") { it.text }
     fun overRequirements(above: HeadingLine): Boolean {
-      val text =
-        generateSequence(above) { byLine[it.line - 1]?.takeIf { up -> up.size == it.size } }
-          .joinToString(" ") { it.text }
+      val text = whole(above)
       return REQUIREMENTS.containsMatchIn(text) && !SHARED.containsMatchIn(text)
     }
     return prose.filter { line ->
       val own = headings.lastOrNull { it.line < line.line } ?: return@filter false
       val above = headings.lastOrNull { it.line < own.line && it.size > own.size }
       holdsTable(own) ||
+        ProgramParser.asksForGrades(whole(own), above?.let(::whole)) ||
         own.size <= PART_SIZE &&
           (above?.let(::holdsTable) == true || above?.let(::overRequirements) == true)
     }

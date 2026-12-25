@@ -169,4 +169,20 @@ class ProgramTextTest {
     assertThat(starts(200f)).containsExactly(true, false, false).inOrder()
     assertThat(starts(36f)).containsExactly(true, true, false).inOrder()
   }
+
+  @Test
+  fun `keeps a label's line that fills the table's width in its table`() {
+    fun set(y: Float, vararg words: Pair<String, Float>) = line(1, *words).copy(y = y, size = 9f)
+    val lines =
+      listOf(
+        set(0f, "Code" to 36f, "Title" to 120f, "Credits" to 540f),
+        set(20f, "Select" to 36f, "6" to 120f, "credits" to 127f),
+        set(30f, "Topics" to 36f, "in" to 120f, "dance" to 522f, "courses" to 549f, "do" to 586f),
+        set(50f, "Prose" to 36f, "after" to 120f, "dance" to 522f, "courses" to 549f, "do" to 586f),
+      )
+    // The last line is set apart, so it is a paragraph after the table.
+    assertThat(ProgramText.read(lines).tables.map { it.title })
+      .containsExactly("6 credits", "in dance courses do")
+      .inOrder()
+  }
 }

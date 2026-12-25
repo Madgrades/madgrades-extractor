@@ -443,7 +443,6 @@ class ProgramParserTest {
       read(
         Section("REQUIREMENTS FOR THE MAJOR", emptyList(), size = 16),
         Section("CORE", listOf(row("ECON 301", "Microeconomics", "4")), size = 12),
-        words("RESIDENCY AND QUALITY OF WORK", "15 credits in ECON taken on campus."),
         words(
           "DISTINCTION",
           "Students may earn distinction in the major by completing 15 credits.",
@@ -641,8 +640,9 @@ class ProgramParserTest {
       )
     fun rules(total: String) =
       parse("MAJOR" to rows + row("Total Credits", credits = total)).groups.map { it.rule }
-    assertThat(rules("11")).containsExactly(GroupRule.All, GroupRule.Courses(1)).inOrder()
-    assertThat(rules("7")).containsExactly(null, GroupRule.Courses(1)).inOrder()
+    // The total is the last.
+    assertThat(rules("11")).containsExactly(GroupRule.All, GroupRule.Courses(1), null).inOrder()
+    assertThat(rules("7")).containsExactly(null, GroupRule.Courses(1), null).inOrder()
   }
 
   @Test
@@ -929,5 +929,147 @@ class ProgramParserTest {
         )
       )
     assertThat(programs.groups.map { it.section }).containsExactly("REQUIREMENTS FOR THE MAJOR")
+  }
+
+  @Test
+  fun `tells a table's total unless it's what its one list takes`() {
+    val core = listOf(row("Core"), row("ECON 301", "Microeconomics", "4"))
+    val total = row("Total Credits", credits = "64-70")
+    fun groups(rows: List<TableLine>) = parse("MAJOR" to rows).groups.map { it.label to it.credits }
+    assertThat(groups(core + listOf(row("Electives", credits = "60-66"), total)))
+      .containsExactly(
+        "Core" to null,
+        "Electives" to Credits(60.0, 66.0),
+        "Total Credits" to Credits(64.0, 70.0),
+      )
+      .inOrder()
+    assertThat(groups(core + total))
+      .containsExactly("Core" to null, "Total Credits" to Credits(64.0, 70.0))
+      .inOrder()
+    assertThat(groups(listOf(row("Option 1")) + core + row("Total Credits", credits = "4")))
+      .containsExactly("Option 1" to null, "Core" to null)
+      .inOrder()
+  }
+
+  @Test
+  fun `tells the grades and residence a program asks for`() {
+    val programs =
+      read(
+        Section("MAJOR", listOf(row("ECON 301", "Microeconomics", "4"))),
+        Section(
+          "RESIDENCE AND QUALITY OF WORK",
+          emptyList(),
+          asks =
+            listOf(
+              "• 2.000 GPA in all ECON courses",
+              "• 2 2.000 GPA on 15 credits",
+              "ECON courses numbered 300 or above are upper level.",
+            ),
+          size = 16,
+        ),
+        Section("GPA AND OTHER GRADUATION REQUIREMENTS", emptyList(), size = 16),
+        Section("GRADUATION REQUIREMENTS", emptyList(), asks = listOf("• 2.75 GPA"), size = 12),
+        Section("CALS GRADUATION REQUIREMENTS", emptyList(), asks = listOf("• 2.0 GPA"), size = 12),
+      )
+    assertThat(programs.groups.map { it.section to it.label })
+      .containsExactly(
+        "MAJOR" to "",
+        "RESIDENCE AND QUALITY OF WORK" to
+          "• 2.000 GPA in all ECON courses • 2.000 GPA on 15 credits " +
+            "ECON courses numbered 300 or above are upper level.",
+        "GRADUATION REQUIREMENTS" to "• 2.75 GPA",
+      )
+      .inOrder()
+    assertThat(programs.ranges).isEmpty()
+  }
+
+  @Test
+  fun `tells each named row, footnote and total of a section's words apart`() {
+    fun line(line: Int, text: String, name: String = "") = ProseLine(line, 10, 1, true, text, name)
+    val programs =
+      ProgramParser.parse(
+        RawPrograms(
+          listOf(ProgramTocLine(1, 15, "Economics, BA ........ 10")),
+          listOf(
+            HeadingLine(1, 10, 1, 18, "Economics, BA"),
+            HeadingLine(2, 10, 1, 16, "REQUIREMENTS FOR THE MAJOR"),
+            HeadingLine(3, 10, 1, 12, "ELECTIVES"),
+          ),
+          listOf(
+            line(4, "Complete 6 credits.", "Literature"),
+            line(5, "Complete 3 credits:", "Fine Arts"),
+            line(6, "• Any ART course"),
+            // The mark after an item, on a line of its own, isn't the next item's.
+            line(8, "• Any MUSIC course for"),
+            line(10, "majors"),
+            line(11, "Total Credits: 9"),
+            line(13, "Up to 3 credits of ECON 699 may be used."),
+          ),
+          emptyList(),
+        )
+      )
+    assertThat(programs.groups.map { it.label })
+      .containsExactly(
+        "Literature: Complete 6 credits.",
+        "Fine Arts: Complete 3 credits: • Any ART course • Any MUSIC course for majors",
+        "Total Credits: 9",
+        "Up to 3 credits of ECON 699 may be used.",
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `a numbered list goes on with an item that names no number`() {
+    val programs =
+      read(
+        Section(
+          "REQUIREMENTS FOR THE MAJOR",
+          emptyList(),
+          asks = listOf("1. One gateway course", "2. The Core Seminar", "4. The end"),
+          size = 16,
+        ),
+        Section("GATEWAY", listOf(row("ECON 101", "Microeconomics", "4")), size = 12),
+      )
+    assertThat(programs.groups.map { it.label })
+      .containsExactly("1. One gateway course 2. The Core Seminar", "")
+      .inOrder()
+  }
+
+  @Test
+  fun `a label that sends to the list below is that of the next table`() {
+    val upper = row("And Option A", "Upper-Level Biology", indent = 20).copy(bold = true)
+    val words =
+      "At least 6 credits are required (more may be required). Select from the list below."
+    val biology =
+      listOf(
+        row("Complete one of the following:"),
+        row("BIOLOGY 151", "Introductory Biology", indent = 11),
+        row("BIOLOGY 101", "Animal Biology", indent = 11),
+        upper,
+        wrapped(words),
+      )
+    val programs =
+      ProgramParser.parse(
+        RawPrograms(
+          listOf(ProgramTocLine(1, 15, "Biochemistry, BS ........ 10")),
+          listOf(
+            HeadingLine(1, 10, 1, 18, "Biochemistry, BS"),
+            HeadingLine(2, 10, 1, 14, "Option A"),
+          ),
+          emptyList(),
+          biology.mapIndexed { i, it -> it.copy(line = 3 + i, table = 1, row = i + 1) } +
+            row("AGROECOL 370", "Grassland Ecology", "3").copy(line = 9, table = 2, row = 1),
+        )
+      )
+    assertThat(programs.lists())
+      .containsExactly(
+        Triple(
+          "Complete one of the following:",
+          GroupRule.Courses(1),
+          listOf("BIOLOGY 151", "BIOLOGY 101"),
+        ),
+        Triple("And Option A Upper-Level Biology $words", null, listOf("AGROECOL 370")),
+      )
+      .inOrder()
   }
 }

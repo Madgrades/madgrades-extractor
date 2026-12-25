@@ -17,3 +17,7 @@ line,page,column,start,name,text
 52,752,2,false,,interests you may have. You will enjoy a strong career outlook while having
 53,752,2,false,,an impact on society.
 227,754,1,true,,Students must complete a minimum of 39 total credits as detailed below.
+401,756,1,true,,• 2.000 GPA in all COMP SCI courses and courses counting
+402,756,1,false,,toward the major
+404,756,1,true,,"• 2.000 GPA on 15 upper-level credits, taken in residence"
+405,756,1,true,,"• 15 credits in COMP SCI, taken on campus"

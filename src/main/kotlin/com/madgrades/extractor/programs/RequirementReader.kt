@@ -32,15 +32,18 @@ internal class RequirementReader(private val program: Int) {
     var credited = false
   }
 
-  /** Adds a group for what [asks] of a section whose own headings hold the tables. */
-  fun note(section: String, asks: List<String>, page: Int, column: Int) {
-    add(section, asks.joinToString(" "), null, null, page, column)
+  /**
+   * Adds a group for what [asks] of a section whose own headings hold the tables. The numbers of
+   * courses its words name are ranges to choose from when [ranged].
+   */
+  fun note(section: String, asks: List<String>, page: Int, column: Int, ranged: Boolean) {
+    add(section, asks.joinToString(" "), null, null, page, column, ranged)
   }
 
   /** Adds [text] to the last group's label when that is a row cut off mid-sentence. */
   fun goOn(text: String) {
     val last = groups.lastOrNull() ?: return
-    if (cutFootnote) return
+    if (cutFootnote || last.label == TOTAL) return
     if (
       last.label.isEmpty() || last.label.last() in ".:;" || items.lastOrNull()?.group == last.group
     )
@@ -69,14 +72,16 @@ internal class RequirementReader(private val program: Int) {
     val wider = mutableSetOf<Int>()
     var open: Open? = null
     var total: Credits? = null
+    var totalLine: TableLine? = null
     val intro = clean(asks.joinToString(" "))
     fun start(label: String, rule: GroupRule?, credits: Credits?, line: TableLine) =
       Open(add(section, label, rule, credits, line.page, line.column), line.indent).also {
         open = it
       }
     for ((index, row) in rows.withIndex()) {
-      if (row.code.startsWith("Total Credits") || row.text.startsWith("Total Credits")) {
+      if (row.code.startsWith(TOTAL) || row.text.startsWith(TOTAL)) {
         total = row.credits
+        totalLine = row.first
         break
       }
       // A footnote's mark on its own line.
@@ -151,7 +156,8 @@ internal class RequirementReader(private val program: Int) {
         // So does a note such as "Additional art history courses will be considered".
         if (
           above != null &&
-            (TOWARD.containsMatchIn(row.text) || rule == null && GroupRule.widens(row.text))
+            (TOWARD.containsMatchIn(row.text) ||
+              rule == null && !row.first.bold && GroupRule.widens(row.text))
         )
           wider += above.group.group
         if (index == 0 && intro.isNotEmpty()) start(intro, rule(asks), null, row.first)
@@ -162,6 +168,8 @@ internal class RequirementReader(private val program: Int) {
       val current = open
       val group =
         when {
+          current == null && asks.isEmpty() && asksOfNext(section) ->
+            Open(groups.last(), indent).also { open = it }
           current == null ->
             start(
               intro,
@@ -221,6 +229,10 @@ internal class RequirementReader(private val program: Int) {
       groups[i].group !in listed || groups[i].group in wider || !possible(groups[i])
     )
       groups[i] = groups[i].copy(rule = null)
+    // The total is told unless it's what the one list already says it takes.
+    val summed = groups.drop(firstGroup).filter { it.credits != null || it.group in listed }
+    if (total != null && totalLine != null && summed.singleOrNull()?.let(::takes) != total)
+      add(section, TOTAL, null, total, totalLine.page, totalLine.column)
   }
 
   /**
@@ -238,6 +250,14 @@ internal class RequirementReader(private val program: Int) {
       }
       else -> true
     }
+  }
+
+  /** Whether the last label of the table above is about the next list under [section]. */
+  private fun asksOfNext(section: String): Boolean {
+    val last = groups.lastOrNull() ?: return false
+    return last.section.endsWith(section) &&
+      items.lastOrNull()?.group != last.group &&
+      LIST_BELOW.containsMatchIn(last.label)
   }
 
   /**
@@ -325,11 +345,12 @@ internal class RequirementReader(private val program: Int) {
     credits: Credits?,
     page: Int,
     column: Int,
+    ranged: Boolean = true,
   ): RequirementGroup {
     val group =
       RequirementGroup(program, groups.size + 1, section, plain(label), rule, credits, page, column)
     groups += group
-    if (EXCEPTION.containsMatchIn(label)) return group
+    if (!ranged || EXCEPTION.containsMatchIn(label)) return group
     for (m in RANGE.findAll(label)) {
       ranges +=
         RequirementRange(
@@ -383,6 +404,9 @@ internal class RequirementReader(private val program: Int) {
   }
 
   companion object {
+    /** The label of what a table's lists add up to. */
+    private const val TOTAL = "Total Credits"
+
     /** A label at least this long is a sentence. */
     private const val LONG_LABEL = 40
 
@@ -395,6 +419,9 @@ internal class RequirementReader(private val program: Int) {
 
     private val TOWARD =
       Regex("\\b(?:can|may) (?:go|count|be applied) toward", RegexOption.IGNORE_CASE)
+
+    /** Words that send a student to the next table: "Select from the course list below." */
+    private val LIST_BELOW = Regex("\\bfrom the (?:course )?list below\\b", RegexOption.IGNORE_CASE)
 
     private val ANY_NUMBERED = Regex("\\bany\\b.*\\bcourses? numbered\\b", RegexOption.IGNORE_CASE)
 
@@ -424,7 +451,10 @@ internal class RequirementReader(private val program: Int) {
     /** A link's address, which the Guide's PDF prints after its words. */
     private val ADDRESS = Regex(""" ?\((?:https?://|mailto:)[^)]*\)""")
 
-    private fun plain(label: String) = label.replace(ADDRESS, "").trim()
+    /** A footnote's mark before a grade: "2 2.000 GPA on 15 upper-level major credits". */
+    private val GRADE_MARK = Regex("(?<=• )\\d (?=\\d\\.\\d{3} GPA)")
+
+    private fun plain(label: String) = label.replace(ADDRESS, "").replace(GRADE_MARK, "").trim()
 
     /** Courses this many points apart across the page are at the same indent. */
     private const val INDENT_SLACK = 4
