@@ -459,6 +459,17 @@ class RequisiteParserTest {
   }
 
   @Test
+  fun `a program has one id whether its degrees are joined by commas or by or`() {
+    val id = "program:music-performance-mm-dma"
+    assertThat(RequisiteIds.program("Music: Performance MM or DMA")).isEqualTo(id)
+    assertThat(RequisiteIds.program("Music: Performance, MM, DMA")).isEqualTo(id)
+    assertThat(RequisiteIds.program("Anthropology MA, MS, PHD, or doctoral minor"))
+      .isEqualTo("program:anthropology-ma-ms-phd-doctoral-minor")
+    assertThat(RequisiteIds.program("Professional or Personal Enrichment Program"))
+      .isEqualTo("program:professional-or-personal-enrichment-program")
+  }
+
+  @Test
   fun `an abbreviated program name takes the id of its longest spelling`() {
     val spellings =
       RequisiteIds.longestSpellings(

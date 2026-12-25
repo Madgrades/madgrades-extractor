@@ -1432,12 +1432,7 @@ class RequisiteParser(subjects: Set<String>, private val aliases: Map<String, St
     val RUN_KINDS = setOf(Kind.REF, Kind.COMMA, Kind.OR)
     val LIST_KINDS = setOf(Kind.COMMA, Kind.OR, Kind.LP, Kind.RP)
     val PROGRAM_SEPARATOR = Regex(""",?\s+(and|or)\s+|,\s*""")
-    val DEGREE_SUFFIX =
-      Regex(
-        """B\.?[AS]\.?|BBA|BSE|BSN|BM|M\.?[AS]\.?|MFA|MBA|MM|DMA|ME|MEng|MSPE|Ed\.?S\.?|Ph\.?D\.?|certificate|program|""" +
-          """doctoral minor""",
-        I,
-      )
+    val DEGREE_SUFFIX = Regex(RequisiteIds.DEGREE, I)
     val PARENTHESIZED = Regex("""\([^()]*\)""")
     val PRIOR_ALTERNATIVE =
       Regex(

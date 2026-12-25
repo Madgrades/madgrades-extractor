@@ -17,7 +17,15 @@ object RequisiteIds {
 
   fun genEd(code: String) = "gened:" + slug(code)
 
-  fun program(name: String) = "program:" + slug(name)
+  /** What ends a program's name when it is one more of its degrees. */
+  internal const val DEGREE =
+    """(?:B\.?[AS]\.?|BBA|BSE|BSN|BM|M\.?[AS]\.?|MFA|MBA|MM|DMA|ME|MEng|MSPE|Ed\.?S\.?|""" +
+      """Ph\.?D\.?|certificate|program|doctoral minor)"""
+
+  /** "Music: Performance MM or DMA" and "Music: Performance, MM, DMA" are the same program. */
+  fun program(name: String) = "program:" + slug(name.replace(OR_DEGREE, " "))
+
+  private val OR_DEGREE = Regex("""\s+or\s+(?=${DEGREE}(?:,|\s|$))""", RegexOption.IGNORE_CASE)
 
   /** [text] in lowercase letters and digits between hyphens, without accents or dots. */
   fun slug(text: String): String =
