@@ -84,4 +84,23 @@ class ProgramTextTest {
       )
       .inOrder()
   }
+
+  @Test
+  fun `keeps the prose of a part with no table beside one that has it`() {
+    fun heading(size: Float, text: String) = line(1, text to 36f).copy(size = size, heading = true)
+    val lines =
+      listOf(
+        heading(16f, "REQUIREMENTS"),
+        heading(12f, "CORE"),
+        line(1, "Code" to 36f, "Title" to 120f, "Credits" to 540f),
+        line(1, "MATH" to 36f, "221" to 62f, "Calculus" to 120f, "5" to 545f),
+        heading(12f, "ELECTIVES"),
+        line(1, "Six more credits." to 36f),
+        heading(16f, "CAREERS"),
+        line(1, "Many jobs." to 36f),
+        heading(12f, "ADVISING"),
+        line(1, "See an advisor." to 36f),
+      )
+    assertThat(ProgramText.read(lines).prose.map { it.text }).containsExactly("Six more credits.")
+  }
 }

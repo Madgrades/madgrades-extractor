@@ -15,6 +15,23 @@ line,page,column,start,text
 18,52,1,false,"financial institutions, and the food or retailing industry. Students also go"
 19,52,1,false,"on to pursue graduate-level degrees in economics, public policy, business,"
 20,52,1,false,or law.
+155,53,2,true,Cumulative • Students must earn 120 degree credits.
+156,53,2,false,Credits
+157,53,2,false,• Students declared in Biological Systems Engineering
+158,53,2,false,BS must earn 125 degree credits.
+159,53,2,true,Quality of Students must maintain a minimum cumulative grade
+160,53,2,false,Work point average of 2.000 to remain in good standing and be
+161,53,2,false,eligible for graduation.
+162,53,2,true,Residency Students must complete 30 degree credits in residence
+163,53,2,false,at UW–Madison after earning 86 credits toward their
+164,53,2,false,undergraduate degree.
+165,53,2,true,"In addition to the university's general requirements, all undergraduate"
+166,53,2,false,students in CALS must satisfy a set of college and major requirements.
+167,53,2,false,"Courses may not double count within university requirements, CALS"
+168,53,2,false,"college requirements, or major requirements. A course may count toward"
+169,53,2,false,university requirements and a college and/or a major requirement;
+170,53,2,false,"similarly, a course counted toward college requirements may also be used"
+171,53,2,false,to satisfy a university and/or a major requirement.
 173,53,2,true,CALS First- 1 credit. See the full list of eligible courses below or use this
 174,53,2,false,Year Seminar link: https://go.wisc.edu/calsfirstyearseminars (https://
 175,53,2,false,go.wisc.edu/calsfirstyearseminars/)
@@ -52,3 +69,5 @@ line,page,column,start,text
 207,54,1,true,Capstone Each major articulates the required capstone learning
 208,54,1,false,Learning experience.
 209,54,1,false,Experience
+378,55,2,true,Any A A E course (https://guide.wisc.edu/courses/a_a_e/) numbered 200
+379,55,2,false,or above.
