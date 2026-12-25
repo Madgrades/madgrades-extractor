@@ -103,4 +103,48 @@ class ProgramTextTest {
       )
     assertThat(ProgramText.read(lines).prose.map { it.text }).containsExactly("Six more credits.")
   }
+
+  @Test
+  fun `reads the row names of a table apart from its text`() {
+    fun heading(size: Float, text: String) = line(1, text to 36f).copy(size = size, heading = true)
+    fun at(y: Float, vararg words: Pair<String, Float>) = line(1, *words).copy(y = y, size = 8f)
+    val lines =
+      listOf(
+        heading(16f, "MAJOR REQUIREMENTS"),
+        heading(12f, "Science"),
+        at(100f, "Complete" to 36f, "9" to 80f, "credits." to 90f),
+        at(120f, "Physical" to 37f, "Complete" to 89.9f, "one" to 135f),
+        at(130f, "Science" to 37f, "course." to 89.9f),
+        at(150f, "Any" to 36f, "other." to 89.9f),
+      )
+    assertThat(ProgramText.read(lines).prose.map { Triple(it.start, it.name, it.text) })
+      .containsExactly(
+        Triple(true, "", "Complete 9 credits."),
+        Triple(true, "Physical", "Complete one"),
+        Triple(false, "Science", "course."),
+        Triple(true, "", "Any other."),
+      )
+      .inOrder()
+  }
+
+  @Test
+  fun `a sentence goes on after a footnote's mark inside it`() {
+    fun at(y: Float, x: Float, text: String) = line(1, text to x).copy(y = y, size = 8f)
+    val mark = line(1, "1" to 200f).copy(y = 108f, size = 6f)
+    fun starts(x: Float) =
+      ProgramText.read(
+          listOf(
+            line(1, "MAJOR REQUIREMENTS" to 36f).copy(size = 16f, heading = true),
+            line(1, "CORE" to 36f).copy(size = 12f, heading = true),
+            at(100f, 36f, "Students may use courses to meet"),
+            mark.copy(words = listOf(Word("1", x, x + 4f))),
+            at(110f, 36f, "the requirements."),
+            at(120f, 36f, "All of them."),
+          )
+        )
+        .prose
+        .map { it.start }
+    assertThat(starts(200f)).containsExactly(true, false, false).inOrder()
+    assertThat(starts(36f)).containsExactly(true, true, false).inOrder()
+  }
 }

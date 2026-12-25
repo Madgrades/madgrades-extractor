@@ -1,6 +1,8 @@
 package com.madgrades.extractor.programs
 
 import com.madgrades.extractor.catalog.CatalogLine
+import com.madgrades.extractor.catalog.LineSource
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** A table of contents line as printed, with its indent from the column's left edge in points. */
@@ -20,7 +22,8 @@ data class HeadingLine(
 
 /**
  * A line of prose as printed, such as "Complete two courses from:" above a table. [start] is
- * whether a paragraph starts with it.
+ * whether a paragraph starts with it. [name] is what the line prints in the left cell of a table
+ * that names its rows, as "Literature" beside "Complete a course with the Literature designation".
  */
 data class ProseLine(
   val line: Int,
@@ -28,6 +31,7 @@ data class ProseLine(
   val column: Int,
   val start: Boolean,
   val text: String,
+  val name: String = "",
 )
 
 /**
@@ -54,8 +58,8 @@ data class TableLine(
 
 /**
  * What an undergraduate Guide PDF prints that the programs are read from, nothing interpreted.
- * [prose] is only that of the sections that hold a table, and of the smaller sections beside them,
- * such as "ELECTIVES" after "CAPSTONE".
+ * [prose] is only that of the sections that hold a table, of the smaller sections beside them, such
+ * as "ELECTIVES" after "CAPSTONE", and of those under a heading for requirements.
  */
 data class RawPrograms(
   val toc: List<ProgramTocLine>,
@@ -83,6 +87,19 @@ object ProgramText {
 
   /** Text smaller than this share of the body's is a footnote's mark, and not a line of it. */
   private const val MARK_SCALE = 0.9f
+
+  /** A cell's text starts this far right of the column's edge, where a paragraph's is at it. */
+  private val CELL_INDENT = 0.4f..1.6f
+
+  /** In a table that names its rows, the text starts this far right of the name. */
+  private val NAME_WIDTH = 52.6f..53.2f
+
+  /** A heading over what a program asks for. */
+  private val REQUIREMENTS = Regex("\\b(?:REQUIREMENTS?|CURRICULUM)\\b", RegexOption.IGNORE_CASE)
+
+  /** A heading over what the university, a school or a degree asks for, whatever the program. */
+  private val SHARED =
+    Regex("\\b(?:UNIVERSITY|COLLEGE|SCHOOL|DEGREE|GENERAL)\\b", RegexOption.IGNORE_CASE)
 
   private val MARK = Regex("""^[\d, ]+$""")
 
@@ -123,12 +140,20 @@ object ProgramText {
     var header: Header? = null
     var table = 0
     var row = 0
+    var names: Names? = null
+    // The last line of prose, or a mark inside its sentence.
+    var lastProse = 0
     val body = lines.groupingBy { it.size }.eachCount().maxByOrNull { it.value }?.key ?: 0f
     for ((index, line) in lines.withIndex()) {
       val number = index + 1
       val source = line.source
       // A footnote's mark set above its line is a line of its own.
-      if (line.size < body * MARK_SCALE && MARK.matches(line.text)) continue
+      if (line.size < body * MARK_SCALE && MARK.matches(line.text)) {
+        // One at the column's edge starts a footnote. Another is inside a sentence that goes on.
+        val x = (line.words.firstOrNull()?.x ?: 0f) - (margins[source.column] ?: 0f)
+        if (lastProse == number - 1 && x > CELL_INDENT.endInclusive) lastProse = number
+        continue
+      }
       if (source.page in tocPages) {
         val edge = left[source.page to source.column] ?: 0f
         if (!line.heading) {
@@ -170,9 +195,11 @@ object ProgramText {
       val above = previous
       previous = line
       if (open == null) {
-        val start =
-          prose.lastOrNull()?.line != number - 1 || above == null || startsParagraph(above, line)
-        prose += ProseLine(number, source.page, source.column, start, line.text)
+        val start = lastProse != number - 1 || above == null || startsParagraph(above, line)
+        names = Names.of(line, edge) ?: names?.takeIf { it.goesOn(line) }
+        val (name, text) = names?.cells(line) ?: ("" to line.text)
+        prose += ProseLine(number, source.page, source.column, start, text, name)
+        lastProse = number
         continue
       }
       val cells = listOf(StringBuilder(), StringBuilder(), StringBuilder())
@@ -207,6 +234,8 @@ object ProgramText {
       if (paragraph) {
         header = null
         prose += ProseLine(number, source.page, source.column, true, line.text)
+        names = null
+        lastProse = number
         continue
       }
       val (code, title, credits) = cells
@@ -252,8 +281,9 @@ object ProgramText {
   /**
    * The lines of [prose] in a section that also holds a table, such as "Complete courses from two
    * of these areas:" above headings with a table each, or in one without a table that is part of a
-   * section that holds one, such as "ELECTIVES" under "REQUIREMENTS FOR THE MAJOR". A section ends
-   * at the next heading of its size or larger.
+   * section that holds one, such as "ELECTIVES" under "REQUIREMENTS FOR THE MAJOR", or under a
+   * heading for requirements, such as "RELATED COURSE REQUIREMENTS", that isn't about the
+   * university's or a degree's. A section ends at the next heading of its size or larger.
    */
   private fun besideTables(
     prose: List<ProseLine>,
@@ -265,12 +295,20 @@ object ProgramText {
       val end = headings.firstOrNull { it.line > own.line && it.size >= own.size }?.line
       return starts.any { it > own.line && (end == null || it < end) }
     }
+    // Each line of a wrapped heading is one here: "RELATED COURSE" over "REQUIREMENTS".
+    val byLine = headings.associateBy { it.line }
+    fun overRequirements(above: HeadingLine): Boolean {
+      val text =
+        generateSequence(above) { byLine[it.line - 1]?.takeIf { up -> up.size == it.size } }
+          .joinToString(" ") { it.text }
+      return REQUIREMENTS.containsMatchIn(text) && !SHARED.containsMatchIn(text)
+    }
     return prose.filter { line ->
       val own = headings.lastOrNull { it.line < line.line } ?: return@filter false
+      val above = headings.lastOrNull { it.line < own.line && it.size > own.size }
       holdsTable(own) ||
         own.size <= PART_SIZE &&
-          headings.lastOrNull { it.line < own.line && it.size > own.size }?.let(::holdsTable) ==
-            true
+          (above?.let(::holdsTable) == true || above?.let(::overRequirements) == true)
     }
   }
 
@@ -279,6 +317,34 @@ object ProgramText {
 
   /** A credits cell's text, such as `3` or `1-6`. */
   private val CREDITS = Regex("""^\d{1,2}(?:-\d{1,2})?$""")
+
+  /**
+   * The cells of a table that names its rows, on [page] and [column]: the row's name at [name], and
+   * its text at [text].
+   */
+  private data class Names(val source: LineSource, val name: Float, val text: Float) {
+    /** Whether [line] is one of the table's too, not a paragraph or a caption after it. */
+    fun goesOn(line: CatalogLine): Boolean {
+      val x = line.words.firstOrNull()?.x ?: return false
+      return line.source == source && (abs(x - name) < ROW_SLACK || x > text - ROW_SLACK)
+    }
+
+    fun cells(line: CatalogLine): Pair<String, String> {
+      val (left, right) = line.words.partition { it.x < text - ROW_SLACK }
+      return left.joinToString(" ") { it.text } to right.joinToString(" ") { it.text }
+    }
+
+    companion object {
+      fun of(line: CatalogLine, edge: Float): Names? {
+        val first = line.words.firstOrNull() ?: return null
+        val name = first.x
+        if (!first.text.first().isLetter()) return null
+        if (name - edge !in CELL_INDENT) return null
+        val text = line.words.firstOrNull { it.x - name in NAME_WIDTH }?.x ?: return null
+        return Names(line.source, name, text)
+      }
+    }
+  }
 
   private data class Header(val code: Float, val title: Float, val credits: Float)
 }

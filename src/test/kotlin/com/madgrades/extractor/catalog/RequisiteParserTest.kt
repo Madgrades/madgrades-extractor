@@ -39,6 +39,7 @@ class RequisiteParserTest {
       `COMP SCI 300 or 302 and (MATH 240 or 340)` | `((COMP SCI 300 OR COMP SCI 302) AND (MATH 240 OR MATH 340))`
       `CHEM 103 or 108, and MATH 112, 114, or 171` | `((CHEM 103 OR CHEM 108) AND (MATH 112 OR MATH 114 OR MATH 171))`
       `(MATH 112 and 113), MATH 114, 171, or placement into MATH 221` | `((MATH 112 AND MATH 113) OR MATH 114 OR MATH 171 OR PLACEMENT:MATH 221)`
+      `(MATH 112 and placed out of MATH 113), (MATH 113 and placed out of MATH 112), (MATH 112 and 113), MATH 114, 171, 211, 221, or placement in MATH 221` | `((MATH 112 AND AUDIENCE:placed out of MATH 113) OR (MATH 113 AND AUDIENCE:placed out of MATH 112) OR (MATH 112 AND MATH 113) OR MATH 114 OR MATH 171 OR MATH 211 OR MATH 221 OR PLACEMENT:MATH 221)`
       `(ECON 101, 111, or A A E 215) and (MATH 211 or 221)` | `((ECON 101 OR ECON 111 OR A A E 215) AND (MATH 211 OR MATH 221))`
       `Graduate/professional standing` | `STANDING:graduate/professional`
       `Junior or senior standing only` | `STANDING:junior|senior!`

@@ -1,19 +1,19 @@
-line,page,column,start,text
-74,757,2,true,Our graduates discover the field of computer science helps open up a
-75,757,2,false,world of possibilities.
-76,757,2,true,"Computer scientists enjoy exceptional career opportunities, in settings"
-77,757,2,false,"ranging from large, established companies to adventurous new start-ups."
-78,757,2,false,They are also well qualified to pursue graduate study in a number of fields.
-79,757,2,true,"Our students are creative, analytical problem-solvers. Computer science"
-80,757,2,false,"is a rich, collaborative, and varied field that you will find challenging, no"
-81,757,2,false,matter where your individual interests lie.
-82,757,2,true,And there is more to computer science than programming. While software
-83,757,2,false,"engineering is an important skill, computer scientists also work with robots"
-84,757,2,false,"and other physical devices, design hardware that runs faster and more"
-85,757,2,false,"efficiently, and apply machine learning techniques to gain insight from"
-86,757,2,false,large data sets—to name just a few examples.
-87,757,2,true,Because computer science has become highly interconnected with
-88,757,2,false,"medicine, business, and many other fields, it is a great fit with other"
-89,757,2,false,interests you may have. You will enjoy a strong career outlook while having
-90,757,2,false,an impact on society.
-262,759,2,true,Students must complete a minimum of 39 total credits as detailed below.
+line,page,column,start,name,text
+74,757,2,true,,Our graduates discover the field of computer science helps open up a
+75,757,2,false,,world of possibilities.
+76,757,2,true,,"Computer scientists enjoy exceptional career opportunities, in settings"
+77,757,2,false,,"ranging from large, established companies to adventurous new start-ups."
+78,757,2,false,,They are also well qualified to pursue graduate study in a number of fields.
+79,757,2,true,,"Our students are creative, analytical problem-solvers. Computer science"
+80,757,2,false,,"is a rich, collaborative, and varied field that you will find challenging, no"
+81,757,2,false,,matter where your individual interests lie.
+82,757,2,true,,And there is more to computer science than programming. While software
+83,757,2,false,,"engineering is an important skill, computer scientists also work with robots"
+84,757,2,false,,"and other physical devices, design hardware that runs faster and more"
+85,757,2,false,,"efficiently, and apply machine learning techniques to gain insight from"
+86,757,2,false,,large data sets—to name just a few examples.
+87,757,2,true,,Because computer science has become highly interconnected with
+88,757,2,false,,"medicine, business, and many other fields, it is a great fit with other"
+89,757,2,false,,interests you may have. You will enjoy a strong career outlook while having
+90,757,2,false,,an impact on society.
+262,759,2,true,,Students must complete a minimum of 39 total credits as detailed below.
