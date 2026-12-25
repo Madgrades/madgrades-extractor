@@ -572,6 +572,20 @@ class ProgramParserTest {
   }
 
   @Test
+  fun `words over a table of recommended courses are told without them`() {
+    val programs =
+      read(
+        Section("REQUIREMENTS", listOf(row("ECON 301", "Microeconomics", "4")), size = 16),
+        Section("Science Electives", emptyList(), asks = listOf("Complete 12 credits."), size = 12),
+        Section("Recommended Electives", listOf(row("CHEM 341", "Chemistry", "3")), size = 10),
+      )
+    assertThat(programs.groups.map { it.section to it.label })
+      .containsExactly("REQUIREMENTS" to "", "Science Electives" to "Complete 12 credits.")
+      .inOrder()
+    assertThat(programs.items.flatMap { it.courses }).hasSize(1)
+  }
+
+  @Test
   fun `a text that names no credits or courses is a requirement only when short`() {
     fun labels(text: String) =
       read(

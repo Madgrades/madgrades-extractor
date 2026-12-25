@@ -291,10 +291,14 @@ object ProgramParser {
     val paths = tables.associateWith { lines ->
       around(blocks.filter { it.line < lines.first().line })
     }
-    val wordsOnly = wordsOnly(blocks, said, tables).toMutableList()
+    // The first heading is the program's own name, which can be "Biology Core Curriculum Honors".
+    val own = tables.filter {
+      paths.getValue(it).drop(1).none { block -> NOT_THE_MAJOR.containsMatchIn(block.text) }
+    }
+    val wordsOnly = wordsOnly(blocks, said, own).toMutableList()
     // A heading's words are about the tables under it, not what a heading with no table says.
     val paragraphs = said.filter { p ->
-      blocks.lastOrNull { it.line < p.line }.let { it == null || holdsTable(it, blocks, tables) }
+      blocks.lastOrNull { it.line < p.line }.let { it == null || holdsTable(it, blocks, own) }
     }
     val headings = blocks.indices.map { around(blocks.take(it + 1)) }
     // What [around]'s heading [i] asks, up to the next heading or the line [start].
@@ -336,8 +340,7 @@ object ProgramParser {
       val start = lines.first().line
       tellBefore(start)
       val around = paths.getValue(lines)
-      // The first is the program's own name, which can be "Biology Core Curriculum Honors".
-      if (around.drop(1).any { NOT_THE_MAJOR.containsMatchIn(it.text) }) continue
+      if (lines !in own) continue
       tellAround(around, start)
       if (around.isNotEmpty()) {
         val block = around.last()
