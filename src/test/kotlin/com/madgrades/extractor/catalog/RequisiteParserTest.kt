@@ -251,6 +251,8 @@ class RequisiteParserTest {
         "MATH 221; junior standing; and declared in Statistics BS",
         "Placement into MATH 221 or concurrent enrollment",
         "Declared in Kinesiology, and KINES 314 or graduate/professional standing",
+        "MATH 221, (PHYSICS 201 or 207), and declared in Statistics or graduate standing, or member " +
+          "of Engineering Guest Students",
         "MATH 211 and (ECON 101 and 102) or ECON 111. Not open to graduate students",
         "Declared in Forest Science major with junior or senior standing",
         "MATH 319 or 320, ZOOLOGY 470 or 570, or graduate standing",
