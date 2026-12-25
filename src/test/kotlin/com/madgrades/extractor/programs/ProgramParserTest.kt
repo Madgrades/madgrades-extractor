@@ -665,7 +665,7 @@ class ProgramParserTest {
         row("Or higher (not MATH 141) unless exempt through placement exam"),
         row("Total Credits", credits = "3"),
       )
-    assertThat(parse("MAJOR" to orHigher).groups.map { it.rule }).containsExactly(null, null, null)
+    assertThat(parse("MAJOR" to orHigher).groups.map { it.rule }).containsExactly(null, null)
   }
 
   @Test
@@ -932,7 +932,7 @@ class ProgramParserTest {
   }
 
   @Test
-  fun `tells what several lists add up to`() {
+  fun `tells a table's total unless it's what its one list takes`() {
     val core = listOf(row("Core"), row("ECON 301", "Microeconomics", "4"))
     val total = row("Total Credits", credits = "64-70")
     fun groups(rows: List<TableLine>) = parse("MAJOR" to rows).groups.map { it.label to it.credits }
@@ -943,7 +943,12 @@ class ProgramParserTest {
         "Total Credits" to Credits(64.0, 70.0),
       )
       .inOrder()
-    assertThat(groups(core + total)).containsExactly("Core" to null)
+    assertThat(groups(core + total))
+      .containsExactly("Core" to null, "Total Credits" to Credits(64.0, 70.0))
+      .inOrder()
+    assertThat(groups(listOf(row("Option 1")) + core + row("Total Credits", credits = "4")))
+      .containsExactly("Option 1" to null, "Core" to null)
+      .inOrder()
   }
 
   @Test
@@ -954,7 +959,12 @@ class ProgramParserTest {
         Section(
           "RESIDENCE AND QUALITY OF WORK",
           emptyList(),
-          asks = listOf("• 2.000 GPA in all ECON courses", "• 2 2.000 GPA on 15 credits"),
+          asks =
+            listOf(
+              "• 2.000 GPA in all ECON courses",
+              "• 2 2.000 GPA on 15 credits",
+              "ECON courses numbered 300 or above are upper level.",
+            ),
           size = 16,
         ),
         Section("GPA AND OTHER GRADUATION REQUIREMENTS", emptyList(), size = 16),
@@ -965,10 +975,12 @@ class ProgramParserTest {
       .containsExactly(
         "MAJOR" to "",
         "RESIDENCE AND QUALITY OF WORK" to
-          "• 2.000 GPA in all ECON courses • 2.000 GPA on 15 credits",
+          "• 2.000 GPA in all ECON courses • 2.000 GPA on 15 credits " +
+            "ECON courses numbered 300 or above are upper level.",
         "GRADUATION REQUIREMENTS" to "• 2.75 GPA",
       )
       .inOrder()
+    assertThat(programs.ranges).isEmpty()
   }
 
   @Test
@@ -988,9 +1000,10 @@ class ProgramParserTest {
             line(5, "Complete 3 credits:", "Fine Arts"),
             line(6, "• Any ART course"),
             // The mark after an item, on a line of its own, isn't the next item's.
-            line(8, "• Any MUSIC course"),
-            line(9, "Total Credits: 9"),
-            line(11, "Up to 3 credits of ECON 699 may be used."),
+            line(8, "• Any MUSIC course for"),
+            line(10, "majors"),
+            line(11, "Total Credits: 9"),
+            line(13, "Up to 3 credits of ECON 699 may be used."),
           ),
           emptyList(),
         )
@@ -998,7 +1011,7 @@ class ProgramParserTest {
     assertThat(programs.groups.map { it.label })
       .containsExactly(
         "Literature: Complete 6 credits.",
-        "Fine Arts: Complete 3 credits: • Any ART course • Any MUSIC course",
+        "Fine Arts: Complete 3 credits: • Any ART course • Any MUSIC course for majors",
         "Total Credits: 9",
         "Up to 3 credits of ECON 699 may be used.",
       )

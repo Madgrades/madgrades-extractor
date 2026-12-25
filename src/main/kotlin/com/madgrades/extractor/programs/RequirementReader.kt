@@ -32,9 +32,12 @@ internal class RequirementReader(private val program: Int) {
     var credited = false
   }
 
-  /** Adds a group for what [asks] of a section whose own headings hold the tables. */
-  fun note(section: String, asks: List<String>, page: Int, column: Int) {
-    add(section, asks.joinToString(" "), null, null, page, column)
+  /**
+   * Adds a group for what [asks] of a section whose own headings hold the tables. The numbers of
+   * courses its words name are ranges to choose from when [ranged].
+   */
+  fun note(section: String, asks: List<String>, page: Int, column: Int, ranged: Boolean) {
+    add(section, asks.joinToString(" "), null, null, page, column, ranged)
   }
 
   /** Adds [text] to the last group's label when that is a row cut off mid-sentence. */
@@ -226,8 +229,9 @@ internal class RequirementReader(private val program: Int) {
       groups[i].group !in listed || groups[i].group in wider || !possible(groups[i])
     )
       groups[i] = groups[i].copy(rule = null)
-    // What several lists add up to is printed below the last.
-    if (total != null && totalLine != null && groups.size > firstGroup + 1)
+    // The total is told unless it's what the one list already says it takes.
+    val summed = groups.drop(firstGroup).filter { it.credits != null || it.group in listed }
+    if (total != null && totalLine != null && summed.singleOrNull()?.let(::takes) != total)
       add(section, TOTAL, null, total, totalLine.page, totalLine.column)
   }
 
@@ -341,11 +345,12 @@ internal class RequirementReader(private val program: Int) {
     credits: Credits?,
     page: Int,
     column: Int,
+    ranged: Boolean = true,
   ): RequirementGroup {
     val group =
       RequirementGroup(program, groups.size + 1, section, plain(label), rule, credits, page, column)
     groups += group
-    if (EXCEPTION.containsMatchIn(label)) return group
+    if (!ranged || EXCEPTION.containsMatchIn(label)) return group
     for (m in RANGE.findAll(label)) {
       ranges +=
         RequirementRange(

@@ -181,7 +181,10 @@ object ProgramParser {
 
   /** Headings over the grades a program takes and where its credits are earned. */
   private val GRADES =
-    Regex("^(?:RESIDENC[EY] (?:AND|&) )?QUALITY OF WORK$|^RESIDENCY REQUIREMENTS?$")
+    Regex(
+      "^(?:RESIDENC[EY] (?:AND|&) )?QUALITY OF WORK" +
+        "(?: IN THE MAJOR| REQUIREMENTS AND PASS/FAIL)?$|^RESIDENCY REQUIREMENTS?$"
+    )
 
   /** Headings a school puts over what it asks of all its programs. */
   private val SCHOOLWIDE = Regex("\\bSCHOOL OF\\b", RegexOption.IGNORE_CASE)
@@ -240,7 +243,8 @@ object ProgramParser {
    */
   fun asksForGrades(heading: String, above: String?) =
     GRADES.matches(heading) ||
-      heading == "GRADUATION REQUIREMENTS" && above == "GPA AND OTHER GRADUATION REQUIREMENTS"
+      heading == "GRADUATION REQUIREMENTS" &&
+        above?.startsWith("GPA AND OTHER GRADUATION REQUIREMENTS") == true
 
   fun parse(raw: RawPrograms): Programs {
     val programs = programs(raw)
@@ -287,15 +291,17 @@ object ProgramParser {
     for (line in prose) {
       // The number is a line of its own, and not one of the prose. One before a list's next item
       // marks the end of the item above.
-      val footnote = line.line == last + 2 && !line.text.startsWith("•")
+      val marked = line.line == last + 2 && !line.text.startsWith("•")
+      // One raised after a line's last word is set above it: "taken in", "3", "residence".
+      val goesOn = marked && line.text.firstOrNull()?.isLowerCase() == true
       last = line.line
       // A named row's text can be a list, each item of which starts a paragraph.
       val listed =
         line.name.isEmpty() &&
           line.text.startsWith("•") &&
           paragraphs.lastOrNull()?.name.orEmpty().isNotEmpty()
-      if (line.start && !listed || paragraphs.isEmpty())
-        paragraphs += Paragraph(line.line, line.page, line.column, line.name, line.text, footnote)
+      if (line.start && !listed && !goesOn || paragraphs.isEmpty())
+        paragraphs += Paragraph(line.line, line.page, line.column, line.name, line.text, marked)
       else
         paragraphs +=
           paragraphs.removeAt(paragraphs.size - 1).let {
@@ -352,7 +358,7 @@ object ProgramParser {
       return asks
     }
     // A named row, a footnote or a total is a requirement or a limit by itself.
-    fun note(section: String, asks: List<Paragraph>) {
+    fun note(section: String, asks: List<Paragraph>, grades: Boolean = false) {
       val parts = mutableListOf<MutableList<Paragraph>>()
       for (p in asks) {
         if (parts.isEmpty() || p.name.isNotEmpty() || p.footnote || TOTAL.containsMatchIn(p.text))
@@ -364,6 +370,8 @@ object ProgramParser {
         part.map { it.text },
         part.first().page,
         part.first().column,
+        // "ECON courses numbered 300 or above are upper level" lists no courses to take.
+        ranged = !grades,
       )
     }
     // Tells what the headings around another ask, but for the program's own name, which introduces
@@ -382,13 +390,13 @@ object ProgramParser {
         tellAround(around, block.line)
         // One option's or area's part is told with its name.
         val above = around[around.size - 2].text
+        val grades = asksForGrades(block.text, above)
         val section =
-          if (REQUIREMENTS.containsMatchIn(above) || asksForGrades(block.text, above)) block.text
-          else under(around)
+          if (REQUIREMENTS.containsMatchIn(above) || grades) block.text else under(around)
         // "BOTANY/ENVIR ST/F&W ECOL/ZOOLOGY 516 Conservation Biology" is a course, not words.
         if (own.all { CourseRow.parse(it.text, "") != null })
           reader.table(section, emptyList(), own.mapIndexed { i, course -> row(i + 1, course) })
-        else note(section, own)
+        else note(section, own, grades)
       }
     }
     for (lines in tables) {
