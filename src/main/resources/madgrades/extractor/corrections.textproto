@@ -131,12 +131,13 @@ rules {
   id: "french-title-cinema-francais"
   data_error {
     explanation: "The grade report prints a broken glyph where é or ç belong in this French "
-                 "course title, which comes out as ¿ or a space. Madgrades/madgrades-extractor#1"
+                 "course title, which comes out as ¿, U+FFFD, or (in older extracts) a space. "
+                 "Madgrades/madgrades-extractor#1"
   }
   kind: PDGR
   replace {
     field: "course_name"
-    pattern: "^Cin[¿ ]ma fra[¿ ]ais/francophone$"
+    pattern: "^Cin[¿\\uFFFD ]ma fra[¿\\uFFFD ]ais/francophone$"
     replacement: "Cinéma français/francophone"
   }
 }
@@ -145,12 +146,13 @@ rules {
   id: "french-title-culture-et-societes"
   data_error {
     explanation: "The grade report prints a broken glyph where é or ç belong in this French "
-                 "course title, which comes out as ¿ or a space. Madgrades/madgrades-extractor#1"
+                 "course title, which comes out as ¿, U+FFFD, or (in older extracts) a space. "
+                 "Madgrades/madgrades-extractor#1"
   }
   kind: PDGR
   replace {
     field: "course_name"
-    pattern: "^Culture et soci[¿ ]t[¿ ]s$"
+    pattern: "^Culture et soci[¿\\uFFFD ]t[¿\\uFFFD ]s$"
     replacement: "Culture et sociétés"
   }
 }
@@ -159,13 +161,45 @@ rules {
   id: "french-title-litterature-francaise"
   data_error {
     explanation: "The grade report prints a broken glyph where é or ç belong in this French "
-                 "course title, which comes out as ¿ or a space. Madgrades/madgrades-extractor#1"
+                 "course title, which comes out as ¿, U+FFFD, or (in older extracts) a space. "
+                 "Madgrades/madgrades-extractor#1"
   }
   kind: PDGR
   replace {
     field: "course_name"
-    pattern: "^Litt[¿ ]rature fran[¿ ]aise du XIXe$"
+    pattern: "^Litt[¿\\uFFFD ]rature fran[¿\\uFFFD ]aise du XIXe$"
     replacement: "Littérature française du XIXe"
+  }
+}
+
+rules {
+  id: "italian-title-features-in-italian-literature"
+  data_error {
+    explanation: "The grade report prints U+FFFD where spaces belong in this Italian course "
+                 "title. Madgrades/madgrades-extractor#1"
+  }
+  kind: PDGR
+  terms: 1242
+  terms: 1252
+  replace {
+    field: "course_name"
+    pattern: "^Features in\\uFFFDItalian\\uFFFDLiterature$"
+    replacement: "Features in Italian Literature"
+  }
+}
+
+rules {
+  id: "italian-title-the-italian-novel"
+  data_error {
+    explanation: "The grade report prints U+FFFD where spaces belong in this Italian course "
+                 "title. Madgrades/madgrades-extractor#1"
+  }
+  kind: PDGR
+  terms: 1244
+  replace {
+    field: "course_name"
+    pattern: "^The\\uFFFDItalian\\uFFFDNovel$"
+    replacement: "The Italian Novel"
   }
 }
 
