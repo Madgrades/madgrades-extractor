@@ -11,11 +11,12 @@ In the context of how the data from the PDF reports might end up in some sort of
    * The extractor should be permitted to output a "useless" row if the corresponding line in the PDF is likewise useless.
 
  # Strategy
- * Every line/row of a PDF is put in three categories/buckets: confidently included in the output, confidently excluded in the output, and unsure.
+ * Every line/row of a PDF is put into one of three categories/buckets: confidently included in the output, confidently excluded in the output, or unsure.
  * The goal is to reduce the count of lines/rows in the unsure bucket to zero by evolving our idea of what included and excluded rows are.
+ * Our selection of confidently excluded rows should be very conservative: only possibly removing rows we have actually seen in the reports. The extractor should always output all other rows, merely warning the user when a row isn't confidently included. This warning enables the improvement of our definition of an excluded or included line/row (based on whether the line/row should be excluded or included).
  * All lines/rows should be capable of being output in the pursuit of accuracy, even the "confidently excluded" ones.
 
-But how do we determine exclusion or inclusion? These options were considered:
+But with what measure do we determine exclusion or inclusion? These options were considered:
 
 * Based on the (absolute or relative) position of each line on the PDF (e.g. is it below a y-coordinate that we know to be just below the headers and above a y-coordinate we know to be just above the footers? Or maybe it is below one recognizable line and above another recognizable line, so it should be included).
 * Based on the contents of the data found in each cell of the grid we create on the PDF for extraction. Probably with a Java idiomatic constructor into a pdfReportRow or similar object.
