@@ -142,7 +142,7 @@ object DirFormat2 : PdfFormat {
     )
 
   private val ROW_DATA_START_INDEX = INTERNAL_HEADERS.indexOf("session")
-  private val ROW_DATA_END_INDEX = INTERNAL_HEADERS.indexOf("employeeId")
+  private val ROW_DATA_END_INDEX = INTERNAL_HEADERS.indexOf("instructor")
 
   /**
    * Converts an extracted DIR PDF into normalized tabular output.
